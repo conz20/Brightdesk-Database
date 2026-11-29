@@ -17,6 +17,18 @@ Brightdesk Database is a dedicated desktop application within the independent Br
 
 This product follows the [Brightdesk visual and interaction standard](https://github.com/connormolloy12/Brightdesk-suite/blob/main/docs/BRIGHTDESK_VISUAL_STANDARD.md) for branding, icon usage, layout, responsive behaviour and accessibility.
 
+
+
+### Live interaction motion
+
+The shared motion stylesheet now animates the entry of the document and product workspaces, the Get apps and Languages views, and native disclosure-panel content. Product buttons use the shared timing and easing scale while preserving the existing horizontal navigation hover treatment. Update checks and downloads show a decorative loading spinner beside the live status text; presentation mode uses the shared open/close overlay and closes immediately when reduced motion is requested.
+
+## Shared motion foundation
+
+This product bundles the canonical Brightdesk motion stylesheet locally at `src/motion.css`, loaded after `src/design-system.css`. Existing product controls use the shared fast timing and standard easing tokens (120 ms); the shared scale also defines 180 ms and 260 ms transitions. Reusable surface, interactive-control, overlay, progress and loading-indicator primitives are available for product-owned components.
+
+The stylesheet is packaged with the desktop product and does not load from GitHub or another network service at runtime. The `prefers-reduced-motion: reduce` setting disables the shared transitions and spinner animation. Motion does not replace keyboard focus, accessibility semantics or component-specific state handling.
+
 ## Cross-platform consistency
 
 The Windows, macOS and Linux editions use the same approved Brightdesk interface and supported product scope. Shared layout, typography, spacing, component states and navigation follow the [Brightdesk visual and interaction standard](https://github.com/connormolloy12/Brightdesk-suite/blob/main/docs/BRIGHTDESK_VISUAL_STANDARD.md). This product's original icon and approved accent remain the same on every operating system. Only operating-system integrations such as window controls, native file dialogs, keyboard conventions and package formats may adapt to platform conventions.
@@ -53,13 +65,9 @@ Installers are built and verified by this repository's release workflow. Publish
 
 The complete ten-product desktop suite remains available from [Brightdesk-suite](https://github.com/connormolloy12/Brightdesk-suite).
 
-## Quality and security
-
-Pull requests and pushes run the product and shared-engine test suite, verify the dependency lock and third-party licences, check release preflight and block high-severity dependency vulnerabilities. The same checks repeat daily. Dependabot checks npm packages and GitHub Actions weekly.
-
 ## Run from source
 
-Use Node.js **24.22.2**.
+Use Node.js **24.22.3**.
 
     npm ci
     npm start
@@ -83,15 +91,15 @@ Use win on Windows or linux on Linux instead of mac.
 
 [Brightdesk Office Suite](https://github.com/connormolloy12/Brightdesk-suite) brings all ten approved Brightdesk products together in one desktop installer.
 
-## Identity and licence
+## Project identity
 
-Brightdesk is independent and is not affiliated with Microsoft. It uses original product names, code, interface design and artwork. See LICENSE, TERMS_AND_CONDITIONS.txt and THIRD_PARTY_NOTICES.md.
+Brightdesk is independent and is not affiliated with Microsoft. It uses original product names, code, interface design and artwork.
 
 ## CI and installer build cadence
 
 Pull requests and pushes to `main` run the product validation job. Markdown-only changes are excluded from this test workflow because they do not change executable product code; the README freshness check remains responsible for documentation changes.
 
-A scheduled maintenance validation runs every **Thursday at 04:53 UTC**. The scheduled run performs the Ubuntu-based test, release-preflight and dependency-audit job only; it does not create desktop installers.
+A scheduled maintenance validation runs every **Thursday at 04:53 UTC**. The scheduled run performs product validation on standard GitHub-hosted runners, including release preflight and dependency audit; it does not create desktop installers.
 
 The Windows, macOS and Linux installer matrix remains available through a manual workflow dispatch with `build_installers: true`. Publishing remains a separate opt-in action with `publish_release: true`. This keeps routine checks lighter without removing any operating-system build target or reducing cross-platform release coverage.
 
@@ -99,18 +107,34 @@ The Windows, macOS and Linux installer matrix remains available through a manual
 
 The root README is maintained alongside the product, not as an end-of-project task. Every pull request that changes application code, tests, UI, design assets, screenshots, icons, configuration, dependencies, packaging, or build/release workflows must also update this README in the same pull request. Keep feature status, screenshots and visual references, application icons, setup/build instructions, platform compatibility, and repository links aligned with the latest verified implementation. Describe planned or untested functionality as planned, never as completed. The **README freshness** GitHub Actions check requires a root `README.md` update whenever a pull request or direct push to `main` changes a non-Markdown file; a passing check confirms inclusion, while reviewers remain responsible for checking factual accuracy and current visuals.
 
+
+## Customer network policy
+
+Once installed, this product uses the internet only to check for, download and install official Brightdesk updates. The product does not provide separate in-product installer downloads, customer accounts, passwords, profiles, subscriptions, cloud storage or online services. Normal product work remains local and available offline. Initial installer distribution takes place outside the running product. Spelling checks run locally. Already-installed, integrity-verified dictionaries remain available offline. Entries that are not included in this build are catalogue information only and cannot be downloaded in-product. Future dictionary pack discovery, download and updates must use verified official Brightdesk resources; automatic hybrid fallback and the complete pack catalogue are still pending for this product.
+
+## Hosted CI policy
+
+All engineering, test, documentation and release-verification checks use standard GitHub-hosted runners only. Personal computers and self-hosted runners are not used. Private repositories must stay within included GitHub Actions capacity; paid overages and purchased runner usage are not permitted. The Windows, macOS and Linux installer matrix remains a separate manual action, and release publication remains an independent opt-in action.
+
+
+## Shared offline JSON storage
+
+This product bundles the Brightdesk Common-Libs JSON storage helper locally at `src/vendor/brightdesk-common-libs/json-storage.js`. The renderer keeps the established `brightdesk-docs-v3` and `brightdesk-app-setup-v1` storage keys and reads the older `brightdesk-docs-v2` key as a fallback without deleting it. The exact upstream repository, source commit, path, API version and Git blob SHA are recorded in `src/vendor/brightdesk-common-libs/UPSTREAM.json`.
+
+The helper is loaded from the installed product before `src/app.js`. It does not load from GitHub, a package registry or another network service at runtime, so normal document storage remains on this device and works offline.
+
+## Application identity
+
+The Electron main process validates the configured product ID against the shared ten-product catalogue exported by `src/standalone-downloads.js`. The startup import is covered by `tests/main-product-catalog.test.js`, which guards the approved product list so unsupported IDs cannot enter the product launch path.
+
+## Test discovery
+
+`npm test` uses Node.js 24's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
+
 ## Navigation sidebar
 
-Brightdesk is a desktop-only suite for Windows, macOS and Linux. Its navigation sidebar uses a slim 192 px desktop rail. Every navigation item keeps its original icon, readable text label and explanatory caption visible together; captions wrap naturally within the desktop rail. Mobile and tablet versions are not part of the product scope. Do not use icon-only navigation or hide wording to save space.
-
+Brightdesk is a desktop product for Windows, macOS and Linux. Its navigation uses a slim 192 px desktop rail. Navigation entries keep their original product icon, readable text label and explanatory caption visible together; captions wrap within the rail.
 
 ## Local product icon assets
 
-The App Centre and product navigation use original Brightdesk SVG icons bundled under `src/assets/product-icons/`. The shared lookup in `src/app-icons.js` maps the ten customer products to their artwork, including `slides → decks.svg` and `loop → workspace.svg`. Icons load from the installed app and do not use a CDN or remote icon service.
-
-The files are covered by product-icon regression tests and included by the existing `src/**/*` desktop packaging rule.
-
-
-### Hosted CI policy
-
-Brightdesk verification uses GitHub-hosted standard runners only. Personal computers and self-hosted runners are not part of the CI system. Installer publication remains a separate manual action and is disabled by default.
+The App Centre and cross-product navigation use original Brightdesk SVG artwork bundled under `src/assets/product-icons/`. The shared `src/app-icons.js` registry maps all ten customer product IDs to their matching icons, including `slides → decks.svg` and `loop → workspace.svg`. Icons load locally from the installed application; no CDN or remote icon service is used. The larger App Centre preview illustrations remain separate.
