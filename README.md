@@ -67,7 +67,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ## Run from source
 
-Use Node.js **24.22.3**.
+Use Node.js **26.14.0**.
 
     npm ci
     npm start
