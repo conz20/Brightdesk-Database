@@ -67,7 +67,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ## Run from source
 
-Use Node.js **26.14.0**.
+Use Node.js **26.13.1**.
 
     npm ci
     npm start
@@ -139,4 +139,4 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 ## Current development runtime
 
-The Brightdesk Database development and release-check runtime is **Node.js 26.14.0 LTS**, aligned across package and lock metadata, setup scripts, and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
+The Brightdesk Database development and release-check runtime is **Node.js 26.13.1 LTS**, aligned across package and lock metadata, setup scripts, and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
