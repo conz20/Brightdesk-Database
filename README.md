@@ -67,7 +67,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ## Run from source
 
-Use Node.js **24.22.3**.
+Use Node.js **26.14.0**.
 
     npm ci
     npm start
@@ -135,3 +135,12 @@ The Electron main process validates the configured product ID against the shared
 ## Local image preview fallbacks
 
 App Centre preview cards now use a shared Brightdesk placeholder when a local preview image cannot be loaded. The browser component, stylesheet and eight original SVG placeholder files are bundled locally under `src/vendor/brightdesk-design-system/`; they do not use a CDN, remote image service or runtime network request. The `UPSTREAM.json` file records the exact Design System source commit and file hashes. The fallback is for unavailable preview media and is not a verified product screenshot.
+
+
+## Current development runtime
+
+The Brightdesk Database development and release-check runtime is **Node.js 26.14.0 LTS**, aligned across package and lock metadata, setup scripts, and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
+
+## Current desktop runtime
+
+The desktop application uses Electron **45.6.0** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.14.0 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.23.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application.
