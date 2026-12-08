@@ -144,3 +144,12 @@ The Brightdesk Database development and release-check runtime is **Node.js 26.14
 ## Current desktop runtime
 
 The desktop application uses Electron **45.6.0** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.14.0 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.23.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application.
+
+## Default-mail Email handoff
+
+A draft Email handoff is available in the Database standalone application. It opens the operating system's configured mail application after an explicit preview and confirmation. It does not send email directly, connect to Gmail or Outlook, read inboxes or contacts, or create a Brightdesk mailbox. The current database file is not attached; export a copy and attach that saved file manually in the mail application.
+
+The shared Email composer is vendored locally from the tested Brightdesk Design-System snapshot. Its upstream commit and Git blob hashes are recorded in `src/vendor/brightdesk-design-system/UPSTREAM.json`. The Electron main-process handoff validates the renderer sender and the Database product launch ID, and the preload exposes only the narrow `openDefaultMailApp` method.
+
+The Database ExcelJS ZIP dependency is pinned to patched `unzipper@0.12.5` through an ExcelJS-scoped override. The lockfile and regression test verify the nested resolution; moderate development dependency advisories remain for compatible follow-up.
+
