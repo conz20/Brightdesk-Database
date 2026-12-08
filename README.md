@@ -144,3 +144,10 @@ The Brightdesk Database development and release-check runtime is **Node.js 26.14
 ## Current desktop runtime
 
 The desktop application uses Electron **45.6.0** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.14.0 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.23.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application.
+
+## Installer release approval
+
+Installer builds are disabled by default. A build can be started only by the repository owner through an explicit GitHub Actions request from `main`. Publishing a customer release requires the separate release approval option and successful Windows, macOS and Linux build and verification jobs. Pull requests, ordinary pushes and scheduled checks cannot start builds or publish releases through this workflow.
+
+The test and build jobs use read-only checkout credentials. The release job receives `contents: write` only after the owner-approved release conditions are satisfied.
+
