@@ -99,7 +99,7 @@ Brightdesk is independent and is not affiliated with Microsoft. It uses original
 
 Pull requests and pushes to `main` run the product validation job. Markdown-only changes are excluded from this test workflow because they do not change executable product code; the README freshness check remains responsible for documentation changes.
 
-A scheduled maintenance validation runs every **Thursday at 04:53 UTC**. The scheduled run performs product validation on Brightdesk's private macOS ARM64 runner, including release preflight and dependency audit; it does not create desktop installers.
+A scheduled maintenance validation runs every **Thursday at 04:53 UTC**. The scheduled run performs product validation on a GitHub-hosted Ubuntu runner, including release preflight and dependency audit; it does not create desktop installers.
 
 The Windows, macOS and Linux installer matrix remains available through a manual workflow dispatch with `build_installers: true`. Publishing remains a separate opt-in action with `publish_release: true`. This keeps routine checks lighter without removing any operating-system build target or reducing cross-platform release coverage.
 
@@ -112,9 +112,9 @@ The root README is maintained alongside the product, not as an end-of-project ta
 
 Once installed, this product uses the internet only to check for, download and install official Brightdesk updates. The product does not provide separate in-product installer downloads, customer accounts, passwords, profiles, subscriptions, cloud storage or online services. Normal product work remains local and available offline. Initial installer distribution takes place outside the running product. Spelling checks run locally. Already-installed, integrity-verified dictionaries remain available offline. Entries that are not included in this build are catalogue information only and cannot be downloaded in-product. Future dictionary pack discovery, download and updates must use verified official Brightdesk resources; automatic hybrid fallback and the complete pack catalogue are still pending for this product.
 
-## Private CI runner
+## GitHub-hosted CI
 
-Pull-request product tests and README checks run on Brightdesk's private macOS ARM64 runner. Routine pull-request verification does not use GitHub-hosted paid runners. Installer matrix builds and release publishing are separate manual workflow actions and are not run by pull-request checks.
+Pull-request product tests and README checks run on GitHub-hosted runners as defined in the repository workflows. The Windows, macOS and Linux installer builds are separate owner-triggered actions restricted to the `main` branch. No private Mac, self-hosted runner or personal computer is required.
 
 
 ## Shared offline JSON storage
@@ -129,13 +129,17 @@ The Electron main process validates the configured product ID against the shared
 
 ## Test discovery
 
-`npm test` uses Node.js 24's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
+`npm test` uses Node.js 26's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
 
 
 ## Local image preview fallbacks
 
 App Centre preview cards now use a shared Brightdesk placeholder when a local preview image cannot be loaded. The browser component, stylesheet and eight original SVG placeholder files are bundled locally under `src/vendor/brightdesk-design-system/`; they do not use a CDN, remote image service or runtime network request. The `UPSTREAM.json` file records the exact Design System source commit and file hashes. The fallback is for unavailable preview media and is not a verified product screenshot.
 
+
+## Dependency security
+
+ExcelJS workbook support is pinned to the patched `unzipper` **0.12.5** release. The updater runtime resolves to `builder-util-runtime` **9.7.1** without a stale nested 9.7.0 copy. The lockfile and regression tests check these exact versions; CI also runs the high-severity dependency audit.
 
 ## Current development runtime
 
