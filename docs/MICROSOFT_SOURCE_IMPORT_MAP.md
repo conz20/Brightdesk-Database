@@ -47,11 +47,11 @@ Microsoft Fluent UI Web Components is the most direct reusable Microsoft source 
 - Preserve upstream MIT copyright and licence notices with every copied source file.
 - Do not copy Microsoft's proprietary Word, Excel, PowerPoint, Access, OneNote or other unreleased application source. Microsoft's complete proprietary desktop application source is not publicly available.
 - Do not copy Microsoft trademarks, product icons, fonts or proprietary assets into Brightdesk branding.
-- The Fluent UI source copied in this branch is a preserved upstream snapshot only. It is not yet wired into the renderer. FAST dependencies, local bundling, Brightdesk theming, accessibility checks and tests must be completed before runtime use.
+- The Fluent UI source preserved on this repository's main branch is a preserved upstream snapshot only. It is not yet wired into the renderer. FAST dependencies, local bundling, Brightdesk theming, accessibility checks and tests must be completed before runtime use.
 - The Open XML SDK is a separate .NET codebase. It must not be added as an untested runtime dependency or bundled with these Electron products without a compatible local integration and full licence review.
 
 
-## Source files actually preserved in this branch
+## Source files preserved in this repository
 
 The following Microsoft Fluent UI Web Components source families are copied as original files under `src/vendor/microsoft/fluentui-web-components/`:
 
@@ -65,4 +65,4 @@ The following Microsoft Fluent UI Web Components source families are copied as o
 
 The Microsoft source search did not find a complete public source tree for the corresponding Microsoft application. The published samples and APIs are recorded above as references, not treated as offline application source.
 
-**Integration status:** These imported source files are not wired into Brightdesk's runtime. Fluent UI components require FAST and additional shared patterns/tokens. The selected Open XML classes require the rest of the .NET SDK and are not directly usable by the current Electron/JavaScript runtime. No cloud APIs, CDNs or Microsoft accounts were added. All imports remain on this review branch.
+**Integration status:** Fluent UI and the selected Power Fx source snapshots are committed to Database `main` in commit [`a506266`](https://github.com/conz20/Brightdesk-Database/commit/a506266adf926129b7c9c79acbeb488940ddd9d6). They remain source acquisitions only and are not wired into the database runtime. Fluent UI requires its complete local FAST dependency graph, Brightdesk theming, accessibility review and tests. Power Fx is C#/.NET source; its dependency closure, offline integration strategy and expression/validation tests remain future work. No Open XML SDK or Power Fx cloud-hosted capabilities are enabled.
