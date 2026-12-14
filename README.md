@@ -51,6 +51,9 @@ These are configured build targets, not confirmation that a package has passed i
 - Add fields with supported text, number, date, email, web address, checkbox and choice-list types.
 - Add, edit, search, sort and delete records, with validation for required values.
 - Export a table to CSV and keep the database data on this device.
+- Choose a font family for the database workspace; the preference is saved locally with the database and applied to tables, records and editing controls.
+
+Aptos is local-system only. CSV export remains plain text and does not preserve the database workspace's font display preference.
 
 **Not included in this first version:** SQL query execution, table relationships, a query designer, form/report designers, database import, online hosting and collaboration.
 ## Desktop installers
@@ -144,6 +147,18 @@ The Brightdesk Database development and release-check runtime is **Node.js 26.14
 ## Current desktop runtime
 
 The desktop application uses Electron **45.6.1** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.14.0 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.23.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application.
+
+
+## Imported Microsoft source code
+
+This repository preserves selected original source files from Microsoft's MIT-licensed Fluent UI Web Components library under `src/vendor/microsoft/fluentui-web-components/`. They are being held for engineering review and are not yet loaded by the Brightdesk runtime. Before use, the complete FAST and Fluent UI dependency set must be bundled locally, Brightdesk styling and accessibility reviewed, and product tests passed. See [the Microsoft source import map](docs/MICROSOFT_SOURCE_IMPORT_MAP.md) and [the local Power Fx expression plan](docs/POWER_FX_LOCAL_EXPRESSION_INTEGRATION_PLAN.md). The existing database schema remains unchanged; Power Fx is C#/.NET source and is not yet integrated.
+
+Brightdesk is an independent product; these source imports do not imply Microsoft affiliation.
+
+
+## Offline font families
+
+Brightdesk Database includes eight font families for offline typography: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Original font files and full OFL 1.1 notices are stored under `src/assets/fonts/` and `src/licenses/fonts/`. Shared `src/fonts.css` exposes local family variables and utility classes. Aptos is a local-system reference only; Brightdesk does not redistribute or bundle Aptos font files.
 
 ## Project #4 activity notifications
 
