@@ -3,6 +3,8 @@
 const $=id=>document.getElementById(id),KEY='brightdesk-database-v1';
 let database=null,selectedTable=null,search='',sortBy='',direction='asc';
 const service=()=>window.BrightdeskDatabaseService;
+const databaseTypography = window.BrightdeskDatabaseTypography;
+if (!databaseTypography) throw new Error('Brightdesk Database typography helper was not loaded.');
 const status=message=>{$('database-status').textContent=message;};
 function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.tables)&&saved.tables.length){database=saved;}}catch{}if(!database)database=service().createDatabase({name:'My database'});selectedTable=database.tables[0].id;save();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(database));status('Saved on this device');}catch(e){status('Could not save database: '+e.message);}}
@@ -15,6 +17,10 @@ function makeControl(field,value,editing=false){
  el.setAttribute('aria-label',field.name);if(field.required)el.required=true;if(editing)el.classList.add('database-cell-input');return el;
 }
 function render(){
+ const main=document.querySelector('#database-wrap .database-main');
+ main.style.fontFamily=databaseTypography.fontFamilyStack(database.fontFamily);
+ const fontSelect=$('database-font-family');
+ if(fontSelect)fontSelect.value=databaseTypography.getDatabaseFontFamily(database)||'';
  const table=current(),side=$('database-table-list');side.innerHTML='';
  database.tables.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='database-table-item'+(t.id===selectedTable?' active':'');b.textContent=t.name;b.onclick=()=>{selectedTable=t.id;search='';$('database-search').value='';sortBy='';render();};side.append(b);});
  $('database-name').textContent=database.name;$('database-heading')?.replaceChildren();
@@ -41,5 +47,6 @@ $('database-rename-table').addEventListener('click',()=>{const table=current();i
 $('database-delete-table').addEventListener('click',()=>{const table=current();if(!table)return;if(!confirm('Delete the '+table.name+' table and all its records?'))return;try{database=service().deleteTable(database,table.id);selectedTable=database.tables[0].id;save();render();}catch(e){status(e.message);}});
 $('database-export').addEventListener('click',()=>{const table=current();if(!table)return;const blob=new Blob([service().toCSV(database,table.id)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=table.name.replace(/[^a-z0-9_-]+/gi,'-').toLowerCase()+'.csv';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);status('CSV export prepared.');});
 window.BrightdeskDatabaseUI={render};
+setupDatabaseFontSelector();
 load();
 })();

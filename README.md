@@ -51,6 +51,9 @@ These are configured build targets, not confirmation that a package has passed i
 - Add fields with supported text, number, date, email, web address, checkbox and choice-list types.
 - Add, edit, search, sort and delete records, with validation for required values.
 - Export a table to CSV and keep the database data on this device.
+- Choose a font family for the database workspace; the preference is saved locally with the database and applied to tables, records and editing controls.
+
+Aptos is local-system only. CSV export remains plain text and does not preserve the database workspace's font display preference.
 
 **Not included in this first version:** SQL query execution, table relationships, a query designer, form/report designers, database import, online hosting and collaboration.
 ## Desktop installers
