@@ -46,6 +46,24 @@ $('database-sort').addEventListener('change',e=>{sortBy=e.target.value;render();
 $('database-rename-table').addEventListener('click',()=>{const table=current();if(!table)return;const name=prompt('Table name',table.name);if(name===null)return;try{apply(service().renameTable(database,table.id,name));}catch(e){status(e.message);}});
 $('database-delete-table').addEventListener('click',()=>{const table=current();if(!table)return;if(!confirm('Delete the '+table.name+' table and all its records?'))return;try{database=service().deleteTable(database,table.id);selectedTable=database.tables[0].id;save();render();}catch(e){status(e.message);}});
 $('database-export').addEventListener('click',()=>{const table=current();if(!table)return;const blob=new Blob([service().toCSV(database,table.id)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=table.name.replace(/[^a-z0-9_-]+/gi,'-').toLowerCase()+'.csv';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);status('CSV export prepared.');});
+function setupDatabaseFontSelector(){
+ const select=$('database-font-family');
+ if(!select)return;
+ databaseTypography.FONT_FAMILIES.forEach(family=>{
+  const option=document.createElement('option');
+  option.value=family;
+  option.textContent=['Aptos','Aptos Display','Aptos Mono','Aptos Narrow','Aptos Serif'].includes(family)
+   ? family+' (local system only)'
+   : family;
+  select.append(option);
+ });
+ select.addEventListener('change',()=>{
+  if(!database)return;
+  database=databaseTypography.setDatabaseFontFamily(database,select.value);
+  save();
+  render();
+ });
+}
 window.BrightdeskDatabaseUI={render};
 setupDatabaseFontSelector();
 load();
