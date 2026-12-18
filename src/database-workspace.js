@@ -68,7 +68,10 @@ function setupDatabaseFontSelector(){
   render();
  });
 }
-window.BrightdeskDatabaseUI={render,write,current,read:()=>JSON.stringify(database),restore:text=>{database=JSON.parse(text);if(!current())selectedTable=null;selectedTable=current().id;render();}};
+window.BrightdeskDatabaseUI={render,write,current,
+ change:action=>{try{apply(action(service(),database,current().id));return true;}catch(e){render();status(e.message);return false;}},
+ sort:(id,order)=>{sortBy=id;direction=order;render();$('database-sort').value=id;},
+ shown:()=>service().queryRecords(database,current().id,{search,sortBy:sortBy||$('database-sort').value,direction}),read:()=>JSON.stringify(database),restore:text=>{database=JSON.parse(text);if(!current())selectedTable=null;selectedTable=current().id;render();}};
 setupDatabaseFontSelector();
 load();
 })();
