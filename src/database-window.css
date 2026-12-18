@@ -1,0 +1,26 @@
+/* Brightdesk Database: list of tables, datasheet and side pane */
+html.bd-database :is(.database-new-table, .database-local-note, .database-heading-actions, .database-toolbar, .database-panel, #database-status, #database-table-summary) { display: none; }
+html.bd-database .database-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0; background: var(--bd-desk); overflow: hidden; }
+html.bd-database .database-heading { display: flex; flex: 0 0 34px; align-items: end; height: 34px; margin: 0; padding: 0 8px; background: var(--bd-bar); border: 0; }
+html.bd-database #database-name { margin: 0; padding: 7px 20px 6px; color: var(--bd-accent2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-bottom: 0; border-top: 2px solid var(--bd-accent2); border-radius: 4px 4px 0 0; font-size: 13px; font-weight: 600; line-height: 18px; }
+html.bd-database .database-grid-wrap { flex: 1; min-height: 0; margin: 0; padding: 0; background: var(--bd-field); border: 0; border-top: 1px solid var(--bd-rule); border-radius: 0; overflow: auto; }
+html.bd-database .database-table-scroll { margin: 0; border: 0; border-radius: 0; overflow: visible; }
+html.bd-database .database-data-grid { width: max-content; min-width: 0; color: var(--bd-ink2); background: var(--bd-field); border-collapse: separate; border-spacing: 0; counter-reset: record; font-size: 13px; }
+html.bd-database .database-data-grid th { position: sticky; z-index: 1; top: 0; height: 27px; min-width: 130px; padding: 0 9px; color: var(--bd-ink2); background: var(--bd-bar); border: 0 solid var(--bd-rule); border-width: 0 1px 1px 0; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-align: left; text-transform: none; }
+html.bd-database .database-data-grid td { height: 27px; padding: 0; color: var(--bd-ink2); background: none; border: 0 solid var(--bd-rule); border-width: 0 1px 1px 0; }
+html.bd-database .database-data-grid :is(th, td):first-child { min-width: 46px; width: 46px; font-size: 0; text-align: center; background: var(--bd-bar); }
+html.bd-database .database-data-grid tbody tr { counter-increment: record; }
+html.bd-database .database-data-grid tbody td:first-child:not(.database-empty)::before { content: counter(record); color: var(--bd-quiet); font-size: 12px; }
+html.bd-database .database-data-grid td:first-child.database-empty { width: auto; height: 60px; padding: 0 18px; color: var(--bd-quiet); background: none; font-size: 13px; text-align: left; }
+html.bd-database .database-data-grid th:last-child { min-width: 70px; font-size: 0; }
+html.bd-database .database-data-grid .database-cell-input:not([type="checkbox"]) { box-sizing: border-box; width: 100%; min-width: 130px; height: 27px; min-height: 27px; margin: 0; padding: 0 9px; background: transparent; border: 0; border-radius: 0; }
+html.bd-database .database-data-grid .database-cell-input[type="checkbox"] { display: block; margin: 0 auto; }
+html.bd-database .database-data-grid .database-cell-input:focus { outline: 2px solid var(--bd-accent2); outline-offset: -2px; }
+html.bd-database .database-data-grid tbody tr:hover { background: color-mix(in srgb, var(--bd-tint) 45%, transparent); }
+html.bd-database .database-remove { height: 23px; margin: 0 6px; padding: 0 8px; color: var(--bd-quiet); background: none; border: 0; border-radius: 4px; font: inherit; font-size: 12px; cursor: pointer; }
+html.bd-database .database-remove:hover { color: #fff; background: #b3261e; }
+html.bd-database .database-record-fields { display: flex; flex-direction: column; gap: 11px; }
+html.bd-database .database-input-label span { display: block; margin-bottom: 4px; }
+html.bd-database .database-fields-list { display: block; margin: 0 0 18px; }
+html.bd-database .database-field-row { display: flex; align-items: center; gap: 8px; min-height: 32px; margin: 0; padding: 0; color: var(--bd-ink2); background: none; border: 0; border-bottom: 1px solid var(--bd-rule); font-size: 13px; }
+html.bd-database .database-field-row small { flex: 1; }
