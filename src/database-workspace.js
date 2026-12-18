@@ -7,7 +7,10 @@ const databaseTypography = window.BrightdeskDatabaseTypography;
 if (!databaseTypography) throw new Error('Brightdesk Database typography helper was not loaded.');
 const status=message=>{$('database-status').textContent=message;};
 function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.tables)&&saved.tables.length){database=saved;}}catch{}if(!database)database=service().createDatabase({name:'My database'});selectedTable=database.tables[0].id;save();}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(database));status('Saved on this device');}catch(e){status('Could not save database: '+e.message);}}
+function write(){try{localStorage.setItem(KEY,JSON.stringify(database));status('Saved on this device');return true;}catch(e){status('Could not save database: '+e.message);return false;}}
+// The separate window has the AutoSave switch. Everywhere else changes are always saved.
+function save(){return window.BrightdeskFrame?.isStarted()?window.BrightdeskFrame.changed():write();}
+const ask=(title,value)=>window.BrightdeskFrame?.isStarted()?window.BrightdeskFrame.ask(title,value):Promise.resolve(prompt(title,value));
 function current(){return database.tables.find(t=>t.id===selectedTable)||database.tables[0]||null;}
 function apply(next){database=next;save();render();}
 function makeControl(field,value,editing=false){
@@ -36,6 +39,7 @@ function render(){
  const body=document.createElement('tbody');results.forEach(record=>{const tr=document.createElement('tr');table.fields.forEach(f=>{const td=document.createElement('td');if(f.system){td.textContent=record.id;}else{const input=makeControl(f,record.values[f.id],true);input.addEventListener('change',()=>{try{apply(service().updateRecord(database,table.id,record.id,{[f.id]:f.type==='checkbox'?input.checked:input.value}));}catch(e){status(e.message);render();}});td.append(input);}tr.append(td);});const action=document.createElement('td');const del=document.createElement('button');del.type='button';del.className='database-remove';del.textContent='Delete';del.onclick=()=>{if(confirm('Delete this record?'))apply(service().deleteRecord(database,table.id,record.id));};action.append(del);tr.append(action);body.append(tr);});
  if(!results.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=table.fields.length+1;td.className='database-empty';td.textContent=search?'No matching records.':'No records yet. Add your first record below.';tr.append(td);body.append(tr);}
  grid.append(body);scroller.append(grid);wrap.append(scroller);
+ if(window.BrightdeskFrame?.isStarted())window.BrightdeskProductWindow.arrange();
 }
 $('database-new-table').addEventListener('submit',e=>{e.preventDefault();try{const name=$('database-new-table-name').value;const next=service().addTable(database,{name});database=next;selectedTable=database.tables[database.tables.length-1].id;$('database-new-table').reset();save();render();}catch(err){status(err.message);}});
 $('database-new-field').addEventListener('submit',e=>{e.preventDefault();const table=current();if(!table)return;try{const type=$('database-field-type').value,opts=$('database-field-options').value.split(',').map(v=>v.trim()).filter(Boolean);apply(service().addField(database,table.id,{name:$('database-field-name').value,type,required:$('database-field-required').checked,options:opts}));$('database-new-field').reset();$('database-field-options').hidden=true;}catch(err){status(err.message);}});
@@ -43,7 +47,7 @@ $('database-field-type').addEventListener('change',e=>{$('database-field-options
 $('database-new-record').addEventListener('submit',e=>{e.preventDefault();const table=current();if(!table)return;try{const values={};$('database-record-fields').querySelectorAll('[data-field-id]').forEach(el=>{values[el.dataset.fieldId]=el.type==='checkbox'?el.checked:el.value;});apply(service().addRecord(database,table.id,values));$('database-new-record').reset();}catch(err){status(err.message);}});
 $('database-search').addEventListener('input',e=>{search=e.target.value;render();});
 $('database-sort').addEventListener('change',e=>{sortBy=e.target.value;render();});
-$('database-rename-table').addEventListener('click',()=>{const table=current();if(!table)return;const name=prompt('Table name',table.name);if(name===null)return;try{apply(service().renameTable(database,table.id,name));}catch(e){status(e.message);}});
+$('database-rename-table').addEventListener('click',async()=>{const table=current();if(!table)return;const name=await ask('Table name',table.name);if(name===null)return;try{apply(service().renameTable(database,table.id,name));}catch(e){status(e.message);}});
 $('database-delete-table').addEventListener('click',()=>{const table=current();if(!table)return;if(!confirm('Delete the '+table.name+' table and all its records?'))return;try{database=service().deleteTable(database,table.id);selectedTable=database.tables[0].id;save();render();}catch(e){status(e.message);}});
 $('database-export').addEventListener('click',()=>{const table=current();if(!table)return;const blob=new Blob([service().toCSV(database,table.id)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=table.name.replace(/[^a-z0-9_-]+/gi,'-').toLowerCase()+'.csv';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);status('CSV export prepared.');});
 function setupDatabaseFontSelector(){
@@ -64,7 +68,7 @@ function setupDatabaseFontSelector(){
   render();
  });
 }
-window.BrightdeskDatabaseUI={render};
+window.BrightdeskDatabaseUI={render,write,current,read:()=>JSON.stringify(database),restore:text=>{database=JSON.parse(text);if(!current())selectedTable=null;selectedTable=current().id;render();}};
 setupDatabaseFontSelector();
 load();
 })();

@@ -49,6 +49,18 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Updates and removal:** The approved product version and feature scope must remain aligned across all operating systems. Update packages must come from the same tested release. Native installation and removal controls can differ by operating system, but the expected outcome is consistent: remove the product without silently deleting local project data. Do not claim update, upgrade or uninstall verification for an operating system until its native workflow has passed.
 
+## The Database window
+
+- Work in the Database window: Home, Create, External Data, Table Fields, View and Help tabs, the list of tables, a datasheet you can type in, and a side pane for new records and fields.
+- Rename a table from a proper question box.
+- Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
+- Undo and Redo take back any change, one step at a time.
+- Dictate in English into any text box. Speech becomes text on this computer, with no internet, and no sound is kept.
+- Email your work as text, or save a PDF to attach. Database opens your own email program; you choose who it goes to and press Send.
+- Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
+
+`src/frame/` holds the window shared by the Brightdesk products, and `src/database-window.js` holds the parts that belong to Database. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, which `scripts/prepare-speech-model.js` fetches and checks when Database is packaged; Database itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
+
 ## Current first-use workflows
 
 - Create, rename and delete local tables.
