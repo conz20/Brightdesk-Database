@@ -118,9 +118,22 @@
     pane.add('fields', make('div', {}, [$('database-fields-list'), $('database-new-field')]));
     status = make('span');
     status.setAttribute('role', 'status');
-    $('workspace').append(
-      make('div', { className: 'bd-bottom' }, [status, make('span', { className: 'bd-bottom-space' }), make('span', { text: 'Datasheet view' })])
-    );
+    const view = make('span', { text: 'Datasheet view' });
+    const bar = make('div', { className: 'bd-bottom' }, [status, make('span', { className: 'bd-bottom-space' }), view]);
+    $('workspace').append(bar);
+    window.BrightdeskStatusMenu.attach({
+      bar,
+      key: 'database',
+      locksAfter: status,
+      items: [
+        { id: 'records', caption: 'Number of records', parts: [status], value: () => status.textContent },
+        {},
+        { id: 'caps', caption: 'Caps Lock', lock: 'CapsLock', off: true },
+        { id: 'num', caption: 'Num Lock', lock: 'NumLock', off: true },
+        {},
+        { id: 'view', caption: 'View name', parts: [view], value: () => view.textContent }
+      ]
+    });
     frame.start({
       id: 'database',
       productName: 'Brightdesk Database',
