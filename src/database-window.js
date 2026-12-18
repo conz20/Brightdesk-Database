@@ -9,6 +9,8 @@
   let pane = null;
   let status = null;
   let tab = 'home';
+  let views = null;
+  let viewName = null;
 
   const fields = () =>
     ui()
@@ -24,6 +26,27 @@
     pane.show('fields', 'Fields');
     $('database-field-name').focus();
   };
+
+  function showDesign(on) {
+    if (views.isDesign() === on) return;
+    if (on) pane.hide();
+    views.setDesign(on);
+    ui().render();
+    renderToolbar();
+  }
+
+  function useShortcut(event) {
+    const field = document.activeElement;
+    if ((event.ctrlKey || event.metaKey) && event.key === ';' && field?.matches('#database-wrap input')) {
+      event.preventDefault();
+      field.value = field.type === 'date' ? new Date().toLocaleDateString('en-CA') : new Date().toLocaleDateString();
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    if (event.key === 'F11') {
+      event.preventDefault();
+      $('database-wrap').classList.toggle('database-no-side');
+    }
+  }
 
   async function newTable() {
     const name = await frame.ask('Name of the new table', 'Table', {
@@ -42,12 +65,24 @@
     const shown = document.querySelectorAll('#database-grid-wrap tbody tr:not(:has(.database-empty))').length;
     status.textContent = table ? `Record${shown === 1 ? '' : 's'}: ${shown} of ${table.rows.length}` : '';
     document.querySelector('#database-grid-wrap .database-empty')?.replaceChildren('No records here yet. Choose New record to add one.');
+    views.arrange();
+    viewName.textContent = views.isDesign() ? 'Design view' : 'Datasheet view';
   }
 
   const ribbon = {
     home(toolbar) {
+      const design = views.isDesign();
+      large(group(toolbar, 'Views'), design ? 'table' : 'rename', design ? 'Datasheet view' : 'Design view', () => showDesign(!design), {
+        hint: design ? 'Go back to the records' : 'Change the fields of this table'
+      });
       const records = group(toolbar, 'Records');
-      large(records, 'rowAdd', 'New record', newRecord);
+      large(records, 'rowAdd', 'New record', () => {
+        showDesign(false);
+        newRecord();
+      });
+      const more = stack(records);
+      tool(more, { icon: 'sum', caption: 'Totals', size: 'small', pressed: views.hasTotals(), disabled: design, action: () => views.toggleTotals() });
+      tool(more, { icon: 'trash', caption: 'Delete record', size: 'small', disabled: design, action: () => views.deleteRecord() });
       const sort = stack(group(toolbar, 'Sort & Filter'));
       choice(sort, {
         caption: 'Sort by',
@@ -119,6 +154,9 @@
     status = make('span');
     status.setAttribute('role', 'status');
     const view = make('span', { text: 'Datasheet view' });
+    viewName = view;
+    views = window.BrightdeskDatabaseViews.create({ frame, ui, renderRibbon: () => renderToolbar() });
+    document.addEventListener('keydown', useShortcut);
     const bar = make('div', { className: 'bd-bottom' }, [status, make('span', { className: 'bd-bottom-space' }), view]);
     $('workspace').append(bar);
     window.BrightdeskStatusMenu.attach({
