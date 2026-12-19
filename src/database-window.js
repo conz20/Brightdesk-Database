@@ -178,6 +178,7 @@
       files: false,
       searchBox: 'database-search',
       statusFrom: 'database-status',
+      create: [{ caption: 'New table', drawing: 'pages', pick: newTable }],
       exportCaption: 'Save this table as CSV…',
       exportFile: () => $('database-export').click(),
       read: () => ui().read(),
