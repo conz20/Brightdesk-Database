@@ -14,9 +14,11 @@ const ask=(title,value)=>window.BrightdeskFrame?.isStarted()?window.BrightdeskFr
 function current(){return database.tables.find(t=>t.id===selectedTable)||database.tables[0]||null;}
 function apply(next){database=next;save();render();}
 function makeControl(field,value,editing=false){
- let el;if(field.type==='select'){el=document.createElement('select');const blank=document.createElement('option');blank.value='';blank.textContent='Choose…';el.append(blank);field.options.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.append(o);});}
+ let el;if(field.type==='lookup'){el=document.createElement('select');const choices=service().choicesOf(database,field);el.append(new Option('Choose…',''),...choices.map(([id,name])=>new Option(name,id)));el.value=value??'';}
+ else if(field.type==='memo'){el=document.createElement('textarea');el.rows=editing?1:3;el.value=value??'';}
+ else if(field.type==='select'){el=document.createElement('select');const blank=document.createElement('option');blank.value='';blank.textContent='Choose…';el.append(blank);field.options.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.append(o);});el.value=value??'';}
  else if(field.type==='checkbox'){el=document.createElement('input');el.type='checkbox';el.checked=value===true;}
- else{el=document.createElement('input');el.type=field.type==='number'?'number':field.type==='date'?'date':field.type==='email'?'email':field.type==='url'?'url':'text';if(field.type==='number')el.step='any';el.value=value??'';}
+ else{el=document.createElement('input');el.type=field.type==='number'||field.type==='currency'?'number':field.type==='date'?'date':field.type==='email'?'email':field.type==='url'?'url':'text';if(el.type==='number')el.step='any';el.value=value??'';}
  el.setAttribute('aria-label',field.name);if(field.required)el.required=true;if(editing)el.classList.add('database-cell-input');return el;
 }
 function render(){
@@ -36,7 +38,7 @@ function render(){
  if(!table.fields.length){wrap.textContent='Add a field to start building your table.';return;}
  const scroller=document.createElement('div');scroller.className='database-table-scroll';const grid=document.createElement('table');grid.className='database-data-grid';const thead=document.createElement('thead'),hr=document.createElement('tr');
  table.fields.forEach(f=>{const th=document.createElement('th');th.textContent=f.name;hr.append(th);});const actionHead=document.createElement('th');actionHead.textContent='Actions';hr.append(actionHead);thead.append(hr);grid.append(thead);
- const body=document.createElement('tbody');results.forEach(record=>{const tr=document.createElement('tr');table.fields.forEach(f=>{const td=document.createElement('td');if(f.system){td.textContent=record.id;}else{const input=makeControl(f,record.values[f.id],true);input.addEventListener('change',()=>{try{apply(service().updateRecord(database,table.id,record.id,{[f.id]:f.type==='checkbox'?input.checked:input.value}));}catch(e){status(e.message);render();}});td.append(input);}tr.append(td);});const action=document.createElement('td');const del=document.createElement('button');del.type='button';del.className='database-remove';del.textContent='Delete';del.onclick=()=>{if(confirm('Delete this record?'))apply(service().deleteRecord(database,table.id,record.id));};action.append(del);tr.append(action);body.append(tr);});
+ const body=document.createElement('tbody');results.forEach(record=>{const tr=document.createElement('tr');table.fields.forEach(f=>{const td=document.createElement('td');if(f.system){td.textContent=record.id;}else{const input=makeControl(f,record.values[f.id],true);input.addEventListener('change',()=>{try{apply(service().updateRecord(database,table.id,record.id,{[f.id]:f.type==='checkbox'?input.checked:input.value}));}catch(e){status(e.message);render();}});td.append(input);}tr.append(td);});const action=document.createElement('td');const del=document.createElement('button');del.type='button';del.className='database-remove';del.textContent='Delete';del.onclick=()=>{if(!confirm('Delete this record?'))return;try{apply(service().deleteRecord(database,table.id,record.id));}catch(e){status(e.message);}};action.append(del);tr.append(action);body.append(tr);});
  if(!results.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=table.fields.length+1;td.className='database-empty';td.textContent=search?'No matching records.':'No records yet. Add your first record below.';tr.append(td);body.append(tr);}
  grid.append(body);scroller.append(grid);wrap.append(scroller);
  if(window.BrightdeskFrame?.isStarted())window.BrightdeskProductWindow.arrange();
@@ -68,7 +70,7 @@ function setupDatabaseFontSelector(){
   render();
  });
 }
-window.BrightdeskDatabaseUI={render,write,current,
+window.BrightdeskDatabaseUI={render,write,current,makeControl,database:()=>database,
  change:action=>{try{apply(action(service(),database,current().id));return true;}catch(e){render();status(e.message);return false;}},
  sort:(id,order)=>{sortBy=id;direction=order;render();$('database-sort').value=id;},
  shown:()=>service().queryRecords(database,current().id,{search,sortBy:sortBy||$('database-sort').value,direction}),read:()=>JSON.stringify(database),restore:text=>{database=JSON.parse(text);if(!current())selectedTable=null;selectedTable=current().id;render();}};

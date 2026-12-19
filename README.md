@@ -58,6 +58,11 @@ These are configured build targets, not confirmation that a package has passed i
 - Dictate in English into any text box. Speech becomes text on this computer, with no internet, and no sound is kept.
 - Use File for New, Info, Save, Print, Share, Export and Options.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
+- **Link tables** so that each order belongs to a customer. Choose the record from a list, and choose what happens when it is deleted: do not allow it, empty the box, or delete the linked records too. Database Tools shows every table and link on a map that you can arrange.
+- **Queries** find the records you want. Choose fields from a table and the tables it is linked to, set rules, sort, work out a column such as `[Price] * [Amount]`, group with totals, show only the first few, or ask a question each time. Results are for reading; change records in the table or a form.
+- **Entry forms** show one record at a time, with the records linked to it listed underneath, ready to change or add to. Choose the fields, the title and how many fields sit side by side.
+- **Reports** put records on paper, in groups, with a total for each group and for everything. Print them or save them as a PDF.
+- Long text, currency and linked record fields.
 - **Keyboard shortcuts** to move between records, copy from the record above, add today's date or the time, and make tables and fields, with the whole list under F1.
 - **More keyboard shortcuts**: Alt and a letter opens a tab, Ctrl+Up and Ctrl+Down for the first and last record and email the table, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Email your work as text, or save a PDF to attach. Database opens your own email program; you choose who it goes to and press Send.
@@ -82,7 +87,7 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 
 Aptos is local-system only. CSV export remains plain text and does not preserve the database workspace's font display preference.
 
-**Not included in this first version:** SQL query execution, table relationships, a query designer, form/report designers, database import, online hosting and collaboration.
+**Not included in this first version:** typing SQL, queries that change or delete many records at once, opening Microsoft Access files, database import, online hosting and collaboration.
 ## Desktop installers
 
 | Platform | Installer |
