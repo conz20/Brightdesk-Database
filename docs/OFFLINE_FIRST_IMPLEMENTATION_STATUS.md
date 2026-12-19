@@ -6,7 +6,7 @@
 
 ## Rust native support inventory
 
-The earlier main-branch snapshot had no Rust Cargo workspace or native wrapper. This implementation branch now adds a small Rust N-API parser for large local CSV/TSV imports; it is not yet verified in CI or a packaged customer app.
+The earlier main-branch snapshot had no Rust Cargo workspace or native wrapper. This implementation branch now adds a small Rust N-API parser for large local CSV/TSV imports; it is verified by CI on the latest recorded branch commit, but not yet verified by exercising the installed customer app.
 
 **Selected workload:** CSV/TSV parsing for imports of at least 64 KiB. The existing JavaScript parser remains the reference and fallback. The Rust path enforces the existing 50 MiB file and 250,000-cell limits, strict quoting, CRLF and embedded newline handling, and UTF-8 parsing. Rust performs no filesystem or network access.
 
@@ -32,8 +32,20 @@ Required verification still outstanding:
 Additional platform-build CI evidence (run 50499191370, tested branch commit `152e9c24e848bab7a33425993fee5c580586cfce`):
 - Test job passed: Rust format, Clippy, Cargo tests, native addon build, 50k-row CSV benchmark, full npm test suite with native required, release preflight and dependency audit.
 - Benchmark parity: 50,000 rows, 150,003 cells, 2,216,687 bytes. JavaScript median 115.67 ms; Rust median 71.72 ms; 1.61× measured speed ratio on this Ubuntu CI runner.
-- Windows and Linux installer jobs passed. macOS installer job was still running at the last check.
+- Windows, universal macOS and Linux installer build jobs and their product installer-verification scripts all passed.
 - Packaged native runtime acceptance is not complete until the macOS job finishes and generated installers are exercised for actual CSV/TSV import on Windows, macOS and Linux.
+
+
+
+## Latest verified CI run — Database
+
+- Branch commit: `2d262614d9a46c34624bfd767525dc6520992290`.
+- GitHub Actions run: [50500048793](https://github.com/conz20/Brightdesk-Database/actions/runs/50500048793).
+- Rust toolchain: pinned Rust 1.100.1; formatting, Clippy with warnings denied, Cargo tests and native addon build passed.
+- Native-required Node test suite, CSV/TSV parity benchmark, release preflight and high-severity dependency audit passed.
+- Windows, universal macOS and Linux installer build jobs and the corresponding product installer-verification scripts passed.
+- The benchmark is a single Ubuntu-runner result; no cross-platform speed guarantee is claimed.
+- **Still not verified:** manually installing and launching each packaged build, confirming the native addon loads inside the installed app, exercising large local CSV/TSV import, and completing the full offline/connection-loss/reconnect/network-privacy acceptance tests on each OS.
 
 ## Offline-first acceptance record
 
