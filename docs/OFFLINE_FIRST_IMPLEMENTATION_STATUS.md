@@ -64,7 +64,7 @@ Additional platform-build CI evidence (run 50499191370, tested branch commit `15
 | Installed fonts/dictionaries/language resources work offline | Not yet evidenced | Outstanding |
 | Offline schema migration and existing-data preservation | Not yet evidenced | Outstanding |
 | Rust native parser serves the large local CSV/TSV import path; JS fallback parity | Not yet evidenced | Outstanding |
-| Rust format, Clippy, Cargo tests and Node/N-API integration tests | Not yet evidenced | Outstanding |
+| Rust format, Clippy, Cargo tests and Node/N-API integration tests | Verified in CI | Commit `2d262614d9a46c34624bfd767525dc6520992290`; run [50500048793](https://github.com/conz20/Brightdesk-Database/actions/runs/50500048793) |
 | Windows packaged runtime verification | Not yet evidenced | Outstanding |
 | macOS packaged runtime verification | Not yet evidenced | Outstanding |
 | Linux packaged runtime verification | Not yet evidenced | Outstanding |
