@@ -48,8 +48,11 @@ module.exports = {
       throw new Error('The Brightdesk Voice native host must be built on the target operating system.');
     }
     const { prepareNativeHost } = require('@brightdesk/voice/prepare-native-host');
-    await prepareNativeHost({
-      destinationDirectory: path.resolve(__dirname, 'release/voice-native-host')
+    const voiceRuntimeDirectory = path.resolve(__dirname, 'release/voice-native-host');
+    await prepareNativeHost({ destinationDirectory: voiceRuntimeDirectory });
+    require('./scripts/verify-native-voice-runtime').verifyNativeVoiceRuntime({
+      directory: voiceRuntimeDirectory,
+      platform: process.platform
     });
   },
   extraResources: [
