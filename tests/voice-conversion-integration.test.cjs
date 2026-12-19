@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, '..');
 const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
 const packageJson = JSON.parse(read('package.json'));
 const packageLock = JSON.parse(read('package-lock.json'));
-const voiceRevision = '2a0e978fd8e9323f7ed982825945d956d5e69b5d';
+const voiceRevision = '2eaf9bc9426aa8e2b3763dc0c75b97f9b1076c84';
 const voiceDependency = `git+https://github.com/conz20/Brightdesk-Voice.git#${voiceRevision}`;
 
 test('Brightdesk Voice runtime is pinned to the reviewed immutable Git revision', () => {
