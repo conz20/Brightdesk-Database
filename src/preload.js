@@ -31,6 +31,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   recogniseSpeech: samples => ipcRenderer.invoke('speech:recognise', samples),
   stopSpeech: () => ipcRenderer.invoke('speech:stop'),
   openFile: () => ipcRenderer.invoke('file:open'),
+  readTableFile: () => ipcRenderer.invoke('file:read-table'),
   exportFile: (payload) => ipcRenderer.invoke('file:export', payload),
   saveProject: (project) => ipcRenderer.invoke('project:save', project),
   loadProject: () => ipcRenderer.invoke('project:open'),

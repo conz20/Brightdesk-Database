@@ -75,7 +75,8 @@
         { keys: 'Mod+N', does: 'New table', run: () => document.querySelector('.bd-file') && make('Table') },
         { keys: 'Mod+Shift+N', does: 'New field', press: 'New field' },
         { keys: 'Mod+Alt+D', does: 'Design or records', press: 'Design view' },
-        { keys: 'Mod+Shift+T', does: 'Totals', press: 'Totals' }
+        { keys: 'Mod+Shift+T', does: 'Totals', press: 'Totals' },
+        { keys: 'Mod+Shift+H', does: 'Change many records', press: 'Change many' }
       ]
     },
     {

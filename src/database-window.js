@@ -11,6 +11,7 @@
   let tab = 'home';
   let views = null;
   let objects = null;
+  let manyRecords = null;
   let viewName = null;
 
   const fields = () =>
@@ -70,6 +71,12 @@
     }
   }
 
+  function importFile() {
+    if (objects.isOpen()) backToTable();
+    showDesign(false);
+    return manyRecords.importFile();
+  }
+
   async function newTable() {
     const name = await frame.ask('Name of the new table', 'Table', {
       action: 'Create'
@@ -112,6 +119,7 @@
       const more = stack(records);
       tool(more, { icon: 'sum', caption: 'Totals', size: 'small', pressed: views.hasTotals(), disabled: design, action: () => views.toggleTotals() });
       tool(more, { icon: 'trash', caption: 'Delete record', size: 'small', disabled: design, action: () => views.deleteRecord() });
+      tool(more, { icon: 'rename', caption: 'Change many', hint: 'Change one field in every record on show', size: 'small', disabled: design, action: () => manyRecords.changeMany() });
       const sort = stack(group(toolbar, 'Sort & Filter'));
       choice(sort, {
         caption: 'Sort by',
@@ -174,6 +182,7 @@
       objects.linkTools(toolbar);
     },
     external(toolbar) {
+      large(group(toolbar, 'Import'), 'inbox', 'CSV or Excel file', () => void importFile(), { hint: 'Make a new table from a CSV or Excel file' });
       const out = group(toolbar, 'Export');
       large(out, 'table', 'CSV file', exportShown, { hint: 'Save what is on show as a file that spreadsheets can open' });
       large(out, 'emailFile', 'Email as PDF', () => void frame.email(true));
@@ -192,6 +201,7 @@
     panel.classList.add('bd-panel');
     panel.querySelector('.database-sidebar').classList.add('bd-side');
     pane = frame.addPane(panel);
+    manyRecords = window.BrightdeskDatabaseImportScreen.create({ frame, ui });
     pane.add('record', $('database-new-record'));
     pane.add('fields', make('div', {}, [$('database-fields-list'), $('database-new-field')]));
     status = make('span');
@@ -222,7 +232,10 @@
       files: false,
       searchBox: 'database-search',
       statusFrom: 'database-status',
-      create: [{ caption: 'New table', drawing: 'pages', pick: newTable }],
+      create: [
+        { caption: 'New table', drawing: 'pages', pick: newTable },
+        { caption: 'Table from a file', drawing: 'file', pick: () => void importFile() }
+      ],
       exportCaption: 'Save as CSV…',
       exportFile: exportShown,
       read: () => ui().read(),
