@@ -13,6 +13,7 @@
   let objects = null;
   let manyRecords = null;
   let viewName = null;
+  let calculated = null;
 
   const fields = () =>
     ui()
@@ -180,6 +181,16 @@
     fields(toolbar) {
       const fieldTools = group(toolbar, 'Add & Delete');
       large(fieldTools, 'columnAdd', 'New field', newField);
+      large(
+        fieldTools,
+        'function',
+        'Calculated field',
+        () => {
+          if (objects.isOpen()) backToTable();
+          calculated.open();
+        },
+        { hint: 'A field that is worked out from the others' }
+      );
       large(fieldTools, 'list', 'All fields', () => pane.show('fields', 'Fields'));
       const tables = group(toolbar, 'Table');
       large(tables, 'rename', 'Rename table', () => $('database-rename-table').click());
@@ -215,7 +226,8 @@
     status.setAttribute('role', 'status');
     const view = make('span', { text: 'Datasheet view' });
     viewName = view;
-    views = window.BrightdeskDatabaseViews.create({ frame, ui, renderRibbon: () => renderToolbar() });
+    calculated = window.BrightdeskDatabaseCalculated.create({ frame, ui });
+    views = window.BrightdeskDatabaseViews.create({ frame, ui, renderRibbon: () => renderToolbar(), calculate: field => calculated.open(field) });
     objects = window.BrightdeskDatabaseObjects.create({ frame, ui, renderRibbon: () => renderToolbar(), leaveDesign: () => views.setDesign(false) });
     document.addEventListener('keydown', useShortcut);
     const bar = make('div', { className: 'bd-bottom' }, [status, make('span', { className: 'bd-bottom-space' }), view]);

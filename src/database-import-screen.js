@@ -157,7 +157,7 @@ window.BrightdeskDatabaseImportScreen = (() => {
     function changeMany() {
       const table = ui().current();
       const shown = ui().shown();
-      const fields = table.fields.filter(field => !field.system);
+      const fields = table.fields.filter(field => !field.system && !field.formula);
       if (!fields.length || !shown.length) {
         showMessage('There are no records on show to change');
         return;

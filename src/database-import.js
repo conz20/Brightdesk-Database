@@ -76,6 +76,7 @@
     const field = table?.fields.find(item => item.id === fieldId);
     if (!field) throw new Error('Field not found.');
     if (field.system) throw new Error('The ID of a record cannot be changed.');
+    if (field.formula) throw new Error(`${field.name} is worked out by itself.`);
     const wanted = new Set(ids);
     const rows = table.rows.filter(row => wanted.has(row.id));
     if (!rows.length) throw new Error('No records are chosen.');
@@ -95,7 +96,7 @@
     }
     table.updatedAt = now;
     next.updatedAt = now;
-    return { database: next, count };
+    return { database: service.settle(next), count };
   }
 
   return Object.freeze({ importTable, changeMany });

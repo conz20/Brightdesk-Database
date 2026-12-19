@@ -104,6 +104,7 @@
     play: 'M7 4l13 8-13 8z',
     forward: 'M4 4h10v10H4zM10 14v6h10V10h-6',
     backward: 'M10 10h10v10H10zM14 10V4H4v10h6',
+    key: 'M8 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 12h9v4M17 12v3',
     query: 'M4 4h16v5H4zM4 9v10h6M14 12l7 4.500-7 4.500z',
     report: 'M5 3h14v18H5zM8 7h8M8 17v-3M12 17v-6M16 17v-4',
     left: 'M15 6l-6 6 6 6',

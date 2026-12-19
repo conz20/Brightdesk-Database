@@ -162,6 +162,69 @@ window.BrightdeskDatabaseQueryScreen = (() => {
       return area;
     }
 
+    /* ---------- a crosstab ---------- */
+    const PARTS = [
+      ['', 'Every day'],
+      ['month', 'Month'],
+      ['quarter', 'Quarter'],
+      ['year', 'Year']
+    ];
+    function firstCross() {
+      const fields = query.fieldsFor(kit.db(), item().table);
+      const number = fields.find(entry => query.isNumber(entry.field));
+      const words = fields.filter(entry => entry !== number);
+      return {
+        rows: [words[0]?.path || ''],
+        columns: words[1]?.path || '',
+        value: (number || fields[0])?.path || '',
+        total: number ? 'sum' : 'count',
+        by: 'month',
+        sums: true
+      };
+    }
+    // The tools of a crosstab are not those of an ordinary query.
+    function setCross(cross) {
+      keepItem({ cross });
+      kit.redrawTools();
+    }
+    function drawCross(fields) {
+      const { cross } = item();
+      const set = patch => keepItem({ cross: { ...cross, ...patch } });
+      const known = new Set(fields.map(entry => entry.path));
+      const pick = (caption, value, none, change) =>
+        kit.row(
+          caption,
+          kit.select(
+            caption,
+            [['', none], ...(value && !known.has(value) ? [[value, '(field is gone)']] : []), ...fields.map(entry => [entry.path, entry.caption])],
+            value || '',
+            change
+          )
+        );
+      const top = fields.find(entry => entry.path === cross.columns);
+      const area = make('div', { className: 'database-cross' }, [
+        pick('Down the side', cross.rows[0], 'Choose a field…', path => set({ rows: [path, cross.rows[1]].filter((other, at) => at === 0 || other) })),
+        pick('Then by', cross.rows[1], 'Nothing more', path => set({ rows: [cross.rows[0], path].filter((other, at) => at === 0 || other) })),
+        pick('Across the top', cross.columns, 'Choose a field…', path => set({ columns: path })),
+        ...(top?.field.type === 'date'
+          ? [
+              kit.row(
+                'Put dates together by',
+                kit.select('Put dates together by', PARTS, cross.by || '', by => set({ by }))
+              )
+            ]
+          : []),
+        pick('Field to work out', cross.value, 'Choose a field…', path => set({ value: path })),
+        kit.row(
+          'How',
+          kit.select('How', TOTALS.slice(1), cross.total, total => set({ total }))
+        ),
+        kit.tick('Show the total of each line', cross.sums === true, sums => set({ sums }))
+      ]);
+      area.dataset.scroll = 'cross';
+      return area;
+    }
+
     /* ---------- the rules ---------- */
     function drawRules(fields) {
       const lines = rules().map((rule, index) => {
@@ -234,8 +297,8 @@ window.BrightdeskDatabaseQueryScreen = (() => {
         tables.map(table => [table.id, table.name]),
         item().table,
         table => {
-          if (!columns().length || window.confirm('Use another table? The fields and rules chosen so far are taken out.'))
-            keepItem({ table, columns: [], rules: [] });
+          if ((!columns().length && !item().cross) || window.confirm('Use another table? The fields and rules chosen so far are taken out.'))
+            keepItem({ table, columns: [], rules: [], cross: null });
           else kit.redraw();
         }
       );
@@ -247,7 +310,16 @@ window.BrightdeskDatabaseQueryScreen = (() => {
       const bar = make('div', { className: 'database-query-bar' }, [
         make('span', { text: 'From' }),
         source,
-        kit.tick('Totals', item().totals === true, totals => keepItem({ totals })),
+        kit.select(
+          'Kind of query',
+          [
+            ['', 'Records'],
+            ['cross', 'Crosstab']
+          ],
+          item().cross ? 'cross' : '',
+          kind => setCross(kind ? firstCross() : null)
+        ),
+        ...(item().cross ? [] : [kit.tick('Totals', item().totals === true, totals => keepItem({ totals }))]),
         make('span', { text: 'Show the first' }),
         top,
         kit.button('Run', kit.run, 'primary')
@@ -263,7 +335,7 @@ window.BrightdeskDatabaseQueryScreen = (() => {
         );
         return;
       }
-      panel.append(bar, drawTables(fields), drawGrid(fields), drawRules(fields));
+      panel.append(bar, ...(item().cross ? [drawCross(fields)] : [drawTables(fields), drawGrid(fields)]), drawRules(fields));
     }
 
     function drawResult(panel) {
@@ -306,10 +378,12 @@ window.BrightdeskDatabaseQueryScreen = (() => {
         answers = {};
         if (!kit.isDesign() && query.questions(item()).length) queueMicrotask(() => void askAll());
       },
+      makeCross: () => setCross(firstCross()),
       draw: panel => (kit.isDesign() ? drawDesign(panel) : drawResult(panel)),
       tools(toolbar) {
         const own = frame.group(toolbar, kit.isDesign() ? 'Query setup' : 'Results');
-        if (kit.isDesign())
+        if (kit.isDesign() && item().cross) frame.large(own, 'update', 'Run', kit.run);
+        else if (kit.isDesign())
           frame.large(own, 'function', 'Calculated field', () => void addSum(), {
             hint: 'Add a column that is worked out from other fields'
           });
