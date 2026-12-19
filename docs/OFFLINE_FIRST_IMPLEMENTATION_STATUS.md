@@ -6,17 +6,28 @@
 
 ## Rust native support inventory
 
-No Rust Cargo workspace or `src/rust-engine.js` wrapper is currently present on main.
+The earlier main-branch snapshot had no Rust Cargo workspace or native wrapper. This implementation branch now adds a small Rust N-API parser for large local CSV/TSV imports; it is not yet verified in CI or a packaged customer app.
 
-**Candidate workload to profile:** Profile large local record scans, sorting/filtering, indexed search and CSV/import preflight. Keep database transactions and validation semantics in the existing data layer; add Rust only to a measured, isolated CPU-heavy part.
+**Selected workload:** CSV/TSV parsing for imports of at least 64 KiB. The existing JavaScript parser remains the reference and fallback. The Rust path enforces the existing 50 MiB file and 250,000-cell limits, strict quoting, CRLF and embedded newline handling, and UTF-8 parsing. Rust performs no filesystem or network access.
 
-Required outcome:
-- Add a small Rust N-API component only where profiling proves a benefit for local database processing.
-- Preserve local transactions, schema validation, constraints, indexes and data-integrity guarantees; do not move authoritative writes outside the existing persistence layer.
-- Keep an equivalent JavaScript fallback and package/test native loading explicitly.
-- Rust must be deterministic, bounded, validate inputs, avoid panics across N-API and remain network-free.
-- Benchmark the same synthetic local dataset in JavaScript and Rust, including memory and query latency.
+Implementation present on this branch:
+- Rust workspace, locked dependencies and root toolchain pin at Rust 1.100.1.
+- `rust/crates/brightdesk-engine` implements bounded comma/tab-delimited parsing and Rust unit tests.
+- `src/rust-engine.js` loads the native addon and supports native-required CI mode.
+- `src/file-service.js` routes large local CSV/TSV imports through Rust when available; all other cases use the existing JavaScript parser.
+- `scripts/build-native.js` builds Windows/Linux native modules and universal macOS (arm64/x86_64).
+- Electron packaging includes and unpacks the native module for Database only.
+- Rust parser integration tests, offline import tests and a parity-checked 50,000-row benchmark are present.
+- The product installer workflow installs Rust 1.100.1, runs formatting/Clippy/Cargo tests, benchmark and Node tests with native loading required.
 
+Required verification still outstanding:
+- Execute the current workflow to completion and fix any failures on this branch.
+- Confirm benchmark results show a meaningful benefit; adjust the 64 KiB threshold or disable native routing if performance does not justify it.
+- Verify actual native module loading and CSV/TSV import in packaged Windows, macOS and Linux builds.
+- Confirm JavaScript fallback remains usable when the addon is unavailable.
+- Keep Rust local-only, deterministic, bounded, validated and network-free.
+- Record exact platform/commit/test/benchmark evidence in this document when available.
+ 
 ## Offline-first acceptance record
 
 | Requirement | Status | Evidence / commit |
@@ -33,7 +44,7 @@ Required outcome:
 | No records, query contents, filenames or paths leave the device | Not yet evidenced | Outstanding |
 | Installed fonts/dictionaries/language resources work offline | Not yet evidenced | Outstanding |
 | Offline schema migration and existing-data preservation | Not yet evidenced | Outstanding |
-| Rust native operation, JS fallback and real local DB call site | Not yet evidenced | Outstanding |
+| Rust native parser serves the large local CSV/TSV import path; JS fallback parity | Not yet evidenced | Outstanding |
 | Rust format, Clippy, Cargo tests and Node/N-API integration tests | Not yet evidenced | Outstanding |
 | Windows packaged runtime verification | Not yet evidenced | Outstanding |
 | macOS packaged runtime verification | Not yet evidenced | Outstanding |
