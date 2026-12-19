@@ -1,5 +1,7 @@
 const electron = require('electron');
+const { installFonts } = require('./vendor/brightdesk-type-preview/electron/fonts.cjs');
 const { app, BrowserWindow, Menu, ipcMain, dialog } = electron;
+installFonts(electron);
 const { createDesktopFrame } = require('./frame/desktop-frame');
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
@@ -271,6 +273,15 @@ ipcMain.handle('file:open', async event => {
   });
   if (result.canceled || !result.filePaths[0]) return null;
   return openOfficeFile(result.filePaths[0]);
+});
+ipcMain.handle('file:read-table', async event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  const result = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openFile'],
+    filters: [{ name: 'CSV, Excel and Access files', extensions: ['csv', 'tsv', 'txt', 'xlsx', 'xlsm', 'accdb', 'mdb'] }]
+  });
+  if (result.canceled || !result.filePaths[0]) return null;
+  return require('./table-file').readTableFile(result.filePaths[0]);
 });
 ipcMain.handle('file:export', async (event, payload) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');

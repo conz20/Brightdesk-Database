@@ -26,8 +26,12 @@ test('allows the eight bundled font families and five Aptos system-only names', 
   }
 });
 
-test('rejects unapproved and unsafe CSS family names', () => {
-  for (const value of ['Unknown Font', 'url(javascript:alert(1))', 'Inter; background:url(x)', '', null, 42]) {
+test('accepts any font on the computer or in the Brightdesk font list, in any language', () => {
+  for (const family of ['Calibri', 'Noto Sans JP', 'Khmer Busra', 'M PLUS 1p', 'メイリオ']) assert.equal(normalizeFontFamily(family), family);
+});
+
+test('rejects unsafe CSS family names', () => {
+  for (const value of ['Inter"; color: red', 'url(javascript:alert(1))', 'Inter; background:url(x)', '', null, 42]) {
     assert.equal(normalizeFontFamily(value), null);
   }
 });
@@ -35,7 +39,7 @@ test('rejects unapproved and unsafe CSS family names', () => {
 test('returns a local font stack and Inter fallback', () => {
   assert.equal(fontFamilyStack('Roboto'), '"Roboto", "Inter", system-ui, sans-serif');
   assert.equal(fontFamilyStack('Aptos Display'), '"Aptos Display", "Inter", system-ui, sans-serif');
-  assert.equal(fontFamilyStack('bad value'), '"Inter", system-ui, sans-serif');
+  assert.equal(fontFamilyStack('bad;value'), '"Inter", system-ui, sans-serif');
 });
 
 test('saves a database-wide font preference without altering tables or records', () => {
@@ -71,8 +75,7 @@ test('Database loads the typography helper and exposes a saved database font sel
   assert.ok(html.indexOf('database-typography.js') < html.indexOf('database-workspace.js'));
   assert.ok(html.includes('id="database-font-family"'));
   assert.ok(workspace.includes('databaseTypography.setDatabaseFontFamily('));
-  assert.ok(workspace.includes('databaseTypography.fontFamilyStack('));
-  assert.ok(workspace.includes("main.style.fontFamily"));
+  assert.ok(workspace.includes('BrightdeskDocumentText.paint('));
 });
 
 test('Database README records saved typography and CSV export boundaries', () => {

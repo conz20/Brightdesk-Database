@@ -4,12 +4,17 @@ window.BrightdeskDatabaseViews = (() => {
 
   const TYPES = [
     ['text', 'Short text'],
+    ['memo', 'Long text'],
     ['number', 'Number'],
+    ['currency', 'Currency'],
     ['date', 'Date'],
     ['checkbox', 'Yes/No'],
     ['select', 'Choice list'],
     ['email', 'Email address'],
-    ['url', 'Web address']
+    ['url', 'Web address'],
+    ['lookup', 'Linked record'],
+    ['attachment', 'Attachment'],
+    ['calculated', 'Calculated']
   ];
   const TOTALS = {
     sum: 'Sum',
@@ -61,7 +66,7 @@ html.bd-database .database-properties input[type="checkbox"] { justify-self: sta
 html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
 }`;
 
-  function create({ frame, ui, renderRibbon }) {
+  function create({ frame, ui, renderRibbon, calculate }) {
     const { make } = frame;
     const $ = id => document.getElementById(id);
     const wrap = $('database-grid-wrap');
@@ -135,6 +140,7 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
     function openColumnMenu(button, field) {
       const words = {
         number: ['Smallest to largest', 'Largest to smallest'],
+        currency: ['Smallest to largest', 'Largest to smallest'],
         date: ['Oldest to newest', 'Newest to oldest']
       }[field.type] || ['A to Z', 'Z to A'];
       frame.menu(button, field.name, [
@@ -208,8 +214,28 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
 
     /* ---------- design view ---------- */
     const changeField = (id, patch) => ui().change((api, database, tableId) => api.updateField(database, tableId, id, patch));
+    const otherTable = () =>
+      ui()
+        .database()
+        .tables.find(table => table.id !== ui().current().id) || ui().current();
+    function toFiles(field, type) {
+      const isEmpty = ui()
+        .current()
+        .rows.every(row => row.values[field.id] === null || row.values[field.id] === undefined);
+      if (!isEmpty && !window.confirm(`${field.name} will hold files. What is in it now is taken out. Undo brings it back.`)) {
+        type.value = field.formula ? 'calculated' : field.type;
+        return false;
+      }
+      return ui().change((api, database, tableId) => {
+        const next = api.updateField(database, tableId, field.id, { type: 'text', required: false });
+        const table = next.tables.find(other => other.id === tableId);
+        const empty = api.updateRecords(next, tableId, new Map(table.rows.map(row => [row.id, { [field.id]: null }])));
+        return api.updateField(empty, tableId, field.id, { type: 'attachment' });
+      });
+    }
     const typePatch = (field, type) => ({
       type,
+      ...(type === 'lookup' ? { link: field.link || { table: otherTable().id } } : {}),
       options: type === 'select' && !field.options?.length ? ['Option 1', 'Option 2'] : field.options
     });
 
@@ -218,7 +244,7 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
       row.classList.toggle('is-current', field.id === chosen);
       const cells = children => row.append(...children.map(child => make('td', {}, [].concat(child))));
       if (field.system) {
-        const key = make('span', { text: '🔑', title: 'Primary key' });
+        const key = make('span', { title: 'Primary key' }, [frame.icon('key', 16)]);
         cells([key, make('span', { text: 'ID' }), make('span', { text: 'AutoNumber' }), make('span', { text: 'Every record has its own number' }), '']);
         return row;
       }
@@ -234,9 +260,15 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
         {},
         TYPES.map(([value, text]) => make('option', { value, text }))
       );
-      type.value = field.type;
+      type.value = field.formula ? 'calculated' : field.type;
       type.setAttribute('aria-label', `Data type of ${field.name}`);
-      type.addEventListener('change', () => changeField(field.id, typePatch(field, type.value)));
+      type.addEventListener('change', () => {
+        // Words cannot become files, so what is there is emptied first, after asking.
+        if (type.value === 'attachment' && field.type !== 'attachment') return toFiles(field, type);
+        if (type.value !== 'calculated') return changeField(field.id, typePatch(field, type.value));
+        type.value = field.type;
+        return calculate(field);
+      });
       const description = make('input', {
         type: 'text',
         value: field.description || '',
@@ -282,6 +314,31 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
       return make('tr', {}, [make('td'), make('td', {}, [name]), make('td'), make('td'), make('td')]);
     }
 
+    function linkProperties(field) {
+      const { tables } = ui().database();
+      const pick = (caption, choices, value, name) => {
+        const box = make(
+          'select',
+          {},
+          choices.map(([id, text]) => make('option', { value: id, text }))
+        );
+        box.value = value;
+        box.addEventListener('change', () => changeField(field.id, { link: { ...field.link, [name]: box.value, ...(name === 'table' ? { show: '' } : {}) } }));
+        return make('label', {}, [caption, box]);
+      };
+      const names = (tables.find(table => table.id === field.link.table)?.fields || []).filter(other => !other.system).map(other => [other.id, other.name]);
+      return [
+        pick(
+          'Linked to',
+          tables.map(table => [table.id, table.name]),
+          field.link.table,
+          'table'
+        ),
+        pick('Show this field', names, field.link.show || names[0]?.[0] || '', 'show'),
+        pick('If it is deleted', window.BrightdeskDatabaseLinks.RULES, field.link.onDelete, 'onDelete')
+      ];
+    }
+
     function drawProperties(field) {
       const panel = make('section', { className: 'database-properties' }, [
         make('h3', {
@@ -290,6 +347,14 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
       ]);
       if (!field) {
         panel.append(make('p', { text: 'Choose a field above to see its properties.' }));
+        return panel;
+      }
+      if (field.formula) {
+        const change = make('button', { type: 'button', className: 'secondary', text: 'Change…' });
+        change.addEventListener('click', () => calculate(field));
+        panel.append(
+          make('div', { className: 'database-formula-line' }, [make('span', { text: 'Calculation' }), make('code', { text: field.formula }), change])
+        );
         return panel;
       }
       const required = make('input', {
@@ -313,6 +378,7 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
         );
         panel.append(make('label', {}, ['Choices', options]));
       }
+      if (field.type === 'lookup') panel.append(...linkProperties(field));
       return panel;
     }
 

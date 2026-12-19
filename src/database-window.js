@@ -10,7 +10,10 @@
   let status = null;
   let tab = 'home';
   let views = null;
+  let objects = null;
+  let manyRecords = null;
   let viewName = null;
+  let calculated = null;
 
   const fields = () =>
     ui()
@@ -19,10 +22,31 @@
   const rows = () =>
     ui()
       .current()
-      .rows.map(record => fields().map(field => (field.type === 'checkbox' ? (record.values[field.id] ? 'Yes' : 'No') : (record.values[field.id] ?? ''))));
+      .rows.map(record =>
+        fields().map(field =>
+          field.type === 'checkbox'
+            ? record.values[field.id]
+              ? 'Yes'
+              : 'No'
+            : window.BrightdeskDatabaseQuery.textOf(ui().database(), field, record.values[field.id])
+        )
+      );
 
-  const newRecord = () => (fields().length ? pane.show('record', 'New record') : newField());
+  const newRecord = () => {
+    if (objects.newRecord()) return undefined;
+    if (objects.isOpen()) backToTable();
+    return fields().length ? pane.show('record', 'New record') : newField();
+  };
+  function backToTable() {
+    objects.close();
+    ui().render();
+  }
+  // What is on show, as headings and rows: a query, a form, a report or the table itself.
+  const onShow = () => (objects.isOpen() && objects.table()) || { headings: fields().map(field => field.name), rows: rows() };
+  const exportShown = () =>
+    objects.isOpen() && objects.table() ? frame.saveCsv(objects.name(), [onShow().headings, ...onShow().rows]) : $('database-export').click();
   const newField = () => {
+    if (objects.isOpen()) backToTable();
     pane.show('fields', 'Fields');
     $('database-field-name').focus();
   };
@@ -48,6 +72,12 @@
     }
   }
 
+  function importFile() {
+    if (objects.isOpen()) backToTable();
+    showDesign(false);
+    return manyRecords.importFile();
+  }
+
   async function newTable() {
     const name = await frame.ask('Name of the new table', 'Table', {
       action: 'Create'
@@ -66,11 +96,18 @@
     status.textContent = table ? `Record${shown === 1 ? '' : 's'}: ${shown} of ${table.rows.length}` : '';
     document.querySelector('#database-grid-wrap .database-empty')?.replaceChildren('No records here yet. Choose New record to add one.');
     views.arrange();
-    viewName.textContent = views.isDesign() ? 'Design view' : 'Datasheet view';
+    objects.arrange();
+    if (objects.isOpen()) status.textContent = objects.count();
+    viewName.textContent = objects.isOpen() ? objects.view() : views.isDesign() ? 'Design view' : 'Datasheet view';
   }
 
   const ribbon = {
     home(toolbar) {
+      if (objects.isOpen()) {
+        objects.ribbon(toolbar);
+        window.BrightdeskDictation.addTool(group(toolbar, 'Voice'));
+        return;
+      }
       const design = views.isDesign();
       large(group(toolbar, 'Views'), design ? 'table' : 'rename', design ? 'Datasheet view' : 'Design view', () => showDesign(!design), {
         hint: design ? 'Go back to the records' : 'Change the fields of this table'
@@ -83,6 +120,14 @@
       const more = stack(records);
       tool(more, { icon: 'sum', caption: 'Totals', size: 'small', pressed: views.hasTotals(), disabled: design, action: () => views.toggleTotals() });
       tool(more, { icon: 'trash', caption: 'Delete record', size: 'small', disabled: design, action: () => views.deleteRecord() });
+      tool(more, {
+        icon: 'rename',
+        caption: 'Change many',
+        hint: 'Change one field in every record on show',
+        size: 'small',
+        disabled: design,
+        action: () => manyRecords.changeMany()
+      });
       const sort = stack(group(toolbar, 'Sort & Filter'));
       choice(sort, {
         caption: 'Sort by',
@@ -109,30 +154,57 @@
           value: font.value,
           choices: [...font.options].map(option => [option.value, option.text]),
           pick: value => {
-            font.value = value;
+            window.BrightdeskDatabaseTypography.showFont(font, value);
             font.dispatchEvent(new Event('change'));
           }
         });
       }
+      const size = $('database-font-size');
+      if (size)
+        choice(text, {
+          caption: 'Font size',
+          width: 62,
+          value: size.value,
+          choices: [...size.options].map(option => [option.value, option.text]),
+          pick: value => {
+            window.BrightdeskDocumentText.showChoice(size, value);
+            size.dispatchEvent(new Event('change'));
+          }
+        });
       window.BrightdeskDictation.addTool(group(toolbar, 'Voice'));
     },
     create(toolbar) {
       large(group(toolbar, 'Tables'), 'table', 'Table', () => void newTable());
+      objects.createTools(toolbar);
       large(group(toolbar, 'Records'), 'rowAdd', 'Record', newRecord);
     },
     fields(toolbar) {
       const fieldTools = group(toolbar, 'Add & Delete');
       large(fieldTools, 'columnAdd', 'New field', newField);
+      large(
+        fieldTools,
+        'function',
+        'Calculated field',
+        () => {
+          if (objects.isOpen()) backToTable();
+          calculated.open();
+        },
+        { hint: 'A field that is worked out from the others' }
+      );
       large(fieldTools, 'list', 'All fields', () => pane.show('fields', 'Fields'));
       const tables = group(toolbar, 'Table');
       large(tables, 'rename', 'Rename table', () => $('database-rename-table').click());
       large(tables, 'trash', 'Delete table', () => $('database-delete-table').click());
     },
+    tools(toolbar) {
+      objects.linkTools(toolbar);
+    },
     external(toolbar) {
-      const out = group(toolbar, 'Export');
-      large(out, 'table', 'CSV file', () => $('database-export').click(), {
-        hint: 'Save this table as a file that spreadsheets can open'
+      large(group(toolbar, 'Import'), 'inbox', 'CSV, Excel or Access file', () => void importFile(), {
+        hint: 'Make new tables from a CSV, Excel or Access file'
       });
+      const out = group(toolbar, 'Export');
+      large(out, 'table', 'CSV file', exportShown, { hint: 'Save what is on show as a file that spreadsheets can open' });
       large(out, 'emailFile', 'Email as PDF', () => void frame.email(true));
       large(out, 'email', 'Email text', () => void frame.email(false));
     },
@@ -149,13 +221,25 @@
     panel.classList.add('bd-panel');
     panel.querySelector('.database-sidebar').classList.add('bd-side');
     pane = frame.addPane(panel);
+    manyRecords = window.BrightdeskDatabaseImportScreen.create({ frame, ui });
     pane.add('record', $('database-new-record'));
     pane.add('fields', make('div', {}, [$('database-fields-list'), $('database-new-field')]));
     status = make('span');
     status.setAttribute('role', 'status');
     const view = make('span', { text: 'Datasheet view' });
     viewName = view;
-    views = window.BrightdeskDatabaseViews.create({ frame, ui, renderRibbon: () => renderToolbar() });
+    calculated = window.BrightdeskDatabaseCalculated.create({ frame, ui });
+    views = window.BrightdeskDatabaseViews.create({ frame, ui, renderRibbon: () => renderToolbar(), calculate: field => calculated.open(field) });
+    objects = window.BrightdeskDatabaseObjects.create({ frame, ui, renderRibbon: () => renderToolbar(), leaveDesign: () => views.setDesign(false), onShow });
+    // Files of deleted records are let go when the program opens, but only when the saved database could be read.
+    try {
+      JSON.parse(localStorage.getItem('brightdesk-database-v1') || 'null');
+      window.BrightdeskDatabaseFiles.tidy(window.BrightdeskDatabaseService.filesIn(ui().database())).catch(error =>
+        console.warn('Unused files could not be removed.', error)
+      );
+    } catch (error) {
+      console.warn('The saved database could not be read, so no files were removed.', error);
+    }
     document.addEventListener('keydown', useShortcut);
     const bar = make('div', { className: 'bd-bottom' }, [status, make('span', { className: 'bd-bottom-space' }), view]);
     $('workspace').append(bar);
@@ -178,21 +262,22 @@
       files: false,
       searchBox: 'database-search',
       statusFrom: 'database-status',
-      create: [{ caption: 'New table', drawing: 'pages', pick: newTable }],
-      exportCaption: 'Save this table as CSV…',
-      exportFile: () => $('database-export').click(),
+      create: [
+        { caption: 'New table', drawing: 'pages', pick: newTable },
+        { caption: 'Table from a file', drawing: 'file', pick: () => void importFile() }
+      ],
+      exportCaption: 'Save as CSV…',
+      exportFile: exportShown,
       read: () => ui().read(),
       write: () => ui().write(),
       restore: text => ui().restore(text),
-      subject: () => ui().current()?.name || 'Database',
-      emailText: () => [fields().map(field => field.name), ...rows()].map(row => row.join('\t')).join('\n'),
-      printed: () => [
-        make('h1', { text: ui().current().name }),
-        frame.printTable(
-          fields().map(field => field.name),
-          rows()
-        )
-      ],
+      subject: () => (objects.isOpen() ? objects.name() : ui().current()?.name || 'Database'),
+      emailText: () => [onShow().headings, ...onShow().rows].map(row => row.join('\t')).join('\n'),
+      printed: () =>
+        (objects.isOpen() && objects.printed()) || [
+          make('h1', { text: objects.isOpen() ? objects.name() : ui().current().name }),
+          frame.printTable(onShow().headings, onShow().rows)
+        ],
       tabs: () => window.BrightdeskProductWindow.tabs,
       currentTab: () => tab,
       openTab: id => {
@@ -202,16 +287,19 @@
       },
       renderRibbon: () => renderToolbar()
     });
+    queueMicrotask(() => objects.begin());
   }
 
   window.BrightdeskProductWindow = Object.freeze({
     start,
     arrange,
+    newRecord: () => newRecord(),
     tabs: [
       ['home', 'Home'],
       ['create', 'Create'],
       ['external', 'External Data'],
       ['fields', 'Table Fields'],
+      ['tools', 'Database Tools'],
       ['view', 'View'],
       ['help', 'Help']
     ],
