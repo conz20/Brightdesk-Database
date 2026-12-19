@@ -109,11 +109,23 @@
           value: font.value,
           choices: [...font.options].map(option => [option.value, option.text]),
           pick: value => {
-            font.value = value;
+            window.BrightdeskDatabaseTypography.showFont(font, value);
             font.dispatchEvent(new Event('change'));
           }
         });
       }
+      const size = $('database-font-size');
+      if (size)
+        choice(text, {
+          caption: 'Font size',
+          width: 62,
+          value: size.value,
+          choices: [...size.options].map(option => [option.value, option.text]),
+          pick: value => {
+            window.BrightdeskDocumentText.showChoice(size, value);
+            size.dispatchEvent(new Event('change'));
+          }
+        });
       window.BrightdeskDictation.addTool(group(toolbar, 'Voice'));
     },
     create(toolbar) {

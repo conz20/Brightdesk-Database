@@ -24,3 +24,7 @@ html.bd-database .database-input-label span { display: block; margin-bottom: 4px
 html.bd-database .database-fields-list { display: block; margin: 0 0 18px; }
 html.bd-database .database-field-row { display: flex; align-items: center; gap: 8px; min-height: 32px; margin: 0; padding: 0; color: var(--bd-ink2); background: none; border: 0; border-bottom: 1px solid var(--bd-rule); font-size: 13px; }
 html.bd-database .database-field-row small { flex: 1; }
+
+/* Text size chosen for the whole document. Headings keep their proportion to it. */
+html.bd-database [data-text-size] .database-data-grid tbody :is(td:not(:first-child), td.database-empty) { font-size: var(--text-size) !important; }
+html.bd-database [data-text-size] .database-data-grid tbody td :is(input:not([type="checkbox"]), select) { height: auto !important; font-size: var(--text-size) !important; }
