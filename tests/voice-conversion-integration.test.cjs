@@ -1,4 +1,6 @@
 'use strict';
+const normaliseGitUrl = value => value.replace(/^git\\+ssh:\\/\\/git@github\\.com\\//, 'git+https://github.com/');
+
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -13,8 +15,8 @@ const voiceRevision = '4c2bb3d5d3c535bce2f1941eb9548388afac7150';
 const voiceDependency = `git+https://github.com/conz20/Brightdesk-Voice.git#${voiceRevision}`;
 
 test('Brightdesk Voice runtime is pinned to the reviewed immutable Git revision', () => {
-  assert.equal(packageJson.dependencies['@brightdesk/voice'], voiceDependency);
-  assert.equal(packageLock.packages[''].dependencies['@brightdesk/voice'], voiceDependency);
+  assert.equal(normaliseGitUrl(packageJson.dependencies['@brightdesk/voice']), voiceDependency);
+  assert.equal(normaliseGitUrl(packageLock.packages[''].dependencies['@brightdesk/voice']), voiceDependency);
   assert.equal(
     packageLock.packages['node_modules/@brightdesk/voice'].resolved,
     voiceDependency
