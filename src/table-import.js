@@ -88,7 +88,8 @@
   }
 
   // Gives each column a name of its own and a kind.
-  function plan(rows, { names = true, order = 'dmy' } = {}) {
+  // `kinds` are known for some files, so nothing has to be guessed.
+  function plan(rows, { names = true, order = 'dmy', kinds = [] } = {}) {
     const records = names ? rows.slice(1) : rows;
     const taken = new Set();
     const columns = (rows[0] || []).map((heading, at) => {
@@ -97,7 +98,7 @@
       for (let copy = 2; taken.has(name.toLowerCase()); copy += 1) name = `${wanted} ${copy}`;
       taken.add(name.toLowerCase());
       const values = records.map(row => row[at]);
-      return { name, ...guess(values, order) };
+      return { name, ...(kinds[at] ? { type: kinds[at] } : guess(values, order)) };
     });
     return { columns, records };
   }

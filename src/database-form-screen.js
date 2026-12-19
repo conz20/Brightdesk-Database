@@ -160,7 +160,18 @@ window.BrightdeskDatabaseFormScreen = (() => {
         ),
         kit.tick('Show linked records underneath', item().under !== false, under => keepItem({ under })),
         make('h3', { text: 'Fields on the form' }),
-        ...ticks
+        ...ticks,
+        ...(kit.macros().length
+          ? [
+              make('h3', { text: 'Buttons that run a macro' }),
+              ...kit.macros().map(macro => {
+                const chosen = item().macros || [];
+                return kit.tick(macro.name, chosen.includes(macro.id), on =>
+                  keepItem({ macros: on ? [...chosen, macro.id] : chosen.filter(id => id !== macro.id) })
+                );
+              })
+            ]
+          : [])
       ]);
     }
 
@@ -168,6 +179,15 @@ window.BrightdeskDatabaseFormScreen = (() => {
       place = Math.min(place, table().rows.length);
       const page = make('div', { className: 'database-form-page' }, [make('h2', { text: item().title || item().name })]);
       const boxes = make('div', { className: 'database-form-fields' }, drawBoxes());
+      const buttons = kit.macros().filter(macro => item().macros?.includes(macro.id));
+      if (buttons.length)
+        page.append(
+          make(
+            'div',
+            { className: 'database-form-buttons' },
+            buttons.map(macro => kit.button(macro.name, () => void kit.runMacro(macro.id)))
+          )
+        );
       boxes.style.setProperty('--across', item().across || 1);
       page.append(boxes);
       if (isBlank()) {

@@ -79,6 +79,10 @@ These are configured build targets, not confirmation that a package has passed i
 - **Bring in a CSV or Excel file** as a new table, from External Data or File, New. Database works out whether each column holds text, numbers, money, dates, ticks, email or web addresses, shows the first records, and lets you change the type or leave a column out. It counts the values that do not suit their column before anything is brought in. A file can be up to 50 MB, but the records also have to fit in the space Database has on the computer, about 5 million letters in all.
 - **Calculated fields** (Table Fields, Calculated field): a field that is worked out from the others, such as `[Price]*[Amount]` or `IF([Amount]<5,"Order more","Enough")`, with more than 30 functions. It follows every change, and works in queries, forms, reports and totals. The answer for the first record shows while you type.
 - **Crosstab queries** (Create, Crosstab): one or two fields down the side, one across the top, and a sum, average, count, smallest or largest where they meet. Dates can be put together by month, quarter or year.
+- **SQL** (Create, SQL): write `SELECT` with joins, groups, rules and 16 functions, or `INSERT`, `UPDATE` and `DELETE`. A change says how many records it touches and asks first, and Undo takes it back. Reports can use a SQL query.
+- **Macros** (Create, Macro): steps that are done one after the other, such as open a form, ask a question, run a query or save a PDF. Run one yourself, from a button on an entry form, or when the database opens.
+- **Attachment fields** keep files with a record, up to 25 MB each. They stay on this computer.
+- **Open Access files** (External Data): bring in the tables of an .accdb or .mdb file, one or all at once, with the kind of each column. Forms, reports, links between tables, pictures and files inside it are not brought in, and the Access file is not changed.
 - **Change many records at once**: set one field to the same value, replace some words, or make it empty, in every record on show. If one record would break a rule, none is changed. Undo takes it back.
 - **Keyboard shortcuts** to move between records, copy from the record above, add today's date or the time, and make tables and fields, with the whole list under F1.
 - **More keyboard shortcuts**: Alt and a letter opens a tab, Ctrl+Up and Ctrl+Down for the first and last record and email the table, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
@@ -104,7 +108,7 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 
 Aptos is local-system only. CSV export remains plain text and does not preserve the database workspace's font display preference.
 
-**Not included in this first version:** typing SQL, queries that change or delete many records at once, opening Microsoft Access files, online hosting and collaboration.
+**Not included in this first version:** saving as a Microsoft Access file, online hosting and collaboration.
 ## Desktop installers
 
 | Platform | Installer |

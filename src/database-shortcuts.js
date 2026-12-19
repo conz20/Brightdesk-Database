@@ -83,6 +83,8 @@
       name: 'Queries, forms and reports',
       entries: [
         { keys: 'Mod+Alt+Q', does: 'New query', run: () => make('Query') },
+        { keys: 'Mod+Alt+S', does: 'New SQL query', run: () => make('SQL') },
+        { keys: 'Mod+Alt+M', does: 'New macro', run: () => make('Macro') },
         { keys: 'Mod+Alt+F', does: 'New form', run: () => make('Form') },
         { keys: 'Mod+Alt+R', does: 'New report', run: () => make('Report') },
         { keys: 'Mod+Alt+L', does: 'Relationships', press: 'Relationships' },

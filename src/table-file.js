@@ -1,4 +1,4 @@
-// Reads the rows of a CSV or Excel file that a person chose. Nothing leaves this computer.
+// Reads the rows of a CSV, Excel or Access file that a person chose. Nothing leaves this computer.
 'use strict';
 
 const fs = require('node:fs/promises');
@@ -90,25 +90,74 @@ async function readWorkbook(bytes) {
   });
 }
 
+const ACCESS_KINDS = {
+  boolean: 'checkbox',
+  byte: 'number',
+  integer: 'number',
+  long: 'number',
+  bigint: 'number',
+  float: 'number',
+  double: 'number',
+  numeric: 'number',
+  currency: 'currency',
+  datetime: 'date',
+  datetimextended: 'date',
+  memo: 'memo',
+  text: 'text'
+};
+// Each table of an Access file becomes a sheet. Pictures and files inside it are left out.
+async function readAccess(bytes) {
+  const { default: Reader } = await import('mdb-reader');
+  let book;
+  try {
+    book = new Reader(bytes);
+  } catch (error) {
+    if (/password/i.test(error.message)) throw new Error('This Access file is locked with a password. Take the password off in Access first.');
+    throw error;
+  }
+  let cells = 0;
+  return book.getTableNames().flatMap(name => {
+    const table = book.getTable(name);
+    const columns = table.getColumns().filter(column => Object.hasOwn(ACCESS_KINDS, column.type));
+    if (!columns.length || !table.rowCount) return [];
+    cells += table.rowCount * columns.length;
+    if (cells > MOST_CELLS) throw new Error(TOO_LARGE);
+    const kinds = columns.map(column => ACCESS_KINDS[column.type]);
+    const read = (value, kind) => {
+      const words = plain(typeof value === 'bigint' ? String(value) : value);
+      return (kind === 'number' || kind === 'currency') && words !== '' ? Number(words) : words;
+    };
+    const rows = table.getData({ columns: columns.map(column => column.name) }).map(row => columns.map((column, at) => read(row[column.name], kinds[at])));
+    return [{ name, named: true, kinds, rows: [columns.map(column => column.name), ...rows] }];
+  });
+}
+
 const isFilled = value => String(value).trim() !== '';
 // Empty lines go, and every line gets the same number of cells.
 function tidy(sheet) {
   const rows = sheet.rows.filter(row => row.some(isFilled));
   const width = rows.reduce((most, row) => Math.max(most, row.findLastIndex(isFilled) + 1), 0);
   return {
-    name: sheet.name,
+    ...sheet,
     rows: rows.map(row => Array.from({ length: width }, (_, at) => row[at] ?? ''))
   };
 }
 
 async function readTableFile(filePath) {
   const kind = path.extname(filePath).toLowerCase();
-  if (!['.csv', '.tsv', '.txt', '.xlsx', '.xlsm'].includes(kind)) throw new Error('Choose a CSV or Excel (.xlsx) file.');
+  if (!['.csv', '.tsv', '.txt', '.xlsx', '.xlsm', '.accdb', '.mdb'].includes(kind)) throw new Error('Choose a CSV or Excel (.xlsx) file, or an Access file.');
   if ((await fs.stat(filePath)).size > LARGEST_FILE) throw new Error(TOO_LARGE);
   const bytes = await fs.readFile(filePath);
   const title = path.basename(filePath, path.extname(filePath));
   let sheets;
-  if (kind.startsWith('.xls')) {
+  if (kind === '.accdb' || kind === '.mdb') {
+    try {
+      sheets = await readAccess(bytes);
+    } catch (error) {
+      if (error.message === TOO_LARGE || /password/.test(error.message)) throw error;
+      throw new Error('This Access file could not be read. It may be damaged.');
+    }
+  } else if (kind.startsWith('.xls')) {
     try {
       sheets = await readWorkbook(bytes);
     } catch (error) {

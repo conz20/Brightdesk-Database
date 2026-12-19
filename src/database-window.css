@@ -59,3 +59,27 @@ html.bd-window .database-formula-line { display: flex; align-items: center; gap:
 html.bd-window .database-formula-line code { overflow-wrap: anywhere; }
 html.bd-window .database-formula-line .secondary { height: 28px; min-height: 0; margin: 0; }
 html.bd-window .database-cross { display: grid; align-content: start; justify-items: start; gap: 9px; flex: 0 1 auto; padding: 14px 16px; overflow: auto; border-bottom: 1px solid var(--bd-rule); }
+
+/* SQL, macros and attached files */
+html.bd-window .database-sql { flex: 0 0 auto; padding: 12px 14px; background: var(--bd-field); }
+html.bd-window .database-sql textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-track); border-radius: 5px; font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 13.5px; line-height: 1.5; resize: vertical; }
+html.bd-window .database-sql-problem { min-height: 18px; margin: 6px 0 0; color: #b3261e; font-size: 13px; }
+html.bd-window.bd-dark .database-sql-problem { color: #ffb4ab; }
+html.bd-window .database-card .database-card-name { font-weight: 600; }
+html.bd-window .database-change { display: grid; justify-items: start; gap: 12px; padding: 18px 20px; }
+html.bd-window .database-change :is(p, pre) { margin: 0; }
+html.bd-window .database-change pre { padding: 10px 14px; background: var(--bd-bar); border-radius: 6px; font-size: 13px; white-space: pre-wrap; }
+html.bd-window .database-macro { display: grid; align-content: start; justify-items: start; gap: 8px; padding: 16px 18px; overflow: auto; }
+html.bd-window .database-macro .primary { margin: 0; }
+html.bd-window .database-step > b { min-width: 18px; color: var(--bd-quiet); }
+html.bd-window .bd-panel .database-step select { max-width: 280px; }
+html.bd-window .bd-panel .database-step input { width: 260px; }
+html.bd-window .database-step-move { height: 28px; min-height: 0; margin: 0; padding: 0 9px; font-size: 12.5px; }
+html.bd-window .database-files { display: inline-flex; align-items: center; gap: 6px; height: 26px; min-height: 0; margin: 0 4px; padding: 0 9px; color: var(--bd-ink2); background: none; border: 0; border-radius: 4px; box-shadow: none; font: inherit; font-size: 13px; cursor: pointer; }
+html.bd-window .database-files:hover { background: var(--bd-hover); }
+html.bd-window .database-file-list { display: grid; gap: 6px; margin-bottom: 10px; }
+html.bd-window .database-file-list > div { display: flex; align-items: center; gap: 5px; }
+html.bd-window .bd-dialog .database-file { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; text-align: left; }
+html.bd-window .database-file span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.bd-window .bd-dialog .database-x { width: 28px; padding: 0; border: 0; }
+html.bd-window .bd-dialog input[type="file"] { height: auto; padding: 7px 9px; }
