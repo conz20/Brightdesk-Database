@@ -12,7 +12,8 @@ window.BrightdeskDatabaseViews = (() => {
     ['select', 'Choice list'],
     ['email', 'Email address'],
     ['url', 'Web address'],
-    ['lookup', 'Linked record']
+    ['lookup', 'Linked record'],
+    ['calculated', 'Calculated']
   ];
   const TOTALS = {
     sum: 'Sum',
@@ -64,7 +65,7 @@ html.bd-database .database-properties input[type="checkbox"] { justify-self: sta
 html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
 }`;
 
-  function create({ frame, ui, renderRibbon }) {
+  function create({ frame, ui, renderRibbon, calculate }) {
     const { make } = frame;
     const $ = id => document.getElementById(id);
     const wrap = $('database-grid-wrap');
@@ -227,7 +228,7 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
       row.classList.toggle('is-current', field.id === chosen);
       const cells = children => row.append(...children.map(child => make('td', {}, [].concat(child))));
       if (field.system) {
-        const key = make('span', { text: '🔑', title: 'Primary key' });
+        const key = make('span', { title: 'Primary key' }, [frame.icon('key', 16)]);
         cells([key, make('span', { text: 'ID' }), make('span', { text: 'AutoNumber' }), make('span', { text: 'Every record has its own number' }), '']);
         return row;
       }
@@ -243,9 +244,13 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
         {},
         TYPES.map(([value, text]) => make('option', { value, text }))
       );
-      type.value = field.type;
+      type.value = field.formula ? 'calculated' : field.type;
       type.setAttribute('aria-label', `Data type of ${field.name}`);
-      type.addEventListener('change', () => changeField(field.id, typePatch(field, type.value)));
+      type.addEventListener('change', () => {
+        if (type.value !== 'calculated') return changeField(field.id, typePatch(field, type.value));
+        type.value = field.type;
+        return calculate(field);
+      });
       const description = make('input', {
         type: 'text',
         value: field.description || '',
@@ -324,6 +329,14 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
       ]);
       if (!field) {
         panel.append(make('p', { text: 'Choose a field above to see its properties.' }));
+        return panel;
+      }
+      if (field.formula) {
+        const change = make('button', { type: 'button', className: 'secondary', text: 'Change…' });
+        change.addEventListener('click', () => calculate(field));
+        panel.append(
+          make('div', { className: 'database-formula-line' }, [make('span', { text: 'Calculation' }), make('code', { text: field.formula }), change])
+        );
         return panel;
       }
       const required = make('input', {

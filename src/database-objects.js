@@ -83,6 +83,7 @@ window.BrightdeskDatabaseObjects = (() => {
         return table;
       },
       redraw: () => ui().render(),
+      redrawTools: () => renderRibbon(),
       run: () => show(open.kind, open.id, false)
     };
     const screens = {
@@ -114,14 +115,14 @@ window.BrightdeskDatabaseObjects = (() => {
       for (let number = 2; used.has(name.toLowerCase()); number += 1) name = `${wanted} ${number}`;
       return name;
     }
-    function start(kind) {
+    function start(kind, more = {}) {
       const table = ui().current();
       const fields = table.fields.filter(field => !field.system);
       if (kind !== 'queries' && !fields.length) return say(`Add a field to ${table.name} first`);
       const id = crypto.randomUUID();
       const from = open?.kind === 'queries' ? item() : null;
       const word = { queries: 'query', forms: 'form', reports: 'report' }[kind];
-      const name = freeName(kind, `${kind === 'reports' && from ? from.name : table.name} ${word}`);
+      const name = freeName(kind, `${kind === 'reports' && from ? from.name : table.name} ${more.word || word}`);
       const first = {
         queries: () => ({
           table: table.id,
@@ -147,7 +148,9 @@ window.BrightdeskDatabaseObjects = (() => {
           details: true
         })
       }[kind]();
-      if (change(db => query.keep(db, kind, { name, ...first }, { id }))) show(kind, id, kind === 'queries');
+      if (!change(db => query.keep(db, kind, { name, ...first }, { id }))) return undefined;
+      show(kind, id, kind === 'queries');
+      return more.after?.();
     }
     async function rename() {
       const name = await frame.ask('Name', item().name);
@@ -280,6 +283,16 @@ window.BrightdeskDatabaseObjects = (() => {
             reports: 'Records on paper, in groups with totals'
           }[kind]
         });
+        if (kind === 'queries')
+          large(
+            toolbar.lastElementChild.firstElementChild,
+            'grid',
+            'Crosstab',
+            () => start('queries', { word: 'crosstab', after: () => screens.queries.makeCross() }),
+            {
+              hint: 'One field down the side, one across the top, and a number where they meet'
+            }
+          );
       }
     }
     function linkTools(toolbar) {

@@ -348,6 +348,66 @@
       return 0;
     });
   }
+  /* ---------- crosstabs ---------- */
+  const MOST_COLUMNS = 60;
+  const EMPTY = '(Empty)';
+  function partOfDate(date, by) {
+    if (by === 'year') return date.slice(0, 4);
+    if (by === 'quarter') return `${date.slice(0, 4)} Q${Math.ceil(Number(date.slice(5, 7)) / 3)}`;
+    return by === 'month' ? date.slice(0, 7) : date;
+  }
+  // One or two fields down the side, one across the top, and a number where they meet.
+  function crosstab(db, table, entryOf, records, { rows: side, columns: top, value, total: kind, by, sums }) {
+    const sidePaths = (side || []).filter(Boolean);
+    if (!sidePaths.length) throw new Error('Choose a field to go down the side.');
+    if (!top) throw new Error('Choose a field to go across the top.');
+    if (!value) throw new Error('Choose the field to work out.');
+    if (sidePaths.includes(top)) throw new Error('The same field cannot go down the side and across the top.');
+    const sides = sidePaths.map(entryOf);
+    const topEntry = entryOf(top);
+    const valueEntry = entryOf(value);
+    if (kind !== 'count' && !isNumber(valueEntry.field)) throw new Error(`${valueEntry.caption} is not a number. Choose Count, or another field.`);
+
+    const heads = new Map();
+    const groups = new Map();
+    for (const record of records) {
+      let across = readPath(db, table, record, top);
+      if (topEntry.field.type === 'date' && !isBlank(across)) across = partOfDate(across, by);
+      const head = isBlank(across) ? '' : String(across);
+      if (!heads.has(head)) heads.set(head, isBlank(across) ? null : across);
+      if (heads.size > MOST_COLUMNS) continue;
+      const cells = sidePaths.map(path => readPath(db, table, record, path));
+      const key = JSON.stringify(cells);
+      if (!groups.has(key)) groups.set(key, { cells, found: new Map(), all: [] });
+      const group = groups.get(key);
+      const here = readPath(db, table, record, value);
+      group.all.push(here);
+      group.found.set(head, [...(group.found.get(head) || []), here]);
+    }
+    if (heads.size > MOST_COLUMNS)
+      throw new Error(`That would make ${heads.size} columns, and ${MOST_COLUMNS} is the most. Put a field with fewer different values across the top.`);
+
+    const field = kind === 'count' ? COUNT : valueEntry.field;
+    const inOrder = [...heads].sort((a, b) => compare(db, topEntry.field, a[1], b[1]));
+    const textOfHead = head => (isBlank(head) ? EMPTY : textOf(db, topEntry.field, head));
+    const columns = [
+      ...sides.map((entry, index) => ({ key: sidePaths[index], caption: entry.caption, field: entry.field })),
+      ...(sums ? [{ key: 'all', caption: 'Total', field }] : []),
+      ...inOrder.map(([head, real]) => ({ key: `top:${head}`, caption: textOfHead(real), field }))
+    ];
+    const lines = [...groups.values()]
+      .sort((a, b) => sides.reduce((answer, entry, index) => answer || compare(db, entry.field, a.cells[index], b.cells[index]), 0))
+      .map((group, index) => ({
+        id: `group-${index}`,
+        cells: [
+          ...group.cells,
+          ...(sums ? [total(group.all, kind)] : []),
+          ...inOrder.map(([head]) => (group.found.has(head) ? total(group.found.get(head), kind) : null))
+        ]
+      }));
+    return { columns, rows: lines };
+  }
+
   function run(db, item, { today = new Date().toLocaleDateString('en-CA'), answers = {} } = {}) {
     const table = tableOf(db, item.table);
     const fields = fieldsFor(db, item.table);
@@ -356,8 +416,8 @@
       if (!entry) throw new Error('A field this query uses is no longer in the table. Open its design and choose another.');
       return entry;
     };
-    const columns = (item.columns || []).map((column, index) => readColumn(db, table, fields, entryOf, column, index, item.totals));
-    if (!columns.length) throw new Error('Choose at least one field to show.');
+    const columns = item.cross ? [] : (item.columns || []).map((column, index) => readColumn(db, table, fields, entryOf, column, index, item.totals));
+    if (!columns.length && !item.cross) throw new Error('Choose at least one field to show.');
     const rules = (item.rules || []).map(rule => {
       const entry = entryOf(rule.path);
       return { entry, rule: readyRule(rule, entry, answers) };
@@ -369,24 +429,23 @@
       };
       return !rules.length || (item.match === 'any' ? rules.some(passed) : rules.every(passed));
     };
+    const finish = (heads, lines) => ({
+      columns: heads.map(({ key, caption, field }) => ({ key, caption, field })),
+      rows: (Number(item.top) > 0 ? lines.slice(0, Number(item.top)) : lines).map(row => ({
+        ...row,
+        text: row.cells.map((value, index) => textOf(db, heads[index].field, value))
+      }))
+    });
+    if (item.cross) {
+      const found = crosstab(db, table, entryOf, table.rows.filter(fits), item.cross);
+      return finish(found.columns, found.rows);
+    }
     let rows = table.rows.filter(fits).map(row => ({
       id: row.id,
       cells: columns.map(column => column.read(row))
     }));
     if (item.totals) rows = addUp(rows, columns);
-    rows = putInOrder(db, rows, columns);
-    if (Number(item.top) > 0) rows = rows.slice(0, Number(item.top));
-    return {
-      columns: columns.map(({ key, caption, field }) => ({
-        key,
-        caption,
-        field
-      })),
-      rows: rows.map(row => ({
-        ...row,
-        text: row.cells.map((value, index) => textOf(db, columns[index].field, value))
-      }))
-    };
+    return finish(columns, putInOrder(db, rows, columns));
   }
 
   /* ---------- reports ---------- */
