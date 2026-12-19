@@ -146,6 +146,7 @@
     "common.notesPlaceholder": "Saisissez une note, une idée ou un rappel…",
     "common.notesHint": "Vos notes sont enregistrées automatiquement sur cet appareil.",
     "common.updateChecking": "Recherche des mises à jour de Brightdesk et des applications…",
+    "common.downloadUpdate": "Télécharger la mise à jour",
     "common.restartInstall": "Redémarrer pour installer",
     "common.saved": "Enregistré sur cet appareil",
     "common.saveFailed": "Échec de l’enregistrement local",
