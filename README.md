@@ -17,6 +17,16 @@
 
 Brightdesk Database is a dedicated desktop application within the independent Brightdesk Office Suite. It uses the shared Brightdesk design language and opens directly into Database.
 
+
+## Offline-first operation and local Rust processing
+
+Brightdesk Database keeps its ordinary database work on the device: creating and editing tables, fields and records; running local queries, sorting, filtering and search; saving, reopening and recovering local databases; and importing/exporting supported files. Internet access is optional and must not be required for everyday database work.
+
+This implementation branch adds a Rust N-API parser for large local CSV and TSV imports (64 KiB and above) in the trusted Electron main process. Smaller files and environments where the native module cannot load continue through the existing JavaScript parser. The native parser performs no file or network access, enforces the existing 50 MB file and 250,000-cell limits, and follows the existing strict quote validation.
+
+The native module is built with the repository-pinned Rust 1.100.1 toolchain and included unpacked in the Database desktop package. Rust/JavaScript parity, benchmark benefit and packaged Windows, macOS and Linux verification remain required before this native path is considered release-verified.
+
+
 ## Shared Brightdesk design standard
 
 This product follows the [Brightdesk visual and interaction standard](https://github.com/conz20/Brightdesk-suite/blob/main/docs/BRIGHTDESK_VISUAL_STANDARD.md) for branding, icon usage, layout, responsive behaviour and accessibility.
