@@ -9,11 +9,11 @@
 
 <p align="center"><strong>Create local tables, define fields, manage records and export data.</strong></p>
 
-<p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Database/main/src/branding/previews/database.svg"><img src="src/branding/previews/database.svg" alt="Brightdesk Database interface design" width="100%"></a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Database/main/src/branding/previews/database.svg"><img src="src/branding/previews/database.svg" alt="Brightdesk Database window with sample content" width="100%"></a></p>
 
-<p align="center"><sub>Select the interface image to open the full-size design.</sub></p>
+<p align="center"><sub>Select the picture to open it full size.</sub></p>
 
-> **Interface design artwork — not a screenshot.** This image shows the intended Brightdesk interface. It is not a capture from the running desktop build. A genuine product screenshot will be added after the current desktop build has been launched and its primary workflow verified.
+> **Drawn from the real product.** This is a vector drawing of the Brightdesk Database window as it was on 20 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
 
 Brightdesk Database is a dedicated desktop application within the independent Brightdesk Office Suite. It uses the shared Brightdesk design language and opens directly into Database.
 
@@ -130,7 +130,7 @@ Use win on Windows or linux on Linux instead of mac.
 
 - src/ — Brightdesk desktop renderer and product modules.
 - `src/branding/icons/database.svg` — original Brightdesk Database application icon.
-- `src/branding/previews/database.svg` — workspace interface design.
+- `src/branding/previews/database.svg` — vector drawing of the real window.
 - scripts/ — build and release verification tools.
 - tests/ — automated product and shared-engine tests.
 
