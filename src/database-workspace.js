@@ -15,6 +15,7 @@ function current(){return database.tables.find(t=>t.id===selectedTable)||databas
 function apply(next){database=next;save();render();}
 function makeControl(field,value,editing=false){
  if(field.formula){const answer=document.createElement('output');answer.textContent=value===null||value===undefined?'':window.BrightdeskDatabaseQuery?window.BrightdeskDatabaseQuery.textOf(database,field,value):service().display(database,field,value);answer.setAttribute('aria-label',field.name);answer.title=`${field.name} is worked out: ${field.formula}`;answer.className='database-answer';return answer;}
+ if(field.type==='attachment'&&window.BrightdeskFrame?.isStarted()){const button=window.BrightdeskDatabaseFiles.control(field,value);button.setAttribute('aria-label',field.name);return button;}
  let el;if(field.type==='lookup'){el=document.createElement('select');const choices=service().choicesOf(database,field);el.append(new Option('Choose…',''),...choices.map(([id,name])=>new Option(name,id)));el.value=value??'';}
  else if(field.type==='memo'){el=document.createElement('textarea');el.rows=editing?1:3;el.value=value??'';}
  else if(field.type==='select'){el=document.createElement('select');const blank=document.createElement('option');blank.value='';blank.textContent='Choose…';el.append(blank);field.options.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.append(o);});el.value=value??'';}

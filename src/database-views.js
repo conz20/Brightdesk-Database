@@ -13,6 +13,7 @@ window.BrightdeskDatabaseViews = (() => {
     ['email', 'Email address'],
     ['url', 'Web address'],
     ['lookup', 'Linked record'],
+    ['attachment', 'Attachment'],
     ['calculated', 'Calculated']
   ];
   const TOTALS = {
@@ -217,6 +218,21 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
       ui()
         .database()
         .tables.find(table => table.id !== ui().current().id) || ui().current();
+    function toFiles(field, type) {
+      const isEmpty = ui()
+        .current()
+        .rows.every(row => row.values[field.id] === null || row.values[field.id] === undefined);
+      if (!isEmpty && !window.confirm(`${field.name} will hold files. What is in it now is taken out. Undo brings it back.`)) {
+        type.value = field.formula ? 'calculated' : field.type;
+        return false;
+      }
+      return ui().change((api, database, tableId) => {
+        const next = api.updateField(database, tableId, field.id, { type: 'text', required: false });
+        const table = next.tables.find(other => other.id === tableId);
+        const empty = api.updateRecords(next, tableId, new Map(table.rows.map(row => [row.id, { [field.id]: null }])));
+        return api.updateField(empty, tableId, field.id, { type: 'attachment' });
+      });
+    }
     const typePatch = (field, type) => ({
       type,
       ...(type === 'lookup' ? { link: field.link || { table: otherTable().id } } : {}),
@@ -247,6 +263,8 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
       type.value = field.formula ? 'calculated' : field.type;
       type.setAttribute('aria-label', `Data type of ${field.name}`);
       type.addEventListener('change', () => {
+        // Words cannot become files, so what is there is emptied first, after asking.
+        if (type.value === 'attachment' && field.type !== 'attachment') return toFiles(field, type);
         if (type.value !== 'calculated') return changeField(field.id, typePatch(field, type.value));
         type.value = field.type;
         return calculate(field);

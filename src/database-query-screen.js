@@ -290,7 +290,81 @@ window.BrightdeskDatabaseQueryScreen = (() => {
       ]);
     }
 
+    /* ---------- SQL ---------- */
+    const sql = window.BrightdeskDatabaseSql;
+    const isSql = () => item().sql !== undefined;
+    const isChange = () => isSql() && sql.isChange(item().sql);
+    function drawSql(panel) {
+      const problem = make('p', { className: 'database-sql-problem' });
+      problem.setAttribute('role', 'alert');
+      const text = make('textarea', { value: item().sql, rows: 9, spellcheck: false });
+      text.setAttribute('aria-label', 'SQL');
+      // Trying a change only counts the records. Nothing is kept.
+      const tryOut = () => {
+        try {
+          if (sql.isChange(text.value)) sql.change(kit.db(), text.value);
+          else sql.run(kit.db(), text.value);
+          problem.textContent = '';
+          return true;
+        } catch (error) {
+          problem.textContent = error.message;
+          return false;
+        }
+      };
+      const keep = () => text.value === item().sql || keepItem({ sql: text.value });
+      const go = () => {
+        if (!tryOut()) return;
+        keep();
+        kit.run();
+      };
+      text.addEventListener('change', () => {
+        keep();
+      });
+      text.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
+        event.preventDefault();
+        go();
+      });
+      const put = words => {
+        text.setRangeText(words, text.selectionStart, text.selectionEnd, 'end');
+        text.focus();
+      };
+      const nameOf = name => (/^[\p{L}_][\p{L}\p{N}_]*$/u.test(name) ? name : `[${name}]`);
+      const cards = kit
+        .db()
+        .tables.map(table =>
+          make('div', { className: 'database-card' }, [
+            kit.button(table.name, () => put(nameOf(table.name)), 'database-card-name'),
+            ...table.fields.filter(field => !field.system).map(field => kit.button(field.name, () => put(nameOf(field.name)), ''))
+          ])
+        );
+      const run = kit.button('Run', go, 'primary');
+      run.addEventListener('mousedown', event => event.preventDefault());
+      panel.append(
+        make('div', { className: 'database-query-bar' }, [
+          make('span', { text: 'Use SELECT to show records, or INSERT, UPDATE and DELETE to change them.' }),
+          run
+        ]),
+        make('div', { className: 'database-sql' }, [text, problem]),
+        make('div', { className: 'database-cards' }, cards)
+      );
+      if (text.value.trim()) tryOut();
+    }
+    function drawChange(panel) {
+      const done = sql.change(kit.db(), item().sql);
+      const table = kit.db().tables.find(other => other.id === done.table).name;
+      const words = { added: 'This would add', deleted: 'This would delete', changed: 'This would change' }[done.words];
+      panel.append(
+        make('div', { className: 'database-change' }, [
+          make('p', { text: `${words} ${done.count.toLocaleString()} ${done.count === 1 ? 'record' : 'records'} in ${table}. Nothing has been changed yet.` }),
+          make('pre', { text: item().sql }),
+          ...(done.count ? [kit.button('Run it', () => void kit.runChange(item()), 'primary')] : [])
+        ])
+      );
+    }
+
     function drawDesign(panel) {
+      if (isSql()) return drawSql(panel);
       const { tables } = kit.db();
       const source = kit.select(
         'Table',
@@ -333,13 +407,17 @@ window.BrightdeskDatabaseQueryScreen = (() => {
             text: 'This table has no fields yet. Add fields to it first.'
           })
         );
-        return;
+        return undefined;
       }
-      panel.append(bar, ...(item().cross ? [drawCross(fields)] : [drawTables(fields), drawGrid(fields)]), drawRules(fields));
+      return panel.append(bar, ...(item().cross ? [drawCross(fields)] : [drawTables(fields), drawGrid(fields)]), drawRules(fields));
     }
 
     function drawResult(panel) {
       last = null;
+      if (isChange()) {
+        drawChange(panel);
+        return;
+      }
       const missing = query.questions(item()).filter(question => !answers[question]);
       if (missing.length) {
         panel.append(
@@ -382,7 +460,8 @@ window.BrightdeskDatabaseQueryScreen = (() => {
       draw: panel => (kit.isDesign() ? drawDesign(panel) : drawResult(panel)),
       tools(toolbar) {
         const own = frame.group(toolbar, kit.isDesign() ? 'Query setup' : 'Results');
-        if (kit.isDesign() && item().cross) frame.large(own, 'update', 'Run', kit.run);
+        if (kit.isDesign() && isSql()) frame.large(own, 'play', 'Run', () => document.querySelector('.database-query-bar .primary').click());
+        else if (kit.isDesign() && item().cross) frame.large(own, 'update', 'Run', kit.run);
         else if (kit.isDesign())
           frame.large(own, 'function', 'Calculated field', () => void addSum(), {
             hint: 'Add a column that is worked out from other fields'

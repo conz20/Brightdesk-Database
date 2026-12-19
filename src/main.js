@@ -278,7 +278,7 @@ ipcMain.handle('file:read-table', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const result = await dialog.showOpenDialog(mainWindow, {
     properties: ['openFile'],
-    filters: [{ name: 'CSV and Excel files', extensions: ['csv', 'tsv', 'txt', 'xlsx', 'xlsm'] }]
+    filters: [{ name: 'CSV, Excel and Access files', extensions: ['csv', 'tsv', 'txt', 'xlsx', 'xlsm', 'accdb', 'mdb'] }]
   });
   if (result.canceled || !result.filePaths[0]) return null;
   return require('./table-file').readTableFile(result.filePaths[0]);

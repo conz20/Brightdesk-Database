@@ -5,10 +5,11 @@ window.BrightdeskDatabaseObjects = (() => {
   const SECTIONS = [
     ['queries', 'QUERIES', 'query', 'Query'],
     ['forms', 'FORMS', 'form', 'Form'],
-    ['reports', 'REPORTS', 'report', 'Report']
+    ['reports', 'REPORTS', 'report', 'Report'],
+    ['macros', 'MACROS', 'play', 'Macro']
   ];
 
-  function create({ frame, ui, renderRibbon, leaveDesign }) {
+  function create({ frame, ui, renderRibbon, leaveDesign, onShow }) {
     const { make } = frame;
     const $ = id => document.getElementById(id);
     const service = window.BrightdeskDatabaseService;
@@ -84,15 +85,38 @@ window.BrightdeskDatabaseObjects = (() => {
       },
       redraw: () => ui().render(),
       redrawTools: () => renderRibbon(),
-      run: () => show(open.kind, open.id, false)
+      run: () => show(open.kind, open.id, false),
+      // Runs SQL that changes records, after asking. Gives back false when it was not done.
+      runChange(thing) {
+        const done = window.BrightdeskDatabaseSql.change(kit.db(), thing.sql);
+        const words = `${done.count.toLocaleString()} ${done.count === 1 ? 'record' : 'records'}`;
+        if (!done.count) {
+          say('No records fit, so nothing was changed');
+          return true;
+        }
+        const verb = { added: 'adds', deleted: 'deletes', changed: 'changes' }[done.words];
+        if (!window.confirm(`${thing.name} ${verb} ${words}. Undo takes it back. Go on?`)) return false;
+        if (!ui().fits(done.database)) throw new Error('There is not enough space on this computer for this change. Nothing was changed.');
+        change(() => done.database);
+        say(`${words} ${done.words}`);
+        return true;
+      },
+      macros: () => kit.db().macros || [],
+      runMacro: id => screens.macros.run(query.find(kit.db(), 'macros', id))
     };
     const screens = {
       queries: window.BrightdeskDatabaseQueryScreen.create(kit),
       forms: window.BrightdeskDatabaseFormScreen.create(kit),
       reports: window.BrightdeskDatabaseReportScreen.create(kit),
-      links: window.BrightdeskDatabaseLinks.create(kit)
+      links: window.BrightdeskDatabaseLinks.create(kit),
+      macros: window.BrightdeskDatabaseMacroScreen.create(kit, { show: openAny, onShow })
     };
 
+    function openAny(kind, id) {
+      if (kind !== 'tables') return show(kind, id);
+      close();
+      return ui().replace(kit.db(), id);
+    }
     function show(kind, id, design = false) {
       open = { kind, id, design };
       leaveDesign();
@@ -118,11 +142,11 @@ window.BrightdeskDatabaseObjects = (() => {
     function start(kind, more = {}) {
       const table = ui().current();
       const fields = table.fields.filter(field => !field.system);
-      if (kind !== 'queries' && !fields.length) return say(`Add a field to ${table.name} first`);
+      if (kind !== 'queries' && kind !== 'macros' && !fields.length) return say(`Add a field to ${table.name} first`);
       const id = crypto.randomUUID();
       const from = open?.kind === 'queries' ? item() : null;
-      const word = { queries: 'query', forms: 'form', reports: 'report' }[kind];
-      const name = freeName(kind, `${kind === 'reports' && from ? from.name : table.name} ${more.word || word}`);
+      const word = { queries: 'query', forms: 'form', reports: 'report', macros: 'macro' }[kind];
+      const name = freeName(kind, kind === 'macros' ? 'Macro' : `${kind === 'reports' && from ? from.name : table.name} ${more.word || word}`);
       const first = {
         queries: () => ({
           table: table.id,
@@ -130,8 +154,10 @@ window.BrightdeskDatabaseObjects = (() => {
           rules: [],
           match: 'all',
           totals: false,
-          top: ''
+          top: '',
+          ...more.item
         }),
+        macros: () => ({ steps: [] }),
         forms: () => ({
           table: table.id,
           title: table.name,
@@ -167,6 +193,8 @@ window.BrightdeskDatabaseObjects = (() => {
       const { name } = item();
       const used = kind === 'queries' && (kit.db().reports || []).find(report => report.source === `queries:${id}`);
       if (used) return say(`${used.name} uses this query. Delete that report first`);
+      const macro = (kit.db().macros || []).find(other => other.steps?.some(step => step.what === id));
+      if (macro) return say(`${macro.name} uses this. Change that macro first`);
       if (!window.confirm(`Delete ${name}? Your records stay as they are.`)) return;
       open = null;
       change(db => query.drop(db, kind, id));
@@ -240,7 +268,7 @@ window.BrightdeskDatabaseObjects = (() => {
     /* ---------- the ribbon while one is open ---------- */
     const { large, group, stack, tool } = frame;
     function ribbon(toolbar) {
-      if (open.kind !== 'links') {
+      if (open.kind !== 'links' && open.kind !== 'macros') {
         const { design } = open;
         const back = {
           queries: ['table', 'Datasheet view'],
@@ -276,11 +304,12 @@ window.BrightdeskDatabaseObjects = (() => {
     }
     function createTools(toolbar) {
       for (const [kind, , drawing, caption] of SECTIONS) {
-        large(group(toolbar, { queries: 'Queries', forms: 'Forms', reports: 'Reports' }[kind]), drawing, caption, () => start(kind), {
+        large(group(toolbar, { queries: 'Queries', forms: 'Forms', reports: 'Reports', macros: 'Macros' }[kind]), drawing, caption, () => start(kind), {
           hint: {
             queries: 'Choose fields and rules to find the records you want',
             forms: 'A page for one record at a time',
-            reports: 'Records on paper, in groups with totals'
+            reports: 'Records on paper, in groups with totals',
+            macros: 'Steps that are done one after the other'
           }[kind]
         });
         if (kind === 'queries')
@@ -293,6 +322,16 @@ window.BrightdeskDatabaseObjects = (() => {
               hint: 'One field down the side, one across the top, and a number where they meet'
             }
           );
+        if (kind === 'queries')
+          large(
+            toolbar.lastElementChild.firstElementChild,
+            'proofing',
+            'SQL',
+            () => start('queries', { word: 'SQL query', item: { sql: `SELECT *\nFROM [${ui().current().name}]` } }),
+            {
+              hint: 'Write a query in SQL'
+            }
+          );
       }
     }
     function linkTools(toolbar) {
@@ -302,6 +341,12 @@ window.BrightdeskDatabaseObjects = (() => {
     }
 
     return {
+      // Macros that are marked to run when the database opens.
+      begin: () =>
+        kit
+          .macros()
+          .filter(macro => macro.start && macro.steps?.length)
+          .forEach(macro => void screens.macros.run(macro)),
       isOpen: () => open !== null,
       close,
       arrange,
@@ -316,6 +361,7 @@ window.BrightdeskDatabaseObjects = (() => {
               queries: 'Query',
               forms: 'Form view',
               reports: 'Report view',
+              macros: 'Macro',
               links: 'Relationships'
             }[open.kind],
       count: () => screens[open.kind].count?.() ?? '',

@@ -61,9 +61,10 @@ window.BrightdeskDatabaseImportScreen = (() => {
       const name = make('input', {
         type: 'text',
         maxLength: 100,
-        value: file.sheets.length > 1 ? file.sheets[0].name : file.title
+        value: file.sheets.length > 1 || file.sheets[0].named ? file.sheets[0].name : file.title
       });
       const names = make('input', { type: 'checkbox' });
+      const all = make('input', { type: 'checkbox' });
       const preview = make('div', { className: 'database-import-preview' });
       preview.tabIndex = 0;
       preview.setAttribute('role', 'region');
@@ -84,7 +85,8 @@ window.BrightdeskDatabaseImportScreen = (() => {
       function show() {
         plan = reader.plan(file.sheets[Number(sheet.value)].rows, {
           names: names.checked,
-          order: localOrder()
+          order: localOrder(),
+          kinds: names.checked ? file.sheets[Number(sheet.value)].kinds : []
         });
         const kinds = make('tr');
         const headings = make('tr');
@@ -112,7 +114,9 @@ window.BrightdeskDatabaseImportScreen = (() => {
         count();
       }
       const start = () => {
-        names.checked = reader.hasNames(file.sheets[Number(sheet.value)].rows);
+        const chosen = file.sheets[Number(sheet.value)];
+        names.checked = chosen.named || reader.hasNames(chosen.rows);
+        names.disabled = chosen.named === true;
         show();
       };
       sheet.addEventListener('change', () => {
@@ -129,6 +133,9 @@ window.BrightdeskDatabaseImportScreen = (() => {
             text: 'The file becomes a new table. The file itself is not changed.'
           }),
           make('div', { className: 'database-bulk-row' }, [labelled('Name of the table', name), ...(file.sheets.length > 1 ? [labelled('Sheet', sheet)] : [])]),
+          ...(file.sheets.length > 1
+            ? [make('label', { className: 'database-bulk-tick' }, [all, `Bring in all ${file.sheets.length}, each as its own table`])]
+            : []),
           make('label', { className: 'database-bulk-tick' }, [names, 'The first line holds the names of the columns']),
           preview,
           about
@@ -137,14 +144,19 @@ window.BrightdeskDatabaseImportScreen = (() => {
         onAction: () => {
           try {
             if (!plan.records.length) return 'There are no records below the names.';
-            const result = bulk.importTable(service, ui().database(), {
-              name: name.value,
-              ...plan
-            });
+            // The sheet on show keeps the choices made here. The others are read the way they come.
+            const others = all.checked ? file.sheets.filter((_, at) => at !== Number(sheet.value)) : [];
+            let result = bulk.importTable(service, ui().database(), { name: name.value, ...plan });
+            const { tableId } = result;
+            for (const other of others)
+              result = bulk.importTable(service, result.database, {
+                name: other.name,
+                ...reader.plan(other.rows, { names: other.named || reader.hasNames(other.rows), order: localOrder(), kinds: other.kinds })
+              });
             if (!ui().fits(result.database))
               return 'These records do not fit in the space Brightdesk Database has on this computer. Leave out some columns, or split the file. Nothing was changed.';
-            ui().replace(result.database, result.tableId);
-            showMessage(`${many(plan.records.length, 'record')} brought in to ${result.name}`);
+            ui().replace(result.database, tableId);
+            showMessage(others.length ? `${others.length + 1} tables brought in` : `${many(plan.records.length, 'record')} brought in to ${result.name}`);
             return undefined;
           } catch (error) {
             return error.message;
@@ -157,7 +169,7 @@ window.BrightdeskDatabaseImportScreen = (() => {
     function changeMany() {
       const table = ui().current();
       const shown = ui().shown();
-      const fields = table.fields.filter(field => !field.system && !field.formula);
+      const fields = table.fields.filter(field => !field.system && !field.formula && field.type !== 'attachment');
       if (!fields.length || !shown.length) {
         showMessage('There are no records on show to change');
         return;

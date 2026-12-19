@@ -1,12 +1,15 @@
 // Queries and reports of Brightdesk Database: which records to show, what to work out and how to add it up.
 ((root, factory) => {
-  const api = factory(typeof module === 'object' && module.exports ? require('./database-service.js') : root.BrightdeskDatabaseService);
+  const isNode = typeof module === 'object' && module.exports;
+  const api = isNode
+    ? factory(require('./database-service.js'), require('./database-sql.js'))
+    : factory(root.BrightdeskDatabaseService, root.BrightdeskDatabaseSql);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.BrightdeskDatabaseQuery = api;
-})(typeof window === 'undefined' ? globalThis : window, service => {
+})(typeof window === 'undefined' ? globalThis : window, (service, sql) => {
   'use strict';
 
-  const KINDS = { queries: 'query', forms: 'entry form', reports: 'report' };
+  const KINDS = { queries: 'query', forms: 'entry form', reports: 'report', macros: 'macro' };
   const TOTAL_WORDS = {
     sum: 'Sum of',
     average: 'Average',
@@ -409,6 +412,13 @@
   }
 
   function run(db, item, { today = new Date().toLocaleDateString('en-CA'), answers = {} } = {}) {
+    if (item.sql !== undefined) {
+      const found = sql.run(db, item.sql, { today });
+      return {
+        columns: found.columns,
+        rows: found.rows.map(row => ({ ...row, text: row.cells.map((value, index) => textOf(db, found.columns[index].field, value)) }))
+      };
+    }
     const table = tableOf(db, item.table);
     const fields = fieldsFor(db, item.table);
     const entryOf = path => {

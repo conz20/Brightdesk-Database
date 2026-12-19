@@ -200,7 +200,9 @@
       objects.linkTools(toolbar);
     },
     external(toolbar) {
-      large(group(toolbar, 'Import'), 'inbox', 'CSV or Excel file', () => void importFile(), { hint: 'Make a new table from a CSV or Excel file' });
+      large(group(toolbar, 'Import'), 'inbox', 'CSV, Excel or Access file', () => void importFile(), {
+        hint: 'Make new tables from a CSV, Excel or Access file'
+      });
       const out = group(toolbar, 'Export');
       large(out, 'table', 'CSV file', exportShown, { hint: 'Save what is on show as a file that spreadsheets can open' });
       large(out, 'emailFile', 'Email as PDF', () => void frame.email(true));
@@ -228,7 +230,16 @@
     viewName = view;
     calculated = window.BrightdeskDatabaseCalculated.create({ frame, ui });
     views = window.BrightdeskDatabaseViews.create({ frame, ui, renderRibbon: () => renderToolbar(), calculate: field => calculated.open(field) });
-    objects = window.BrightdeskDatabaseObjects.create({ frame, ui, renderRibbon: () => renderToolbar(), leaveDesign: () => views.setDesign(false) });
+    objects = window.BrightdeskDatabaseObjects.create({ frame, ui, renderRibbon: () => renderToolbar(), leaveDesign: () => views.setDesign(false), onShow });
+    // Files of deleted records are let go when the program opens, but only when the saved database could be read.
+    try {
+      JSON.parse(localStorage.getItem('brightdesk-database-v1') || 'null');
+      window.BrightdeskDatabaseFiles.tidy(window.BrightdeskDatabaseService.filesIn(ui().database())).catch(error =>
+        console.warn('Unused files could not be removed.', error)
+      );
+    } catch (error) {
+      console.warn('The saved database could not be read, so no files were removed.', error);
+    }
     document.addEventListener('keydown', useShortcut);
     const bar = make('div', { className: 'bd-bottom' }, [status, make('span', { className: 'bd-bottom-space' }), view]);
     $('workspace').append(bar);
@@ -276,11 +287,13 @@
       },
       renderRibbon: () => renderToolbar()
     });
+    queueMicrotask(() => objects.begin());
   }
 
   window.BrightdeskProductWindow = Object.freeze({
     start,
     arrange,
+    newRecord: () => newRecord(),
     tabs: [
       ['home', 'Home'],
       ['create', 'Create'],
