@@ -274,6 +274,15 @@ ipcMain.handle('file:open', async event => {
   if (result.canceled || !result.filePaths[0]) return null;
   return openOfficeFile(result.filePaths[0]);
 });
+ipcMain.handle('file:read-table', async event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  const result = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openFile'],
+    filters: [{ name: 'CSV and Excel files', extensions: ['csv', 'tsv', 'txt', 'xlsx', 'xlsm'] }]
+  });
+  if (result.canceled || !result.filePaths[0]) return null;
+  return require('./table-file').readTableFile(result.filePaths[0]);
+});
 ipcMain.handle('file:export', async (event, payload) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   if (!payload || !['pages','sheets','slides','notes'].includes(payload.kind)) throw new Error('Unsupported export request.');

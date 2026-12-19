@@ -76,6 +76,8 @@ These are configured build targets, not confirmation that a package has passed i
 - **Entry forms** show one record at a time, with the records linked to it listed underneath, ready to change or add to. Choose the fields, the title and how many fields sit side by side.
 - **Reports** put records on paper, in groups, with a total for each group and for everything. Print them or save them as a PDF.
 - Long text, currency and linked record fields.
+- **Bring in a CSV or Excel file** as a new table, from External Data or File, New. Database works out whether each column holds text, numbers, money, dates, ticks, email or web addresses, shows the first records, and lets you change the type or leave a column out. It counts the values that do not suit their column before anything is brought in. A file can be up to 50 MB, but the records also have to fit in the space Database has on the computer, about 5 million letters in all.
+- **Change many records at once**: set one field to the same value, replace some words, or make it empty, in every record on show. If one record would break a rule, none is changed. Undo takes it back.
 - **Keyboard shortcuts** to move between records, copy from the record above, add today's date or the time, and make tables and fields, with the whole list under F1.
 - **More keyboard shortcuts**: Alt and a letter opens a tab, Ctrl+Up and Ctrl+Down for the first and last record and email the table, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Email your work as text, or save a PDF to attach. Database opens your own email program; you choose who it goes to and press Send.

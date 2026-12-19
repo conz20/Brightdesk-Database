@@ -77,7 +77,12 @@ function setupDatabaseFontSelector(){
   render();
  });
 }
-window.BrightdeskDatabaseUI={render,write,current,makeControl,database:()=>database,
+// The browser keeps about five million signs for this product. A little is left for settings and recent work.
+const ROOM=4_800_000;
+function fits(next){let used=0;for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key!==KEY)used+=key.length+localStorage.getItem(key).length;}return used+JSON.stringify(next).length<=ROOM;}
+// Puts a changed database on show, with one of its tables open and nothing searched for.
+function replace(next,tableId){if(tableId!==current().id){search='';$('database-search').value='';sortBy='';}selectedTable=tableId;apply(next);}
+window.BrightdeskDatabaseUI={render,write,current,makeControl,fits,replace,database:()=>database,
  change:action=>{try{apply(action(service(),database,current().id));return true;}catch(e){render();status(e.message);return false;}},
  sort:(id,order)=>{sortBy=id;direction=order;render();$('database-sort').value=id;},
  shown:()=>service().queryRecords(database,current().id,{search,sortBy:sortBy||$('database-sort').value,direction}),read:()=>JSON.stringify(database),restore:text=>{database=JSON.parse(text);if(!current())selectedTable=null;selectedTable=current().id;render();}};
