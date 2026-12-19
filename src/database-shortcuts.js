@@ -79,6 +79,16 @@
       ]
     },
     {
+      name: 'Queries, forms and reports',
+      entries: [
+        { keys: 'Mod+Alt+Q', does: 'New query', run: () => make('Query') },
+        { keys: 'Mod+Alt+F', does: 'New form', run: () => make('Form') },
+        { keys: 'Mod+Alt+R', does: 'New report', run: () => make('Report') },
+        { keys: 'Mod+Alt+L', does: 'Relationships', press: 'Relationships' },
+        { keys: 'F5', does: 'Run the query again', press: 'Run again' }
+      ]
+    },
+    {
       name: 'Find and view',
       entries: [
         { keys: 'Mod+F', does: 'Find', press: 'Find' },

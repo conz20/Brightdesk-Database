@@ -10,6 +10,7 @@
   let status = null;
   let tab = 'home';
   let views = null;
+  let objects = null;
   let viewName = null;
 
   const fields = () =>
@@ -19,10 +20,31 @@
   const rows = () =>
     ui()
       .current()
-      .rows.map(record => fields().map(field => (field.type === 'checkbox' ? (record.values[field.id] ? 'Yes' : 'No') : (record.values[field.id] ?? ''))));
+      .rows.map(record =>
+        fields().map(field =>
+          field.type === 'checkbox'
+            ? record.values[field.id]
+              ? 'Yes'
+              : 'No'
+            : window.BrightdeskDatabaseQuery.textOf(ui().database(), field, record.values[field.id])
+        )
+      );
 
-  const newRecord = () => (fields().length ? pane.show('record', 'New record') : newField());
+  const newRecord = () => {
+    if (objects.newRecord()) return undefined;
+    if (objects.isOpen()) backToTable();
+    return fields().length ? pane.show('record', 'New record') : newField();
+  };
+  function backToTable() {
+    objects.close();
+    ui().render();
+  }
+  // What is on show, as headings and rows: a query, a form, a report or the table itself.
+  const onShow = () => (objects.isOpen() && objects.table()) || { headings: fields().map(field => field.name), rows: rows() };
+  const exportShown = () =>
+    objects.isOpen() && objects.table() ? frame.saveCsv(objects.name(), [onShow().headings, ...onShow().rows]) : $('database-export').click();
   const newField = () => {
+    if (objects.isOpen()) backToTable();
     pane.show('fields', 'Fields');
     $('database-field-name').focus();
   };
@@ -66,11 +88,18 @@
     status.textContent = table ? `Record${shown === 1 ? '' : 's'}: ${shown} of ${table.rows.length}` : '';
     document.querySelector('#database-grid-wrap .database-empty')?.replaceChildren('No records here yet. Choose New record to add one.');
     views.arrange();
-    viewName.textContent = views.isDesign() ? 'Design view' : 'Datasheet view';
+    objects.arrange();
+    if (objects.isOpen()) status.textContent = objects.count();
+    viewName.textContent = objects.isOpen() ? objects.view() : views.isDesign() ? 'Design view' : 'Datasheet view';
   }
 
   const ribbon = {
     home(toolbar) {
+      if (objects.isOpen()) {
+        objects.ribbon(toolbar);
+        window.BrightdeskDictation.addTool(group(toolbar, 'Voice'));
+        return;
+      }
       const design = views.isDesign();
       large(group(toolbar, 'Views'), design ? 'table' : 'rename', design ? 'Datasheet view' : 'Design view', () => showDesign(!design), {
         hint: design ? 'Go back to the records' : 'Change the fields of this table'
@@ -118,6 +147,7 @@
     },
     create(toolbar) {
       large(group(toolbar, 'Tables'), 'table', 'Table', () => void newTable());
+      objects.createTools(toolbar);
       large(group(toolbar, 'Records'), 'rowAdd', 'Record', newRecord);
     },
     fields(toolbar) {
@@ -128,11 +158,12 @@
       large(tables, 'rename', 'Rename table', () => $('database-rename-table').click());
       large(tables, 'trash', 'Delete table', () => $('database-delete-table').click());
     },
+    tools(toolbar) {
+      objects.linkTools(toolbar);
+    },
     external(toolbar) {
       const out = group(toolbar, 'Export');
-      large(out, 'table', 'CSV file', () => $('database-export').click(), {
-        hint: 'Save this table as a file that spreadsheets can open'
-      });
+      large(out, 'table', 'CSV file', exportShown, { hint: 'Save what is on show as a file that spreadsheets can open' });
       large(out, 'emailFile', 'Email as PDF', () => void frame.email(true));
       large(out, 'email', 'Email text', () => void frame.email(false));
     },
@@ -156,6 +187,7 @@
     const view = make('span', { text: 'Datasheet view' });
     viewName = view;
     views = window.BrightdeskDatabaseViews.create({ frame, ui, renderRibbon: () => renderToolbar() });
+    objects = window.BrightdeskDatabaseObjects.create({ frame, ui, renderRibbon: () => renderToolbar(), leaveDesign: () => views.setDesign(false) });
     document.addEventListener('keydown', useShortcut);
     const bar = make('div', { className: 'bd-bottom' }, [status, make('span', { className: 'bd-bottom-space' }), view]);
     $('workspace').append(bar);
@@ -179,20 +211,18 @@
       searchBox: 'database-search',
       statusFrom: 'database-status',
       create: [{ caption: 'New table', drawing: 'pages', pick: newTable }],
-      exportCaption: 'Save this table as CSV…',
-      exportFile: () => $('database-export').click(),
+      exportCaption: 'Save as CSV…',
+      exportFile: exportShown,
       read: () => ui().read(),
       write: () => ui().write(),
       restore: text => ui().restore(text),
-      subject: () => ui().current()?.name || 'Database',
-      emailText: () => [fields().map(field => field.name), ...rows()].map(row => row.join('\t')).join('\n'),
-      printed: () => [
-        make('h1', { text: ui().current().name }),
-        frame.printTable(
-          fields().map(field => field.name),
-          rows()
-        )
-      ],
+      subject: () => (objects.isOpen() ? objects.name() : ui().current()?.name || 'Database'),
+      emailText: () => [onShow().headings, ...onShow().rows].map(row => row.join('\t')).join('\n'),
+      printed: () =>
+        (objects.isOpen() && objects.printed()) || [
+          make('h1', { text: objects.isOpen() ? objects.name() : ui().current().name }),
+          frame.printTable(onShow().headings, onShow().rows)
+        ],
       tabs: () => window.BrightdeskProductWindow.tabs,
       currentTab: () => tab,
       openTab: id => {
@@ -212,6 +242,7 @@
       ['create', 'Create'],
       ['external', 'External Data'],
       ['fields', 'Table Fields'],
+      ['tools', 'Database Tools'],
       ['view', 'View'],
       ['help', 'Help']
     ],

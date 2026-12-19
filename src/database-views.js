@@ -4,12 +4,15 @@ window.BrightdeskDatabaseViews = (() => {
 
   const TYPES = [
     ['text', 'Short text'],
+    ['memo', 'Long text'],
     ['number', 'Number'],
+    ['currency', 'Currency'],
     ['date', 'Date'],
     ['checkbox', 'Yes/No'],
     ['select', 'Choice list'],
     ['email', 'Email address'],
-    ['url', 'Web address']
+    ['url', 'Web address'],
+    ['lookup', 'Linked record']
   ];
   const TOTALS = {
     sum: 'Sum',
@@ -135,6 +138,7 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
     function openColumnMenu(button, field) {
       const words = {
         number: ['Smallest to largest', 'Largest to smallest'],
+        currency: ['Smallest to largest', 'Largest to smallest'],
         date: ['Oldest to newest', 'Newest to oldest']
       }[field.type] || ['A to Z', 'Z to A'];
       frame.menu(button, field.name, [
@@ -208,8 +212,13 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
 
     /* ---------- design view ---------- */
     const changeField = (id, patch) => ui().change((api, database, tableId) => api.updateField(database, tableId, id, patch));
+    const otherTable = () =>
+      ui()
+        .database()
+        .tables.find(table => table.id !== ui().current().id) || ui().current();
     const typePatch = (field, type) => ({
       type,
+      ...(type === 'lookup' ? { link: field.link || { table: otherTable().id } } : {}),
       options: type === 'select' && !field.options?.length ? ['Option 1', 'Option 2'] : field.options
     });
 
@@ -282,6 +291,31 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
       return make('tr', {}, [make('td'), make('td', {}, [name]), make('td'), make('td'), make('td')]);
     }
 
+    function linkProperties(field) {
+      const { tables } = ui().database();
+      const pick = (caption, choices, value, name) => {
+        const box = make(
+          'select',
+          {},
+          choices.map(([id, text]) => make('option', { value: id, text }))
+        );
+        box.value = value;
+        box.addEventListener('change', () => changeField(field.id, { link: { ...field.link, [name]: box.value, ...(name === 'table' ? { show: '' } : {}) } }));
+        return make('label', {}, [caption, box]);
+      };
+      const names = (tables.find(table => table.id === field.link.table)?.fields || []).filter(other => !other.system).map(other => [other.id, other.name]);
+      return [
+        pick(
+          'Linked to',
+          tables.map(table => [table.id, table.name]),
+          field.link.table,
+          'table'
+        ),
+        pick('Show this field', names, field.link.show || names[0]?.[0] || '', 'show'),
+        pick('If it is deleted', window.BrightdeskDatabaseLinks.RULES, field.link.onDelete, 'onDelete')
+      ];
+    }
+
     function drawProperties(field) {
       const panel = make('section', { className: 'database-properties' }, [
         make('h3', {
@@ -313,6 +347,7 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
         );
         panel.append(make('label', {}, ['Choices', options]));
       }
+      if (field.type === 'lookup') panel.append(...linkProperties(field));
       return panel;
     }
 
