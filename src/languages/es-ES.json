@@ -146,6 +146,7 @@
     "common.notesPlaceholder": "Escribe una nota, idea o recordatorio…",
     "common.notesHint": "Tus notas se guardan automáticamente en este dispositivo.",
     "common.updateChecking": "Buscando actualizaciones de Brightdesk y sus aplicaciones…",
+    "common.downloadUpdate": "Descargar actualización",
     "common.restartInstall": "Reiniciar para instalar",
     "common.saved": "Guardado en este dispositivo",
     "common.saveFailed": "No se pudo guardar localmente",
