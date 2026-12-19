@@ -28,6 +28,13 @@ Required verification still outstanding:
 - Keep Rust local-only, deterministic, bounded, validated and network-free.
 - Record exact platform/commit/test/benchmark evidence in this document when available.
  
+
+Additional platform-build CI evidence (run 50499191370, tested branch commit `152e9c24e848bab7a33425993fee5c580586cfce`):
+- Test job passed: Rust format, Clippy, Cargo tests, native addon build, 50k-row CSV benchmark, full npm test suite with native required, release preflight and dependency audit.
+- Benchmark parity: 50,000 rows, 150,003 cells, 2,216,687 bytes. JavaScript median 115.67 ms; Rust median 71.72 ms; 1.61× measured speed ratio on this Ubuntu CI runner.
+- Windows and Linux installer jobs passed. macOS installer job was still running at the last check.
+- Packaged native runtime acceptance is not complete until the macOS job finishes and generated installers are exercised for actual CSV/TSV import on Windows, macOS and Linux.
+
 ## Offline-first acceptance record
 
 | Requirement | Status | Evidence / commit |
