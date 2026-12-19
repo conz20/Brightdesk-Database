@@ -119,7 +119,14 @@
       const more = stack(records);
       tool(more, { icon: 'sum', caption: 'Totals', size: 'small', pressed: views.hasTotals(), disabled: design, action: () => views.toggleTotals() });
       tool(more, { icon: 'trash', caption: 'Delete record', size: 'small', disabled: design, action: () => views.deleteRecord() });
-      tool(more, { icon: 'rename', caption: 'Change many', hint: 'Change one field in every record on show', size: 'small', disabled: design, action: () => manyRecords.changeMany() });
+      tool(more, {
+        icon: 'rename',
+        caption: 'Change many',
+        hint: 'Change one field in every record on show',
+        size: 'small',
+        disabled: design,
+        action: () => manyRecords.changeMany()
+      });
       const sort = stack(group(toolbar, 'Sort & Filter'));
       choice(sort, {
         caption: 'Sort by',
