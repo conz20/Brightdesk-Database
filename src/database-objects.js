@@ -1,0 +1,317 @@
+// Queries, entry forms, reports and the map of links, opened from the list at the side of the window.
+window.BrightdeskDatabaseObjects = (() => {
+  'use strict';
+
+  const SECTIONS = [
+    ['queries', 'QUERIES', 'query', 'Query'],
+    ['forms', 'FORMS', 'form', 'Form'],
+    ['reports', 'REPORTS', 'report', 'Report']
+  ];
+
+  function create({ frame, ui, renderRibbon, leaveDesign }) {
+    const { make } = frame;
+    const $ = id => document.getElementById(id);
+    const service = window.BrightdeskDatabaseService;
+    const query = window.BrightdeskDatabaseQuery;
+    const wrap = $('database-grid-wrap');
+    // What is open in the middle: { kind, id, design }, or null for a table.
+    let open = null;
+
+    const item = () => (open?.id ? query.find(ui().database(), open.kind, open.id) : null);
+    const say = words => frame.showMessage(words);
+    const change = action => ui().change((_, db) => action(db));
+    // Keeps a change to the thing that is open. Everything goes through one step of Undo.
+    const keepItem = patch => change(db => query.keep(db, open.kind, { ...item(), ...patch }));
+
+    const kit = {
+      frame,
+      ui,
+      make,
+      service,
+      query,
+      say,
+      change,
+      keepItem,
+      item,
+      db: () => ui().database(),
+      isDesign: () => open?.design === true,
+      select(caption, choices, value, pick) {
+        const box = make(
+          'select',
+          {},
+          choices.map(([id, text]) => make('option', { value: id, text }))
+        );
+        box.value = value;
+        box.setAttribute('aria-label', caption);
+        box.addEventListener('change', () => pick(box.value));
+        return box;
+      },
+      box(caption, value, pick, more = {}) {
+        const field = make('input', {
+          type: 'text',
+          value: value ?? '',
+          ...more
+        });
+        field.setAttribute('aria-label', caption);
+        field.addEventListener('change', () => pick(field.value));
+        return field;
+      },
+      tick(caption, checked, pick) {
+        const field = make('input', { type: 'checkbox', checked });
+        field.addEventListener('change', () => pick(field.checked));
+        return make('label', { className: 'database-tick' }, [field, caption]);
+      },
+      row: (caption, control) => make('label', { className: 'database-setting' }, [make('span', { text: caption }), control]),
+      button(caption, action, className = 'secondary') {
+        const button = make('button', {
+          type: 'button',
+          className,
+          text: caption
+        });
+        button.addEventListener('click', action);
+        return button;
+      },
+      remove(caption, action) {
+        const button = make('button', { type: 'button', className: 'database-x', title: caption }, [window.BrightdeskFrameIcons.createIcon('close', 14)]);
+        button.setAttribute('aria-label', caption);
+        button.addEventListener('click', action);
+        return button;
+      },
+      sheet(headings, rows) {
+        const table = frame.printTable(headings, rows);
+        table.className = 'database-data-grid database-result';
+        return table;
+      },
+      redraw: () => ui().render(),
+      run: () => show(open.kind, open.id, false)
+    };
+    const screens = {
+      queries: window.BrightdeskDatabaseQueryScreen.create(kit),
+      forms: window.BrightdeskDatabaseFormScreen.create(kit),
+      reports: window.BrightdeskDatabaseReportScreen.create(kit),
+      links: window.BrightdeskDatabaseLinks.create(kit)
+    };
+
+    function show(kind, id, design = false) {
+      open = { kind, id, design };
+      leaveDesign();
+      // Its own tools are on the Home tab.
+      if (kind !== 'links') state.ribbonTab = 'home';
+      screens[kind].opened?.();
+      ui().render();
+      renderRibbon();
+    }
+    function close() {
+      if (!open) return;
+      open = null;
+      renderRibbon();
+    }
+
+    /* ---------- making a new one ---------- */
+    function freeName(kind, wanted) {
+      const used = new Set((kit.db()[kind] || []).map(other => other.name.toLowerCase()));
+      let name = wanted;
+      for (let number = 2; used.has(name.toLowerCase()); number += 1) name = `${wanted} ${number}`;
+      return name;
+    }
+    function start(kind) {
+      const table = ui().current();
+      const fields = table.fields.filter(field => !field.system);
+      if (kind !== 'queries' && !fields.length) return say(`Add a field to ${table.name} first`);
+      const id = crypto.randomUUID();
+      const from = open?.kind === 'queries' ? item() : null;
+      const word = { queries: 'query', forms: 'form', reports: 'report' }[kind];
+      const name = freeName(kind, `${kind === 'reports' && from ? from.name : table.name} ${word}`);
+      const first = {
+        queries: () => ({
+          table: table.id,
+          columns: [],
+          rules: [],
+          match: 'all',
+          totals: false,
+          top: ''
+        }),
+        forms: () => ({
+          table: table.id,
+          title: table.name,
+          hidden: [],
+          across: 1,
+          under: true
+        }),
+        reports: () => ({
+          source: from ? `queries:${from.id}` : `tables:${table.id}`,
+          title: from ? from.name : table.name,
+          group: '',
+          totals: {},
+          hidden: [],
+          details: true
+        })
+      }[kind]();
+      if (change(db => query.keep(db, kind, { name, ...first }, { id }))) show(kind, id, kind === 'queries');
+    }
+    async function rename() {
+      const name = await frame.ask('Name', item().name);
+      if (name !== null && keepItem({ name })) renderRibbon();
+    }
+    function copy() {
+      const id = crypto.randomUUID();
+      const { kind } = open;
+      const twin = { ...item(), name: freeName(kind, `${item().name} copy`) };
+      if (change(db => query.keep(db, kind, twin, { id }))) show(kind, id, open.design);
+    }
+    function remove() {
+      const { kind, id } = open;
+      const { name } = item();
+      const used = kind === 'queries' && (kit.db().reports || []).find(report => report.source === `queries:${id}`);
+      if (used) return say(`${used.name} uses this query. Delete that report first`);
+      if (!window.confirm(`Delete ${name}? Your records stay as they are.`)) return;
+      open = null;
+      change(db => query.drop(db, kind, id));
+      renderRibbon();
+    }
+
+    /* ---------- the list at the side ---------- */
+    const list = $('database-table-list');
+    // Choosing a table goes back to its records.
+    list.addEventListener(
+      'click',
+      event => {
+        if (event.target.closest('.database-table-item:not([data-kind])')) close();
+      },
+      true
+    );
+    function drawList() {
+      if (open) list.querySelectorAll('.active').forEach(other => other.classList.remove('active'));
+      for (const [kind, heading, drawing] of SECTIONS) {
+        const things = kit.db()[kind] || [];
+        if (!things.length) continue;
+        list.append(make('div', { className: 'database-sidebar-title', text: heading }));
+        for (const thing of things) {
+          const button = make('button', { type: 'button', className: 'database-table-item bd-side-item' }, [
+            window.BrightdeskFrameIcons.createIcon(drawing, 15),
+            make('span', { text: thing.name })
+          ]);
+          button.dataset.kind = kind;
+          button.classList.toggle('active', open?.id === thing.id);
+          button.addEventListener('click', () => show(kind, thing.id));
+          list.append(button);
+        }
+      }
+    }
+
+    /* ---------- the middle of the window ---------- */
+    // Drawing again must not lose the box somebody is in.
+    function drawMiddle() {
+      const before = document.querySelector('.database-object');
+      const caption = before?.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
+      const places = [...(before?.querySelectorAll('[data-scroll]') || [])].map(part => [part.scrollLeft, part.scrollTop]);
+      before?.remove();
+      if (!open) return;
+      const panel = make('section', {
+        className: `database-object database-${open.kind}-screen`
+      });
+      panel.classList.toggle('is-design', open.design);
+      wrap.hidden = true;
+      const nav = wrap.parentElement.querySelector(':scope > .database-nav');
+      nav.hidden = true;
+      nav.style.display = 'none';
+      wrap.after(panel);
+      try {
+        screens[open.kind].draw(panel);
+      } catch (error) {
+        panel.append(make('p', { className: 'database-problem', text: error.message }));
+      }
+      [...panel.querySelectorAll('[data-scroll]')].forEach((part, index) => part.scrollTo(...(places[index] || [0, 0])));
+      if (caption) [...panel.querySelectorAll('[aria-label]')].find(part => part.getAttribute('aria-label') === caption)?.focus();
+    }
+    function arrange() {
+      if (open?.id && !item()) {
+        open = null;
+        queueMicrotask(renderRibbon);
+      }
+      drawList();
+      drawMiddle();
+      if (open) $('database-name').textContent = item()?.name || 'Relationships';
+    }
+
+    /* ---------- the ribbon while one is open ---------- */
+    const { large, group, stack, tool } = frame;
+    function ribbon(toolbar) {
+      if (open.kind !== 'links') {
+        const { design } = open;
+        const back = {
+          queries: ['table', 'Datasheet view'],
+          forms: ['form', 'Form view'],
+          reports: ['report', 'Report view']
+        }[open.kind];
+        large(group(toolbar, 'Views'), design ? back[0] : 'rename', design ? back[1] : 'Design view', () => show(open.kind, open.id, !design));
+      }
+      if (open.kind === 'links') {
+        linkTools(toolbar);
+        return;
+      }
+      screens[open.kind].tools?.(toolbar);
+      const own = stack(group(toolbar, 'Organise'));
+      tool(own, {
+        icon: 'rename',
+        caption: 'Rename',
+        size: 'small',
+        action: () => void rename()
+      });
+      tool(own, {
+        icon: 'duplicate',
+        caption: 'Make a copy',
+        size: 'small',
+        action: copy
+      });
+      tool(own, {
+        icon: 'trash',
+        caption: 'Delete',
+        size: 'small',
+        action: remove
+      });
+    }
+    function createTools(toolbar) {
+      for (const [kind, , drawing, caption] of SECTIONS) {
+        large(group(toolbar, { queries: 'Queries', forms: 'Forms', reports: 'Reports' }[kind]), drawing, caption, () => start(kind), {
+          hint: {
+            queries: 'Choose fields and rules to find the records you want',
+            forms: 'A page for one record at a time',
+            reports: 'Records on paper, in groups with totals'
+          }[kind]
+        });
+      }
+    }
+    function linkTools(toolbar) {
+      const links = group(toolbar, 'Relationships');
+      large(links, 'groupItems', 'Relationships', () => show('links', null));
+      large(links, 'link', 'New link', () => screens.links.add());
+    }
+
+    return {
+      isOpen: () => open !== null,
+      close,
+      arrange,
+      ribbon,
+      createTools,
+      linkTools,
+      name: () => item()?.name || 'Relationships',
+      view: () =>
+        open.design
+          ? 'Design view'
+          : {
+              queries: 'Query',
+              forms: 'Form view',
+              reports: 'Report view',
+              links: 'Relationships'
+            }[open.kind],
+      count: () => screens[open.kind].count?.() ?? '',
+      // The words and numbers on show, for paper, email and spreadsheet files.
+      table: () => screens[open.kind].table?.() || null,
+      printed: () => screens[open.kind].printed?.() || null,
+      newRecord: () => (open?.kind === 'forms' ? (screens.forms.blank(), true) : false)
+    };
+  }
+
+  return Object.freeze({ create });
+})();
