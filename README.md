@@ -59,6 +59,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Use File for New, Info, Save, Print, Share, Export and Options.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
 - **Keyboard shortcuts** to move between records, copy from the record above, add today's date or the time, and make tables and fields, with the whole list under F1.
+- **More keyboard shortcuts**: Alt and a letter opens a tab, Ctrl+Up and Ctrl+Down for the first and last record and email the table, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Email your work as text, or save a PDF to attach. Database opens your own email program; you choose who it goes to and press Send.
 - Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
 - Right-click the bottom bar to choose what it shows. Tick or untick the number of records, Caps Lock, Num Lock and the view name. The choice is remembered on this device.

@@ -65,8 +65,8 @@
         { keys: 'F2', does: 'Choose all the words in a box', run: () => document.activeElement.select?.() },
         { keys: 'ArrowDown', does: 'Next record', run: () => move(1), when: inRecord },
         { keys: 'ArrowUp', does: 'Previous record', run: () => move(-1), when: inRecord },
-        { keys: 'Mod+Home', does: 'First record', run: () => move(-Infinity), when: inRecord },
-        { keys: 'Mod+End', does: 'Last record', run: () => move(Infinity), when: inRecord }
+        { keys: ['Mod+Home', 'Mod+ArrowUp'], does: 'First record', run: () => move(-Infinity), when: inRecord },
+        { keys: ['Mod+End', 'Mod+ArrowDown'], does: 'Last record', run: () => move(Infinity), when: inRecord }
       ]
     },
     {
@@ -82,6 +82,7 @@
       name: 'Find and view',
       entries: [
         { keys: 'Mod+F', does: 'Find', press: 'Find' },
+        { keys: 'Mod+Shift+E', does: 'Email as text', press: 'Email text' },
         { keys: 'F11', does: 'Show or hide the list of tables', builtIn: true }
       ]
     }
