@@ -46,11 +46,24 @@ module.exports = {
   files: appFiles,
   ...(appId === 'database' ? { asarUnpack: ['native/brightdesk_engine.node'] } : {}),
   directories: { output: path.join('release', 'apps', appId) },
-  beforePack: async () => {
+  beforePack: async context => {
     if (appId === 'database') require('./scripts/build-native').buildNative();
     await require('./scripts/prepare-speech-model').prepareSpeechModel();
+    if (context?.electronPlatformName && context.electronPlatformName !== process.platform) {
+      throw new Error('The Brightdesk Voice native host must be built on the target operating system.');
+    }
+    const { prepareNativeHost } = require('@brightdesk/voice/prepare-native-host');
+    const voiceRuntimeDirectory = path.resolve(__dirname, 'release/voice-native-host');
+    await prepareNativeHost({ destinationDirectory: voiceRuntimeDirectory });
+    require('./scripts/verify-native-voice-runtime').verifyNativeVoiceRuntime({
+      directory: voiceRuntimeDirectory,
+      platform: process.platform
+    });
   },
-  extraResources: [{ from: 'release/speech-model', to: 'speech-model', filter: ['**/*'] }],
+  extraResources: [
+    { from: 'release/speech-model', to: 'speech-model', filter: ['**/*'] },
+    { from: 'release/voice-native-host', to: 'native-host', filter: ['**/*'] }
+  ],
   publish: [],
   win: {
     icon: 'src/branding/icons/database.svg',
@@ -70,7 +83,7 @@ module.exports = {
     icon: 'src/branding/icons/database.svg',
     target: ['dmg', 'pkg', 'zip'],
     category: 'public.app-category.productivity',
-    extendInfo: { NSMicrophoneUsageDescription: 'Brightdesk uses the microphone only when you press Dictate.' },
+    extendInfo: { NSMicrophoneUsageDescription: 'Brightdesk accesses your microphone only after you start dictation or local voice conversion.' },
     artifactName: 'Brightdesk-' + appSlug + '-${version}-${arch}.${ext}'
   },
   pkg: {
