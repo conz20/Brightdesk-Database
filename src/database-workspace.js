@@ -6,8 +6,32 @@ const service=()=>window.BrightdeskDatabaseService;
 const databaseTypography = window.BrightdeskDatabaseTypography;
 if (!databaseTypography) throw new Error('Brightdesk Database typography helper was not loaded.');
 const status=message=>{$('database-status').textContent=message;};
-function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.tables)&&saved.tables.length){database=saved;}}catch{}if(!database)database=service().createDatabase({name:'My database'});service().settle(database);selectedTable=database.tables[0].id;save();}
-function write(){try{localStorage.setItem(KEY,JSON.stringify(database));status('Saved on this device');return true;}catch(e){status('Could not save database: '+e.message);return false;}}
+// A locked database that waits for its password, and what was found when the saved one was damaged.
+let waiting=null,damaged=null;
+const care=()=>window.BrightdeskDatabaseCare;
+function load(){
+ const saved=localStorage.getItem(KEY);
+ if(saved)try{const content=care().unpack(saved);if(content.locked)waiting=content;else{database=content.database;JSON.parse(saved);}}catch{recover(saved);}
+ if(!database)database=service().createDatabase({name:'My database'});
+ service().settle(database);selectedTable=database.tables[0].id;if(!waiting)save();
+}
+// The damaged text is put somewhere safe before anything is written over it.
+function recover(text){
+ let found=[];database=null;
+ try{const mended=care().repair(care().unpack(text).database);database=mended.database;found=mended.found;}catch(error){console.error('The saved database could not be read.',error);}
+ damaged={text,found,records:database?database.tables.reduce((sum,table)=>sum+table.rows.length,0):0};
+ localStorage.removeItem(KEY);
+ try{localStorage.setItem(KEY+'-damaged',text);}catch(error){console.error('The damaged copy could not be kept.',error);}
+}
+// What is written on this computer. With a password only the locked text is.
+function stored(){
+ if(waiting)return care().pack({locked:waiting.locked,uses:waiting.uses});
+ if(!database.protection)return JSON.stringify(database);
+ const answer=window.brightdesk.sealDatabase(database.protection,JSON.stringify(database));
+ if(answer.problem)throw new Error(answer.problem);
+ return care().pack({locked:answer.locked,uses:service().filesIn(database)});
+}
+function write(){if(waiting)return true;try{localStorage.setItem(KEY,stored());status('Saved on this device');return true;}catch(e){status('Could not save database: '+e.message);return false;}}
 // The separate window has the AutoSave switch. Everywhere else changes are always saved.
 function save(){return window.BrightdeskFrame?.isStarted()?window.BrightdeskFrame.changed():write();}
 const ask=(title,value)=>window.BrightdeskFrame?.isStarted()?window.BrightdeskFrame.ask(title,value):Promise.resolve(prompt(title,value));
@@ -81,10 +105,13 @@ function setupDatabaseFontSelector(){
 }
 // The browser keeps about five million signs for this product. A little is left for settings and recent work.
 const ROOM=4_800_000;
-function fits(next){let used=0;for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key!==KEY)used+=key.length+localStorage.getItem(key).length;}return used+JSON.stringify(next).length<=ROOM;}
+function fits(next){let used=0;/* The damaged copy gives way when its room is needed. */for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key!==KEY)used+=key.length+localStorage.getItem(key).length;}return used+JSON.stringify(next).length<=ROOM;}
 // Puts a changed database on show, with one of its tables open and nothing searched for.
 function replace(next,tableId){if(tableId!==current().id){search='';$('database-search').value='';sortBy='';}selectedTable=tableId;apply(next);}
-window.BrightdeskDatabaseUI={render,write,current,makeControl,fits,replace,database:()=>database,
+// Another database takes the place of this one.
+function arrived(next){waiting=null;database=service().settle(next);search='';$('database-search').value='';sortBy='';selectedTable=database.tables[0].id;render();}
+window.BrightdeskDatabaseUI={stored,arrived,waiting:()=>waiting,damage:()=>{const found=damaged;damaged=null;return found;},
+ hide:()=>{waiting=care().unpack(stored());database=service().createDatabase({name:'Locked'});selectedTable=database.tables[0].id;render();},render,write,current,makeControl,fits,replace,database:()=>database,
  change:action=>{try{apply(action(service(),database,current().id));return true;}catch(e){render();status(e.message);return false;}},
  sort:(id,order)=>{sortBy=id;direction=order;render();$('database-sort').value=id;},
  shown:()=>service().queryRecords(database,current().id,{search,sortBy:sortBy||$('database-sort').value,direction}),read:()=>JSON.stringify(database),restore:text=>{database=service().settle(JSON.parse(text));if(!current())selectedTable=null;selectedTable=current().id;render();}};

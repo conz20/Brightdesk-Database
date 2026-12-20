@@ -21,6 +21,8 @@ const fs = require('node:fs/promises');
 const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = require('./file-service');
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
+const { createDatabaseVault } = require('./database-vault');
+const { connectDatabaseDesktop } = require('./database-desktop');
 const { createVoiceManagerHost } = require('@brightdesk/voice/electron/voice-manager');
 let mainWindow;
 let agreementWindow;
@@ -57,6 +59,7 @@ function createWindow() {
   mainWindow.on('focus', () => { if (autoUpdater) checkForUpdates({ quiet: true }); });
 }
 function senderIsMain(event) { return mainWindow && event.sender === mainWindow.webContents; }
+connectDatabaseDesktop({ electron, isMain: senderIsMain, getWindow: () => mainWindow, vault: createDatabaseVault() });
 
 function termsFilePath() { return path.join(app.getAppPath(), 'TERMS_AND_CONDITIONS.txt'); }
 async function readTerms() { return fs.readFile(termsFilePath(), 'utf8'); }
@@ -280,7 +283,7 @@ ipcMain.handle('file:read-table', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const result = await dialog.showOpenDialog(mainWindow, {
     properties: ['openFile'],
-    filters: [{ name: 'CSV, Excel and Access files', extensions: ['csv', 'tsv', 'txt', 'xlsx', 'xlsm', 'accdb', 'mdb'] }]
+    filters: [{ name: 'CSV, Excel and Access files', extensions: ['csv', 'tsv', 'txt', 'xlsx', 'xlsm', 'accdb', 'mdb', 'bddb'] }]
   });
   if (result.canceled || !result.filePaths[0]) return null;
   return require('./table-file').readTableFile(result.filePaths[0]);

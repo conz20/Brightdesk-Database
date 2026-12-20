@@ -149,6 +149,19 @@ html.bd-database .database-nav-inside { display: flex; flex-direction: column; m
 html.bd-database .database-label-sheets { width: fit-content; margin: 0 auto; }
 html.bd-database .database-label-sheets .label-page { margin: 0 0 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
 html.bd-database .database-label-sheets .label-page > div { outline: 1px dashed #cfcfd6; outline-offset: -1px; }
+html.bd-database .database-table-item:not([data-kind]):has(svg) { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+html.bd-window .bd-dialog .database-templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; max-height: 58vh; padding: 2px; overflow: auto; }
+html.bd-window .bd-dialog .database-templates button { display: grid; grid-template: auto auto / 26px minmax(0, 1fr); align-items: center; gap: 3px 9px; height: auto; min-height: 84px; padding: 12px; text-align: left; white-space: normal; }
+html.bd-window .bd-dialog .database-templates button:hover { border-color: var(--bd-accent2); background: var(--bd-tint); }
+html.bd-window .bd-dialog .database-templates svg { color: var(--bd-accent2); }
+html.bd-window .bd-dialog .database-templates b { font-size: 14px; font-weight: 600; }
+html.bd-window .bd-dialog .database-templates span { grid-column: 1 / -1; color: var(--bd-quiet); font-size: 12.5px; }
+html.bd-window .bd-dialog .database-found { max-height: 38vh; margin: 0 0 12px; padding-left: 20px; overflow: auto; }
+html.bd-window .bd-dialog .database-link-line { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--bd-rule); }
+html.bd-window .bd-dialog .database-link-line > div { min-width: 0; }
+html.bd-window .bd-dialog .database-link-line small { display: block; color: var(--bd-quiet); overflow-wrap: anywhere; }
+html.bd-window .bd-dialog .database-link-line > span { display: flex; flex: 0 0 auto; gap: 7px; }
+html.bd-window .bd-dialog.database-password::backdrop { background: var(--bd-desk); }
 }
 /* Charts and labels look the same on the screen and on paper. */
 .database-chart figcaption { margin: 0 0 8px; font-size: 14px; font-weight: 600; }

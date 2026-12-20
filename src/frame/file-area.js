@@ -1068,7 +1068,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     const replace = async change => {
       if (!(await tools.finishWork())) return;
       try {
-        await putAside(tools.subject(), own.read());
+        await putAside(own.name?.() || tools.subject(), own.read());
         await change();
         tools.changed();
       } catch (error) {
@@ -1076,12 +1076,13 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       }
     };
     const openFile = async () => {
-      if (!(await tools.finishWork())) return;
+      if (!own.name && !(await tools.finishWork())) return undefined;
+      if (own.name) return own.open();
       const name = tools.subject();
       const before = own.read();
       await own.open();
-      if (own.read() === before) return;
-      await Promise.resolve(putAside(name, before)).catch(say);
+      if (own.read() === before) return undefined;
+      return Promise.resolve(putAside(name, before)).catch(say);
     };
     const exportOne = product.exportCaption && {
       caption: product.exportCaption

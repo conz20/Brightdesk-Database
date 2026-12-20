@@ -191,3 +191,8 @@ test('reports and queries know which record a line is, so colours follow it', ()
   });
   assert.deepEqual(report.groups[0].colours, [{ line: '', cells: ['', 'red', ''] }]);
 });
+
+test('a record rule waits until the boxes it uses are filled in', () => {
+  const db = service.setTableRule(shop(), 'people', { formula: '[Spent]<=[Limit]' });
+  assert.equal(valuesOf(service.updateRecord(db, 'people', 'ann', { limit: '' }), 'ann').limit, null);
+});
