@@ -114,7 +114,7 @@ The installer build compiles the pinned `vocal-fast-rs` CPU runtime and the matc
 - **Keyboard shortcuts** to move between records, copy from the record above, add today's date or the time, and make tables and fields, with the whole list under F1.
 - **More keyboard shortcuts**: Alt and a letter opens a tab, Ctrl+Up and Ctrl+Down for the first and last record and email the table, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Email your work as text, or save a PDF to attach. Database opens your own email program; you choose who it goes to and press Send.
-- Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
+- Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux. The font boxes change with the rest of the window.
 - Right-click the bottom bar to choose what it shows. Tick or untick the number of records, Caps Lock, Num Lock and the view name. The choice is remembered on this device.
 - Switch to Design view on the Home tab to add fields, change their names, data types and descriptions, put them in order and set their properties. A change that does not suit the records already there is refused with a reason.
 - Choose Totals on the Home tab for a total row. Number fields can show a sum, average, count, minimum or maximum, and other fields can show a count.
