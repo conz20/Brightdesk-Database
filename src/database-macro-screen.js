@@ -5,7 +5,6 @@ window.BrightdeskDatabaseMacroScreen = (() => {
   function create(kit, { show, onShow }) {
     const { make, item, keepItem, frame, say } = kit;
     const macros = window.BrightdeskDatabaseMacros;
-    const sql = window.BrightdeskDatabaseSql;
 
     const tell = words =>
       new Promise(resolve => {
@@ -121,7 +120,7 @@ window.BrightdeskDatabaseMacroScreen = (() => {
         frame.large(frame.group(toolbar, 'Macro'), 'play', 'Run', () => void run(item()));
       },
       count: () => `Steps: ${steps().length}`,
-      isChange: query => query.sql !== undefined && sql.isChange(query.sql)
+      isChange: kit.query.isChange
     };
   }
 

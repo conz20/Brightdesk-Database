@@ -22,15 +22,10 @@ window.BrightdeskDatabaseQueryScreen = (() => {
     let last = null;
 
     /* ---------- asking before it runs ---------- */
+    const questions = () => query.questions(item(), kit.db());
     async function askAll() {
-      const given = {};
-      for (const question of query.questions(item())) {
-        const answer = await frame.ask(question, answers[question] || '', {
-          action: 'Run'
-        });
-        if (answer === null) return;
-        given[question] = answer;
-      }
+      const given = await kit.askAll(item(), answers);
+      if (!given) return;
       answers = given;
       kit.redraw();
     }
@@ -47,7 +42,15 @@ window.BrightdeskDatabaseQueryScreen = (() => {
       keepItem({
         rules: swap(rules(), index, { ...rules()[index], ...patch })
       });
-    const addColumn = path => keepItem({ columns: [...columns(), { path }] });
+    const addColumn = path => {
+      const name = query
+        .fieldsFor(kit.db(), item().table)
+        .find(entry => entry.path === path)
+        ?.caption.toLowerCase();
+      const into = item().action?.kind === 'append' && kit.db().tables.find(table => table.id === item().action.into);
+      const to = into && into.fields.find(field => !field.system && !field.formula && field.name.toLowerCase() === name)?.id;
+      keepItem({ columns: [...columns(), { path, ...(to ? { to } : {}) }] });
+    };
     function moveColumn(index, by) {
       const next = [...columns()];
       next.splice(index + by, 0, ...next.splice(index, 1));
@@ -125,6 +128,18 @@ window.BrightdeskDatabaseQueryScreen = (() => {
             ''
           ])
         );
+      if (item().action?.kind === 'append') {
+        const into = kit.db().tables.find(other => other.id === item().action.into);
+        const places = (into?.fields || [])
+          .filter(field => !field.system && !field.formula && field.type !== 'attachment')
+          .map(field => [field.id, field.name]);
+        rows.push(
+          line('Goes into', [
+            ...all.map((column, index) => kit.select(at(index, 'Goes into'), [['', 'Leave out'], ...places], column.to || '', to => setColumn(index, { to }))),
+            ''
+          ])
+        );
+      }
       if (item().totals)
         rows.push(
           line('Total', [...all.map((column, index) => kit.select(at(index, 'Total'), TOTALS, column.total || '', total => setColumn(index, { total }))), ''])
@@ -293,7 +308,7 @@ window.BrightdeskDatabaseQueryScreen = (() => {
     /* ---------- SQL ---------- */
     const sql = window.BrightdeskDatabaseSql;
     const isSql = () => item().sql !== undefined;
-    const isChange = () => isSql() && sql.isChange(item().sql);
+    const isChange = () => query.isChange(item());
     function drawSql(panel) {
       const problem = make('p', { className: 'database-sql-problem' });
       problem.setAttribute('role', 'alert');
@@ -302,8 +317,9 @@ window.BrightdeskDatabaseQueryScreen = (() => {
       // Trying a change only counts the records. Nothing is kept.
       const tryOut = () => {
         try {
-          if (sql.isChange(text.value)) sql.change(kit.db(), text.value);
-          else sql.run(kit.db(), text.value);
+          const blank = Object.fromEntries(sql.questions(kit.db(), text.value).map(question => [question, null]));
+          if (sql.isChange(text.value)) sql.change(kit.db(), text.value, { answers: blank });
+          else sql.run(kit.db(), text.value, { answers: blank });
           problem.textContent = '';
           return true;
         } catch (error) {
@@ -342,7 +358,9 @@ window.BrightdeskDatabaseQueryScreen = (() => {
       run.addEventListener('mousedown', event => event.preventDefault());
       panel.append(
         make('div', { className: 'database-query-bar' }, [
-          make('span', { text: 'Use SELECT to show records, or INSERT, UPDATE and DELETE to change them.' }),
+          make('span', {
+            text: 'Use SELECT to show records, UNION to put answers together, or INSERT, UPDATE and DELETE to change them. [A question?] is asked each time.'
+          }),
           run
         ]),
         make('div', { className: 'database-sql' }, [text, problem]),
@@ -351,16 +369,147 @@ window.BrightdeskDatabaseQueryScreen = (() => {
       if (text.value.trim()) tryOut();
     }
     function drawChange(panel) {
-      const done = sql.change(kit.db(), item().sql);
-      const table = kit.db().tables.find(other => other.id === done.table).name;
-      const words = { added: 'This would add', deleted: 'This would delete', changed: 'This would change' }[done.words];
+      const done = query.change(kit.db(), item(), { answers });
+      const table = done.database.tables.find(other => other.id === done.table).name;
+      const amount = `${done.count.toLocaleString()} ${done.count === 1 ? 'record' : 'records'}`;
+      const words = {
+        added: `This would add ${amount} to ${table}`,
+        deleted: `This would delete ${amount} in ${table}`,
+        changed: `This would change ${amount} in ${table}`,
+        made: `This would make a table called ${table} with ${amount}`
+      }[done.words];
       panel.append(
         make('div', { className: 'database-change' }, [
-          make('p', { text: `${words} ${done.count.toLocaleString()} ${done.count === 1 ? 'record' : 'records'} in ${table}. Nothing has been changed yet.` }),
-          make('pre', { text: item().sql }),
-          ...(done.count ? [kit.button('Run it', () => void kit.runChange(item()), 'primary')] : [])
+          make('p', { text: `${words}. Nothing has been changed yet.` }),
+          ...(isSql() ? [make('pre', { text: item().sql })] : []),
+          ...(done.count
+            ? [
+                kit.button(
+                  'Run it',
+                  () =>
+                    kit.runChange(item(), answers).catch(error => {
+                      say(error.message);
+                    }),
+                  'primary'
+                )
+              ]
+            : [])
         ])
       );
+      if (!done.preview?.rows.length) return;
+      const area = make('div', { className: 'database-result-area' }, [
+        kit.sheet(done.preview.headings, done.preview.rows),
+        ...(done.count > done.preview.rows.length
+          ? [make('p', { className: 'database-problem', text: `The first ${done.preview.rows.length} of ${done.count.toLocaleString()} are shown.` })]
+          : [])
+      ]);
+      area.dataset.scroll = 'result';
+      panel.append(area);
+    }
+
+    /* ---------- queries that change records, and queries put together ---------- */
+    const action = () => item().action;
+    const setAction = patch => keepItem({ action: { ...action(), ...patch } });
+    const KINDS = [['', 'Show records'], ['cross', 'Crosstab'], ['union', 'Union'], ...Object.entries(query.ACTIONS)];
+    const kindNow = () => (item().cross ? 'cross' : item().union ? 'union' : action()?.kind || '');
+    // A field goes to the field with the same name, so there is little left to choose.
+    function matched(into) {
+      const fields = query.fieldsFor(kit.db(), item().table);
+      const there =
+        kit
+          .db()
+          .tables.find(table => table.id === into)
+          ?.fields.filter(field => !field.system && !field.formula) || [];
+      return columns().map(column => {
+        const caption = column.caption || fields.find(entry => entry.path === column.path)?.caption || '';
+        return { ...column, to: there.find(field => field.name.toLowerCase() === caption.toLowerCase())?.id || '' };
+      });
+    }
+    function setKind(kind) {
+      const plain = { cross: null, union: null, action: null };
+      if (kind === 'cross') keepItem({ ...plain, cross: firstCross() });
+      else if (kind === 'union') keepItem({ ...plain, union: { sources: [`tables:${item().table}`, ''], all: false } });
+      else if (kind === 'update') {
+        const [first] = changeable();
+        keepItem({ ...plain, action: { kind, sets: first ? [{ path: first[0], value: '' }] : [] } });
+      } else if (kind === 'append') {
+        const into = kit.db().tables.find(table => table.id !== item().table)?.id || item().table;
+        keepItem({ ...plain, columns: matched(into), action: { kind, into } });
+      } else if (kind === 'make') keepItem({ ...plain, action: { kind, name: `${kit.db().tables.find(table => table.id === item().table).name} copy` } });
+      else keepItem({ ...plain, ...(kind ? { action: { kind } } : {}) });
+      kit.redrawTools();
+    }
+    const changeable = () =>
+      kit
+        .db()
+        .tables.find(table => table.id === item().table)
+        .fields.filter(field => !field.system && !field.formula && field.type !== 'attachment')
+        .map(field => [field.id, field.name]);
+    function drawSets() {
+      const sets = action().sets || [];
+      const setOne = (index, patch) => setAction({ sets: swap(sets, index, { ...sets[index], ...patch }) });
+      const choices = changeable();
+      const lines = sets.map((set, index) => {
+        const which = `of change ${index + 1}`;
+        const known = choices.some(([id]) => id === set.path);
+        return make('div', { className: 'database-rule' }, [
+          kit.select(`Field ${which}`, [...(known ? [] : [[set.path, '(field is gone)']]), ...choices], set.path, path => setOne(index, { path })),
+          'becomes',
+          kit.box(`New value ${which}`, set.value, value => setOne(index, { value }), { placeholder: 'Empty' }),
+          kit.remove(`Remove change ${index + 1}`, () => setAction({ sets: sets.filter((_, place) => place !== index) }))
+        ]);
+      });
+      const area = make('div', { className: 'database-sets' }, [
+        make('div', { className: 'database-rule' }, [
+          make('b', { text: 'Changes' }),
+          kit.button('Change another field', () => setAction({ sets: [...sets, { path: choices[0][0], value: '' }] }))
+        ]),
+        ...lines,
+        make('p', { text: 'Write a value, a sum such as [Price] * 1.1, or a question such as [New price?]. Leave it empty to clear the box.' })
+      ]);
+      area.dataset.scroll = 'sets';
+      return area;
+    }
+    function drawUnion(panel, bar) {
+      const { union } = item();
+      const set = patch => keepItem({ union: { ...union, ...patch } });
+      const { tables, queries = [] } = kit.db();
+      const sources = [
+        ['', 'Choose a table or query…'],
+        ...tables.map(table => [`tables:${table.id}`, table.name]),
+        ...queries.filter(other => other.id !== item().id && !query.isChange(other)).map(other => [`queries:${other.id}`, `${other.name} (query)`])
+      ];
+      const parts = union.sources.map((source, index) =>
+        make('div', { className: 'database-rule' }, [
+          make('b', { text: index ? 'and' : 'Put together' }),
+          kit.select(`Part ${index + 1}`, sources.some(([id]) => id === source) ? sources : [[source, '(no longer here)'], ...sources], source, next =>
+            set({ sources: swap(union.sources, index, next) })
+          ),
+          ...(union.sources.length > 2
+            ? [kit.remove(`Remove part ${index + 1}`, () => set({ sources: union.sources.filter((_, place) => place !== index) }))]
+            : [])
+        ])
+      );
+      let heads = [];
+      try {
+        const blank = Object.fromEntries(questions().map(question => [question, '0']));
+        heads = query.run(kit.db(), item(), { answers: blank }).columns.map(column => [column.caption, column.caption]);
+      } catch {
+        // The result says what is wrong when the query is run.
+      }
+      const area = make('div', { className: 'database-cross database-union' }, [
+        ...parts,
+        kit.button('Add another', () => set({ sources: [...union.sources, ''] })),
+        kit.tick('Keep records that are the same', union.all === true, all => set({ all })),
+        kit.row(
+          'Sort by',
+          kit.select('Sort by', [['', 'Not sorted'], ...heads], heads.some(([id]) => id === union.sort) ? union.sort : '', sort => set({ sort }))
+        ),
+        ...(union.sort ? [kit.tick('Largest or last first', union.down === true, down => set({ down }))] : []),
+        make('p', { text: 'Columns with the same heading go under each other. A column that only one part has stays empty for the others.' })
+      ]);
+      area.dataset.scroll = 'union';
+      panel.append(bar, area);
     }
 
     function drawDesign(panel) {
@@ -371,8 +520,8 @@ window.BrightdeskDatabaseQueryScreen = (() => {
         tables.map(table => [table.id, table.name]),
         item().table,
         table => {
-          if ((!columns().length && !item().cross) || window.confirm('Use another table? The fields and rules chosen so far are taken out.'))
-            keepItem({ table, columns: [], rules: [], cross: null });
+          if ((!columns().length && !item().cross && !action()?.sets) || window.confirm('Use another table? The fields and rules chosen so far are taken out.'))
+            keepItem({ table, columns: [], rules: [], cross: null, ...(action()?.sets ? { action: { kind: 'update', sets: [] } } : {}) });
           else kit.redraw();
         }
       );
@@ -381,23 +530,28 @@ window.BrightdeskDatabaseQueryScreen = (() => {
         placeholder: 'All'
       });
       top.classList.add('database-short');
+      const kind = kindNow();
+      const isWhole = ['union', 'update', 'delete'].includes(kind);
       const bar = make('div', { className: 'database-query-bar' }, [
-        make('span', { text: 'From' }),
-        source,
-        kit.select(
-          'Kind of query',
-          [
-            ['', 'Records'],
-            ['cross', 'Crosstab']
-          ],
-          item().cross ? 'cross' : '',
-          kind => setCross(kind ? firstCross() : null)
-        ),
-        ...(item().cross ? [] : [kit.tick('Totals', item().totals === true, totals => keepItem({ totals }))]),
-        make('span', { text: 'Show the first' }),
-        top,
-        kit.button('Run', kit.run, 'primary')
+        ...(kind === 'union' ? [] : [make('span', { text: 'From' }), source]),
+        kit.select('Kind of query', KINDS, kind, setKind),
+        ...(kind === 'append'
+          ? [
+              make('span', { text: 'Add to' }),
+              kit.select(
+                'Add to',
+                tables.map(table => [table.id, table.name]),
+                action().into,
+                into => keepItem({ columns: matched(into), action: { kind, into } })
+              )
+            ]
+          : []),
+        ...(kind === 'make' ? [make('span', { text: 'Called' }), kit.box('Name of the new table', action().name, name => setAction({ name }))] : []),
+        ...(isWhole || kind === 'cross' ? [] : [kit.tick('Totals', item().totals === true, totals => keepItem({ totals }))]),
+        ...(isWhole ? [] : [make('span', { text: 'Only the first' }), top]),
+        kit.button(isChange() ? 'See what it does' : 'Run', kit.run, 'primary')
       ]);
+      if (kind === 'union') return drawUnion(panel, bar);
       const fields = query.fieldsFor(kit.db(), item().table);
       if (!fields.length) {
         panel.append(
@@ -409,16 +563,16 @@ window.BrightdeskDatabaseQueryScreen = (() => {
         );
         return undefined;
       }
-      return panel.append(bar, ...(item().cross ? [drawCross(fields)] : [drawTables(fields), drawGrid(fields)]), drawRules(fields));
+      return panel.append(
+        bar,
+        ...(kind === 'cross' ? [drawCross(fields)] : kind === 'update' ? [drawSets()] : kind === 'delete' ? [] : [drawTables(fields), drawGrid(fields)]),
+        drawRules(fields)
+      );
     }
 
     function drawResult(panel) {
       last = null;
-      if (isChange()) {
-        drawChange(panel);
-        return;
-      }
-      const missing = query.questions(item()).filter(question => !answers[question]);
+      const missing = questions().filter(question => !Object.hasOwn(answers, question));
       if (missing.length) {
         panel.append(
           make('div', { className: 'database-problem' }, [
@@ -426,6 +580,10 @@ window.BrightdeskDatabaseQueryScreen = (() => {
             kit.button('Answer and run', () => void askAll(), 'primary')
           ])
         );
+        return;
+      }
+      if (isChange()) {
+        drawChange(panel);
         return;
       }
       last = query.run(kit.db(), item(), { answers });
@@ -438,6 +596,11 @@ window.BrightdeskDatabaseQueryScreen = (() => {
       last.columns.forEach((column, index) => {
         if (!query.isNumber(column.field)) return;
         for (const row of table.rows) row.cells[index].classList.add('is-number');
+      });
+      query.colours(kit.db(), item(), last).forEach((marks, index) => {
+        const row = table.tBodies[0].rows[index];
+        if (marks.line) row.classList.add(`is-colour-${marks.line}`);
+        marks.cells.forEach((colour, place) => colour && row.cells[place].classList.add(`is-colour-${colour}`));
       });
       const area = make('div', { className: 'database-result-area' }, [table]);
       area.dataset.scroll = 'result';
@@ -454,19 +617,21 @@ window.BrightdeskDatabaseQueryScreen = (() => {
     return {
       opened() {
         answers = {};
-        if (!kit.isDesign() && query.questions(item()).length) queueMicrotask(() => void askAll());
+        if (!kit.isDesign() && questions().length) queueMicrotask(() => void askAll());
       },
       makeCross: () => setCross(firstCross()),
+      setKind,
       draw: panel => (kit.isDesign() ? drawDesign(panel) : drawResult(panel)),
       tools(toolbar) {
         const own = frame.group(toolbar, kit.isDesign() ? 'Query setup' : 'Results');
         if (kit.isDesign() && isSql()) frame.large(own, 'play', 'Run', () => document.querySelector('.database-query-bar .primary').click());
-        else if (kit.isDesign() && item().cross) frame.large(own, 'update', 'Run', kit.run);
+        else if (kit.isDesign() && (item().cross || item().union || ['update', 'delete'].includes(item().action?.kind)))
+          frame.large(own, 'update', 'Run', kit.run);
         else if (kit.isDesign())
           frame.large(own, 'function', 'Calculated field', () => void addSum(), {
             hint: 'Add a column that is worked out from other fields'
           });
-        else frame.large(own, 'update', 'Run again', () => (query.questions(item()).length ? void askAll() : kit.redraw()));
+        else frame.large(own, 'update', 'Run again', () => (questions().length ? void askAll() : kit.redraw()));
       },
       count: () => (kit.isDesign() || !last ? '' : `Records: ${last.rows.length}`),
       table: () =>

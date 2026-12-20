@@ -33,8 +33,17 @@
       return true;
     }
 
+    // Another piece of work was opened, so steps of the one before no longer fit.
+    function forget() {
+      past.length = 0;
+      future.length = 0;
+      shown = read();
+      lastChange = 0;
+    }
+
     return Object.freeze({
       note,
+      forget,
       undo: () => step(past, future),
       redo: () => step(future, past)
     });
