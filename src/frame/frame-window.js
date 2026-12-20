@@ -616,6 +616,9 @@
       history?.note();
       return autosave.change();
     },
-    markStored: () => autosave.markStored()
+    markStored: () => autosave.markStored(),
+    forget: () => history?.forget(),
+    finishWork,
+    save: () => autosave.save()
   });
 })();

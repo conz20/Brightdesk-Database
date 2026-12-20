@@ -14,6 +14,8 @@
   let manyRecords = null;
   let viewName = null;
   let calculated = null;
+  let rules = null;
+  let whole = null;
 
   const fields = () =>
     ui()
@@ -35,6 +37,8 @@
   const newRecord = () => {
     if (objects.newRecord()) return undefined;
     if (objects.isOpen()) backToTable();
+    const { linked, name } = ui().current();
+    if (linked) return frame.showMessage(`${name} is linked to ${linked.file}. Add records there, and then choose Refresh`);
     return fields().length ? pane.show('record', 'New record') : newField();
   };
   function backToTable() {
@@ -98,6 +102,16 @@
     views.arrange();
     objects.arrange();
     if (objects.isOpen()) status.textContent = objects.count();
+    // The records of a linked table are changed in their file.
+    if (table?.linked) document.querySelectorAll('#database-grid-wrap tbody :is(input, select, textarea, button)').forEach(box => (box.disabled = true));
+    ui()
+      .database()
+      .tables.forEach((other, index) => {
+        if (!other.linked) return;
+        const item = document.querySelectorAll('#database-wrap .database-table-item:not([data-kind])')[index];
+        item?.append(frame.icon('link', 14));
+        if (item) item.title = `Linked to ${other.linked.path}`;
+      });
     viewName.textContent = objects.isOpen() ? objects.view() : views.isDesign() ? 'Design view' : 'Datasheet view';
   }
 
@@ -145,6 +159,9 @@
         size: 'small',
         action: () => $('database-search').focus()
       });
+      const fit = group(toolbar, 'Rules');
+      large(fit, 'palette', 'Colour rules', () => rules.colours(), { hint: 'Give records a colour when they fit a rule' });
+      large(fit, 'proofing', 'Record rule', () => rules.record(), { hint: 'Something every record in this table has to fit' });
       const text = group(toolbar, 'Text formatting');
       const font = $('database-font-family');
       if (font) {
@@ -198,12 +215,33 @@
     },
     tools(toolbar) {
       objects.linkTools(toolbar);
+      const own = group(toolbar, 'This database');
+      large(own, 'rename', 'Rename', () => void whole.rename(), { hint: 'Give this database another name' });
+      large(own, 'update', 'Compact and repair', () => whole.compact(), { hint: 'Look for broken links and left-over values, and mend them' });
+      const lock = group(toolbar, 'Password');
+      const has = Boolean(ui().database().protection);
+      large(lock, 'key', has ? 'Change password' : 'Set password', () => whole.setPassword(), { hint: 'Nobody can open this database without it' });
+      if (has) {
+        const more = stack(lock);
+        tool(more, { icon: 'eye', caption: 'Lock now', size: 'small', action: () => void whole.lockNow().then(renderToolbar) });
+        tool(more, { icon: 'close', caption: 'Take it away', size: 'small', action: () => void whole.removePassword().then(renderToolbar) });
+      }
     },
     external(toolbar) {
       large(group(toolbar, 'Import'), 'inbox', 'CSV, Excel or Access file', () => void importFile(), {
         hint: 'Make new tables from a CSV, Excel or Access file'
       });
+      const links = group(toolbar, 'Linked tables');
+      large(links, 'link', 'Link to a file', () => void whole.linkFile(), {
+        hint: 'Show records that stay in a CSV, Excel, Access or Brightdesk database file'
+      });
+      const more = stack(links);
+      tool(more, { icon: 'update', caption: 'Refresh', size: 'small', disabled: !whole.hasLinks(), action: () => void whole.refresh() });
+      tool(more, { icon: 'list', caption: 'Manage links', size: 'small', disabled: !whole.hasLinks(), action: () => whole.manageLinks() });
       const out = group(toolbar, 'Export');
+      large(out, 'database', 'Database file', () => void whole.saveFile(), {
+        hint: 'Save the whole database, with its files, to keep or to move to another computer'
+      });
       large(out, 'table', 'CSV file', exportShown, { hint: 'Save what is on show as a file that spreadsheets can open' });
       large(out, 'emailFile', 'Email as PDF', () => void frame.email(true));
       large(out, 'email', 'Email text', () => void frame.email(false));
@@ -224,22 +262,25 @@
     manyRecords = window.BrightdeskDatabaseImportScreen.create({ frame, ui });
     pane.add('record', $('database-new-record'));
     pane.add('fields', make('div', {}, [$('database-fields-list'), $('database-new-field')]));
+    whole = window.BrightdeskDatabaseFilesWindow.create({
+      frame,
+      ui,
+      opened: () => begin(),
+      showTable: action => {
+        objects.close();
+        views.setDesign(false);
+        action();
+        renderToolbar();
+      }
+    });
     status = make('span');
     status.setAttribute('role', 'status');
     const view = make('span', { text: 'Datasheet view' });
     viewName = view;
     calculated = window.BrightdeskDatabaseCalculated.create({ frame, ui });
-    views = window.BrightdeskDatabaseViews.create({ frame, ui, renderRibbon: () => renderToolbar(), calculate: field => calculated.open(field) });
+    rules = window.BrightdeskDatabaseRulesWindow.create({ frame, ui });
+    views = window.BrightdeskDatabaseViews.create({ frame, ui, rules, renderRibbon: () => renderToolbar(), calculate: field => calculated.open(field) });
     objects = window.BrightdeskDatabaseObjects.create({ frame, ui, renderRibbon: () => renderToolbar(), leaveDesign: () => views.setDesign(false), onShow });
-    // Files of deleted records are let go when the program opens, but only when the saved database could be read.
-    try {
-      JSON.parse(localStorage.getItem('brightdesk-database-v1') || 'null');
-      window.BrightdeskDatabaseFiles.tidy(window.BrightdeskDatabaseService.filesIn(ui().database())).catch(error =>
-        console.warn('Unused files could not be removed.', error)
-      );
-    } catch (error) {
-      console.warn('The saved database could not be read, so no files were removed.', error);
-    }
     document.addEventListener('keydown', useShortcut);
     const bar = make('div', { className: 'bd-bottom' }, [status, make('span', { className: 'bd-bottom-space' }), view]);
     $('workspace').append(bar);
@@ -260,9 +301,22 @@
       id: 'database',
       productName: 'Brightdesk Database',
       files: false,
+      documents: whole.documents,
+      openNote: 'Choose a Brightdesk database file on this computer',
+      facts: () => whole.facts(),
+      exportItems: [
+        {
+          caption: 'Database file',
+          about: 'Keeps every table, form, query, report and attached file, to open on another computer or put away.',
+          drawing: 'file',
+          pick: () => void whole.saveFile()
+        }
+      ],
       searchBox: 'database-search',
       statusFrom: 'database-status',
       create: [
+        { caption: 'Blank database', drawing: 'file', pick: () => void whole.blank() },
+        { caption: 'Ready-made database', drawing: 'pages', pick: () => whole.chooseTemplate() },
         { caption: 'New table', drawing: 'pages', pick: newTable },
         { caption: 'Table from a file', drawing: 'file', pick: () => void importFile() }
       ],
@@ -273,6 +327,20 @@
       restore: text => ui().restore(text),
       subject: () => (objects.isOpen() ? objects.name() : ui().current()?.name || 'Database'),
       emailText: () => [onShow().headings, ...onShow().rows].map(row => row.join('\t')).join('\n'),
+      // Sheets of labels use the whole paper, so every label lands where it should.
+      paper: () => {
+        const paper = objects.labelPaper();
+        return paper ? { papers: [paper], margins: [], read: () => ({ paper, landscape: false, margins: 'none' }), write: () => {} } : null;
+      },
+      savePdf: async () => {
+        const result = await window.brightdesk.exportPdf({
+          title: objects.isOpen() ? objects.name() : ui().current()?.name || 'Database',
+          ...(objects.labelPaper() ? { wholePaper: objects.labelPaper() } : {})
+        });
+        if (result?.canceled === true) return false;
+        frame.showMessage('PDF saved');
+        return true;
+      },
       printed: () =>
         (objects.isOpen() && objects.printed()) || [
           make('h1', { text: objects.isOpen() ? objects.name() : ui().current().name }),
@@ -287,7 +355,22 @@
       },
       renderRibbon: () => renderToolbar()
     });
-    queueMicrotask(() => objects.begin());
+    queueMicrotask(() => void firstOpen());
+  }
+  // What happens each time a database is opened.
+  function begin() {
+    if (objects.isOpen()) backToTable();
+    views.setDesign(false);
+    renderToolbar();
+    objects.begin();
+    if (whole.hasLinks()) void whole.refresh(undefined, { quiet: true });
+  }
+  async function firstOpen() {
+    if (ui().waiting()) await whole.unlockWaiting();
+    whole.tellDamage();
+    begin();
+    // Files of deleted records are let go when the program opens, but only when every saved database could be read.
+    whole.tidy().catch(error => console.warn('Unused files could not be removed.', error));
   }
 
   window.BrightdeskProductWindow = Object.freeze({

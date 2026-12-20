@@ -2,12 +2,14 @@
 ((root, factory) => {
   const isNode = typeof module === 'object' && module.exports;
   const api = isNode
-    ? factory(require('./database-service.js'), require('./database-sql.js'))
-    : factory(root.BrightdeskDatabaseService, root.BrightdeskDatabaseSql);
+    ? factory(require('./database-service.js'), require('./database-sql.js'), require('./database-rules.js'))
+    : factory(root.BrightdeskDatabaseService, root.BrightdeskDatabaseSql, root.BrightdeskDatabaseRules);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.BrightdeskDatabaseQuery = api;
-})(typeof window === 'undefined' ? globalThis : window, (service, sql) => {
+})(typeof window === 'undefined' ? globalThis : window, (service, sql, rules) => {
   'use strict';
+
+  const { isNumber, isBlank, rulesFor, needsValue, asked, passes, readyRule } = rules;
 
   const KINDS = { queries: 'query', forms: 'entry form', reports: 'report', macros: 'macro' };
   const TOTAL_WORDS = {
@@ -18,8 +20,6 @@
     maximum: 'Largest'
   };
   const COUNT = { type: 'number' };
-  const isNumber = field => field.type === 'number' || field.type === 'currency';
-  const isBlank = value => value === null || value === undefined || value === '';
 
   /* ---------- things kept with the database ---------- */
   const listOf = (db, kind) => {
@@ -94,7 +94,7 @@
   }
 
   /* ---------- sums in a column ---------- */
-  function cutSum(text, fields) {
+  function cutSum(text, fields, answers = {}) {
     const pieces = [];
     const pattern = /\s*(?:(\d+(?:\.\d+)?|\.\d+)|\[([^\]]+)\]|"([^"]*)"|([-+*/()&]))/y;
     const source = String(text ?? '').trim();
@@ -109,15 +109,18 @@
       else if (sign !== undefined) pieces.push({ sign });
       else {
         const field = fields.find(item => item.caption.toLowerCase() === name.trim().toLowerCase());
-        if (!field) throw new Error(`There is no field called ${name.trim()}.`);
-        pieces.push({ field });
+        if (field) pieces.push({ field });
+        else if (Object.hasOwn(answers, name.trim())) {
+          const answer = answers[name.trim()];
+          pieces.push({ value: isBlank(answer) ? null : Number.isFinite(Number(answer)) ? Number(answer) : answer });
+        } else throw new Error(`There is no field called ${name.trim()}.`);
       }
     }
     return pieces;
   }
   // A small reader for sums such as [Price] * [Amount]. It only ever does arithmetic and joins words.
-  function readSum(text, fields) {
-    const pieces = cutSum(text, fields);
+  function readSum(text, fields, answers) {
+    const pieces = cutSum(text, fields, answers);
     let place = 0;
     const next = () => pieces[place]?.sign;
     const number = value => (isBlank(value) || !Number.isFinite(Number(value)) ? null : Number(value));
@@ -176,104 +179,34 @@
     return answer;
   }
 
-  /* ---------- rules ---------- */
-  const BLANK_RULES = { empty: 'is empty', filled: 'is not empty' };
-  const RULES = {
-    words: {
-      contains: 'contains',
-      is: 'is',
-      isNot: 'is not',
-      starts: 'starts with',
-      ends: 'ends with',
-      ...BLANK_RULES
-    },
-    tick: { yes: 'is ticked', no: 'is not ticked' },
-    number: {
-      is: 'is',
-      isNot: 'is not',
-      more: 'is more than',
-      least: 'is at least',
-      less: 'is less than',
-      most: 'is at most',
-      between: 'is between',
-      ...BLANK_RULES
-    },
-    date: {
-      is: 'is',
-      before: 'is before',
-      after: 'is after',
-      between: 'is between',
-      today: 'is today',
-      lastDays: 'is in the last (days)',
-      nextDays: 'is in the next (days)',
-      thisMonth: 'is this month',
-      thisYear: 'is this year',
-      ...BLANK_RULES
-    }
-  };
-  function rulesFor(field) {
-    if (field.type === 'checkbox') return RULES.tick;
-    if (isNumber(field)) return RULES.number;
-    return field.type === 'date' ? RULES.date : RULES.words;
-  }
-  const NO_VALUE = new Set(['empty', 'filled', 'yes', 'no', 'today', 'thisMonth', 'thisYear']);
-  const needsValue = is => !NO_VALUE.has(is);
-  const asked = value => /^\[(.+)\]$/.exec(String(value ?? '').trim())?.[1].trim() || '';
-  function questions(item) {
+  /* ---------- questions ---------- */
+  // A value such as [Which town?] is asked for each time, unless a field has that name.
+  function questions(item, db, seen = []) {
+    if (item.sql !== undefined) return db ? sql.questions(db, item.sql) : [];
+    if (item.union)
+      return [
+        ...new Set(
+          item.union.sources.flatMap(source => {
+            const part = db && !seen.includes(source) ? partOf(db, source) : null;
+            return part ? questions(part, db, [...seen, source]) : [];
+          })
+        )
+      ];
     const given = (item.rules || []).filter(rule => needsValue(rule.is)).flatMap(rule => (rule.is === 'between' ? [rule.value, rule.to] : [rule.value]));
-    return [...new Set(given.map(asked))].filter(Boolean);
+    if (!db) return [...new Set(given.map(asked))].filter(Boolean);
+    // A sum can ask as well: every name in it that is not a field.
+    const names = new Set(captionsOf(db, item.table));
+    const sums = [...(item.columns || []).map(column => column.calc), ...(item.action?.kind === 'update' ? item.action.sets || [] : []).map(set => set.value)];
+    const inside = sums
+      .flatMap(sum => [...String(sum ?? '').matchAll(/\[([^[\]]+)\]/g)].map(found => found[1].trim()))
+      .filter(name => !names.has(name.toLowerCase()));
+    return [...new Set([...given.map(asked), ...inside])].filter(Boolean);
   }
-  function dayFrom(today, days) {
-    const date = new Date(`${today}T00:00:00Z`);
-    date.setUTCDate(date.getUTCDate() + days);
-    return date.toISOString().slice(0, 10);
-  }
-  const CHECKS = {
-    is: (here, want) => here === want,
-    isNot: (here, want) => here !== want,
-    contains: (here, want) => here.includes(want),
-    starts: (here, want) => here.startsWith(want),
-    ends: (here, want) => here.endsWith(want),
-    more: (here, want) => here > want,
-    after: (here, want) => here > want,
-    least: (here, want) => here >= want,
-    less: (here, want) => here < want,
-    before: (here, want) => here < want,
-    most: (here, want) => here <= want,
-    between: (here, want, to) => here >= want && here <= to,
-    today: (here, want, to, today) => here === today,
-    lastDays: (here, want, to, today) => here <= today && here > dayFrom(today, -Number(want)),
-    nextDays: (here, want, to, today) => here >= today && here < dayFrom(today, Number(want)),
-    thisMonth: (here, want, to, today) => here.slice(0, 7) === today.slice(0, 7),
-    thisYear: (here, want, to, today) => here.slice(0, 4) === today.slice(0, 4)
+  const captionsOf = (db, tableId) => fieldsFor(db, tableId).map(entry => entry.caption.toLowerCase());
+  const partOf = (db, source) => {
+    const [kind, id] = String(source || '').split(':');
+    return kind === 'queries' ? find(db, 'queries', id) : null;
   };
-  function passes(field, value, words, rule, today) {
-    if (rule.is === 'yes' || rule.is === 'no') return (value === true) === (rule.is === 'yes');
-    if (rule.is === 'empty') return isBlank(value);
-    if (rule.is === 'filled') return !isBlank(value);
-    if (isBlank(value)) return rule.is === 'isNot';
-    const turn = given => (isNumber(field) ? Number(given) : String(given ?? '').toLowerCase());
-    const here = isNumber(field) || field.type === 'date' ? value : words.toLowerCase();
-    return CHECKS[rule.is](here, turn(rule.value), turn(rule.to), today);
-  }
-  function readyRule(rule, entry, answers) {
-    if (!Object.hasOwn(rulesFor(entry.field), rule.is)) throw new Error(`Choose another rule for ${entry.caption}.`);
-    if (!needsValue(rule.is)) return rule;
-    const answer = given => (asked(given) ? answers[asked(given)] : given);
-    const ready = {
-      ...rule,
-      value: answer(rule.value),
-      to: rule.is === 'between' ? answer(rule.to) : ''
-    };
-    const given = rule.is === 'between' ? [ready.value, ready.to] : [ready.value];
-    if (given.some(isBlank)) throw new Error(`Say what ${entry.caption} should be compared with.`);
-    const days = rule.is === 'lastDays' || rule.is === 'nextDays';
-    if ((isNumber(entry.field) || days) && given.some(value => !Number.isFinite(Number(value))))
-      throw new Error(`${entry.caption} has to be compared with a number.`);
-    if (entry.field.type === 'date' && !days && given.some(value => !/^\d{4}-\d{2}-\d{2}$/.test(value)))
-      throw new Error(`${entry.caption} has to be compared with a date, such as 2026-12-31.`);
-    return ready;
-  }
 
   /* ---------- running a query ---------- */
   function compare(db, field, a, b) {
@@ -296,16 +229,16 @@
   }
 
   // Money stays money when it is worked out, and joined words are words.
-  function sumType(calc, fields) {
-    const pieces = cutSum(calc, fields);
+  function sumType(calc, fields, answers) {
+    const pieces = cutSum(calc, fields, answers);
     if (pieces.some(piece => piece.sign === '&')) return 'text';
     return pieces.some(piece => piece.field?.field.type === 'currency') ? 'currency' : 'number';
   }
-  function readColumn(db, table, fields, entryOf, column, index, totals) {
+  function readColumn(db, table, fields, entryOf, column, index, totals, answers) {
     const isSum = column.calc !== undefined;
-    const entry = isSum ? { caption: column.caption || `Sum ${index + 1}`, field: { type: sumType(column.calc, fields) } } : entryOf(column.path);
+    const entry = isSum ? { caption: column.caption || `Sum ${index + 1}`, field: { type: sumType(column.calc, fields, answers) } } : entryOf(column.path);
     const kind = totals ? column.total || '' : '';
-    const work = isSum ? readSum(column.calc, fields) : null;
+    const work = isSum ? readSum(column.calc, fields, answers) : null;
     const getFrom = row => (other, words) => {
       const value = readPath(db, table, row, other.path);
       return words ? textOf(db, other.field, value) : value;
@@ -411,14 +344,8 @@
     return { columns, rows: lines };
   }
 
-  function run(db, item, { today = new Date().toLocaleDateString('en-CA'), answers = {} } = {}) {
-    if (item.sql !== undefined) {
-      const found = sql.run(db, item.sql, { today });
-      return {
-        columns: found.columns,
-        rows: found.rows.map(row => ({ ...row, text: row.cells.map((value, index) => textOf(db, found.columns[index].field, value)) }))
-      };
-    }
+  // The table a query reads, its fields, and the records that fit its rules.
+  function select(db, item, { today = new Date().toLocaleDateString('en-CA'), answers = {} } = {}) {
     const table = tableOf(db, item.table);
     const fields = fieldsFor(db, item.table);
     const entryOf = path => {
@@ -426,9 +353,7 @@
       if (!entry) throw new Error('A field this query uses is no longer in the table. Open its design and choose another.');
       return entry;
     };
-    const columns = item.cross ? [] : (item.columns || []).map((column, index) => readColumn(db, table, fields, entryOf, column, index, item.totals));
-    if (!columns.length && !item.cross) throw new Error('Choose at least one field to show.');
-    const rules = (item.rules || []).map(rule => {
+    const tests = (item.rules || []).map(rule => {
       const entry = entryOf(rule.path);
       return { entry, rule: readyRule(rule, entry, answers) };
     });
@@ -437,8 +362,25 @@
         const value = readPath(db, table, row, entry.path);
         return passes(entry.field, value, textOf(db, entry.field, value), rule, today);
       };
-      return !rules.length || (item.match === 'any' ? rules.some(passed) : rules.every(passed));
+      return !tests.length || (item.match === 'any' ? tests.some(passed) : tests.every(passed));
     };
+    return { table, fields, entryOf, answers, rows: table.rows.filter(fits) };
+  }
+
+  function run(db, item, options = {}) {
+    const { today = new Date().toLocaleDateString('en-CA'), answers = {} } = options;
+    if (item.action) throw new Error('This query changes records, so it only runs when you choose Run it.');
+    if (item.union) return unite(db, item.union, options);
+    if (item.sql !== undefined) {
+      const found = sql.run(db, item.sql, { today, answers });
+      return {
+        columns: found.columns,
+        rows: found.rows.map(row => ({ ...row, text: row.cells.map((value, index) => textOf(db, found.columns[index].field, value)) }))
+      };
+    }
+    const { table, fields, entryOf, rows: found } = select(db, item, options);
+    const columns = item.cross ? [] : (item.columns || []).map((column, index) => readColumn(db, table, fields, entryOf, column, index, item.totals, answers));
+    if (!columns.length && !item.cross) throw new Error('Choose at least one field to show.');
     const finish = (heads, lines) => ({
       columns: heads.map(({ key, caption, field }) => ({ key, caption, field })),
       rows: (Number(item.top) > 0 ? lines.slice(0, Number(item.top)) : lines).map(row => ({
@@ -447,15 +389,200 @@
       }))
     });
     if (item.cross) {
-      const found = crosstab(db, table, entryOf, table.rows.filter(fits), item.cross);
-      return finish(found.columns, found.rows);
+      const crossed = crosstab(db, table, entryOf, found, item.cross);
+      return finish(crossed.columns, crossed.rows);
     }
-    let rows = table.rows.filter(fits).map(row => ({
+    let rows = found.map(row => ({
       id: row.id,
       cells: columns.map(column => column.read(row))
     }));
     if (item.totals) rows = addUp(rows, columns);
     return finish(columns, putInOrder(db, rows, columns));
+  }
+
+  /* ---------- one answer under another ---------- */
+  function unite(db, { sources = [], all, sort, down }, options) {
+    const parts = sources.filter(Boolean);
+    if (parts.length < 2) throw new Error('Choose at least two tables or queries to put together.');
+    const answers = parts.map(source => {
+      if (options.inside?.includes(source)) throw new Error('This query is part of itself. Take it out of the list.');
+      return run(db, sourceOf(db, source), { ...options, inside: [...(options.inside || []), source] });
+    });
+    // Columns belong together when they have the same heading.
+    const heads = new Map();
+    for (const { columns } of answers)
+      for (const { caption, field } of columns) {
+        const name = caption.toLowerCase();
+        const before = heads.get(name);
+        if (!before) heads.set(name, { key: caption, caption, field });
+        else if (before.field.type !== field.type || before.field.link?.table !== field.link?.table) before.field = { type: 'text' };
+      }
+    const columns = [...heads.values()];
+    const seen = new Set();
+    const rows = [];
+    for (const answer of answers) {
+      const places = columns.map(column => answer.columns.findIndex(other => other.caption.toLowerCase() === column.caption.toLowerCase()));
+      for (const row of answer.rows) {
+        const text = places.map(place => (place < 0 ? '' : row.text[place]));
+        const key = JSON.stringify(text).toLowerCase();
+        if (!all && seen.has(key)) continue;
+        seen.add(key);
+        const cells = places.map((place, index) => (place < 0 ? null : columns[index].field.type === 'text' ? row.text[place] : row.cells[place]));
+        rows.push({ id: `line-${rows.length}`, cells, text });
+      }
+    }
+    const order = columns.map(column => ({ ...column, sort: column.caption === sort ? (down ? 'desc' : 'asc') : '' }));
+    return { columns, rows: putInOrder(db, rows, order) };
+  }
+
+  /* ---------- queries that change records ---------- */
+  const isChange = item => Boolean(item.action) || (item.sql !== undefined && sql.isChange(item.sql));
+  // Makes a value suit the field it goes into. Linked records can be given by their name.
+  function suit(db, field, value, from) {
+    if (isBlank(value)) return null;
+    if (field.type === 'attachment') throw new Error(`${field.name} holds files, so a query cannot fill it in.`);
+    const isLink = from?.type === 'lookup';
+    if (field.type === 'lookup') {
+      if (isLink && from.link.table === field.link.table) return value;
+      const name = isLink ? service.display(db, from, value) : String(value);
+      const found = service.choicesOf(db, field).filter(([, label]) => label.toLowerCase() === name.toLowerCase());
+      if (found.length !== 1) throw new Error(`${field.name}: ${found.length ? 'more than one' : 'no'} record is called ${name}.`);
+      return found[0][0];
+    }
+    if (from && (isLink || from.type === 'attachment')) return service.display(db, from, value);
+    if (field.type === 'checkbox' && typeof value === 'string') {
+      const word = value.trim().toLowerCase();
+      if (['yes', 'true', '1', 'ticked'].includes(word)) return true;
+      if (['no', 'false', '0', 'not ticked'].includes(word)) return false;
+    }
+    return value;
+  }
+  const open = field => !field.system && !field.formula;
+  function updateAll(db, item, { table, fields, entryOf, rows, answers }) {
+    const sets = (item.action.sets || []).filter(set => set.path);
+    if (!sets.length) throw new Error('Choose at least one field to change.');
+    const ready = sets.map(({ path, value }) => {
+      const field = table.fields.find(other => other.id === path && open(other));
+      if (!field) throw new Error('A field this query changes is no longer in the table. Open its design and choose another.');
+      const question = asked(value);
+      const isField = fields.some(entry => entry.caption.toLowerCase() === question.toLowerCase());
+      if (question && !isField) return { field, read: () => suit(db, field, answers[question]) };
+      if (!/\[[^\]]+\]/.test(String(value ?? ''))) return { field, read: () => suit(db, field, value) };
+      if (isField) {
+        const entry = fields.find(other => other.caption.toLowerCase() === question.toLowerCase());
+        return { field, read: row => suit(db, field, readPath(db, table, row, entry.path), entry.field) };
+      }
+      const work = readSum(value, fields, answers);
+      const getFrom = row => (other, words) => {
+        const found = readPath(db, table, row, other.path);
+        return words ? textOf(db, other.field, found) : found;
+      };
+      return { field, read: row => suit(db, field, work(getFrom(row))) };
+    });
+    const patches = new Map(rows.map(row => [row.id, Object.fromEntries(ready.map(({ field, read }) => [field.id, read(row)]))]));
+    const database = rows.length ? service.updateRecords(db, table.id, patches) : db;
+    const after = new Map(tableOf(database, table.id).rows.map(row => [row.id, row]));
+    const first = table.fields.find(field => !field.system);
+    const shows = !ready.some(({ field }) => field === first);
+    const show = (from, field, row) => textOf(from, field, row.values[field.id]);
+    return {
+      database,
+      count: rows.length,
+      table: table.id,
+      words: 'changed',
+      preview: {
+        headings: [...(shows ? [first.name] : []), ...ready.flatMap(({ field }) => [`${field.name} now`, `${field.name} after`])],
+        rows: rows
+          .slice(0, MOST_SHOWN)
+          .map(row => [
+            ...(shows ? [show(db, first, row)] : []),
+            ...ready.flatMap(({ field }) => [show(db, field, row), show(database, field, after.get(row.id))])
+          ])
+      }
+    };
+  }
+  const MOST_SHOWN = 100;
+  const ACTIONS = { update: 'Update records', append: 'Add to a table', delete: 'Delete records', make: 'Make a table' };
+  function change(db, item, options = {}) {
+    if (item.sql !== undefined) return sql.change(db, item.sql, options);
+    const { kind, into, name } = item.action;
+    if (kind === 'update' || kind === 'delete') {
+      const parts = select(db, item, options);
+      if (kind === 'update') return updateAll(db, item, parts);
+      const { table, rows } = parts;
+      const shown = table.fields.filter(field => !field.system);
+      return {
+        database: rows.length
+          ? service.deleteRecords(
+              db,
+              table.id,
+              rows.map(row => row.id)
+            )
+          : db,
+        count: rows.length,
+        table: table.id,
+        words: 'deleted',
+        preview: {
+          headings: shown.map(field => field.name),
+          rows: rows.slice(0, MOST_SHOWN).map(row => shown.map(field => textOf(db, field, row.values[field.id])))
+        }
+      };
+    }
+    const found = run(db, { ...item, action: null }, options);
+    const preview = { headings: found.columns.map(column => column.caption), rows: found.rows.slice(0, MOST_SHOWN).map(row => row.text) };
+    let next = db;
+    let target = into;
+    let places;
+    if (kind === 'make') {
+      target = globalThis.crypto.randomUUID();
+      next = service.addTable(db, { name }, { id: target });
+      places = found.columns.map(({ caption, field }, index) => {
+        const id = globalThis.crypto.randomUUID();
+        const type = field.type === 'attachment' ? 'text' : field.type;
+        const named = caption
+          .replace(/[^\p{L}\p{N}_ ]+/gu, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        next = service.addField(
+          next,
+          target,
+          { name: /^[\p{L}_]/u.test(named) ? named.slice(0, 60) : `Field ${index + 1}`, type, link: field.link, options: field.options },
+          { id }
+        );
+        return { index, id };
+      });
+    } else {
+      if (!into) throw new Error('Choose the table to add the records to.');
+      tableOf(db, into);
+      places = (item.columns || []).map((column, index) => ({ index, id: column.to })).filter(place => place.id);
+      if (!places.length) throw new Error('Choose where at least one column goes.');
+    }
+    const fields = places.map(({ id }) => {
+      const field = tableOf(next, target).fields.find(other => other.id === id && open(other));
+      if (!field) throw new Error('A field this query fills in is no longer in the table. Open its design and choose another.');
+      return field;
+    });
+    const records = found.rows.map(row =>
+      Object.fromEntries(places.map(({ index }, at) => [fields[at].id, suit(next, fields[at], row.cells[index], found.columns[index].field)]))
+    );
+    return {
+      database: records.length ? service.addRecords(next, target, records) : next,
+      count: records.length,
+      table: target,
+      words: kind === 'make' ? 'made' : 'added',
+      preview
+    };
+  }
+
+  /* ---------- colours ---------- */
+  // The colours of each line of an answer. Lines that add up several records have none.
+  function colours(db, item, found, places = found.columns.map((_, index) => index)) {
+    const table = !item.totals && !item.cross && !item.union && item.table && db.tables.find(other => other.id === item.table);
+    const known = table?.colours?.length ? new Map(table.rows.map(row => [row.id, row])) : new Map();
+    return found.rows.map(row => {
+      const marks = known.has(row.id) ? service.coloursOf(db, table.id, known.get(row.id)) : { line: '', fields: {} };
+      return { line: marks.line, cells: places.map(place => marks.fields[found.columns[place].key] || '') };
+    });
   }
 
   /* ---------- reports ---------- */
@@ -473,7 +600,8 @@
     };
   }
   function report(db, item, options = {}) {
-    const result = run(db, sourceOf(db, item.source), options);
+    const source = sourceOf(db, item.source);
+    const result = run(db, source, options);
     const by = result.columns.findIndex(column => column.key === item.group);
     const hidden = item.hidden || [];
     const shown = result.columns.map((column, index) => ({ ...column, index })).filter(({ index, key }) => index !== by && !hidden.includes(key));
@@ -488,6 +616,14 @@
         );
         return textOf(db, kind === 'count' ? COUNT : column.field, answer);
       });
+    const marks = new Map(
+      colours(
+        db,
+        source,
+        result,
+        shown.map(column => column.index)
+      ).map((mark, index) => [result.rows[index], mark])
+    );
     const groups = new Map();
     if (by < 0) groups.set('', { caption: '', rows: result.rows });
     else {
@@ -510,11 +646,62 @@
       groups: [...groups.values()].map(group => ({
         caption: group.caption,
         rows: group.rows.map(row => shown.map(column => row.text[column.index])),
+        colours: group.rows.map(row => marks.get(row)),
         totals: totalsOf(group.rows)
       })),
       totals: totalsOf(result.rows),
       count: result.rows.length
     };
+  }
+
+  /* ---------- charts ---------- */
+  const MOST_GROUPS = 60;
+  // One number for each group of records, in order. With a link it only counts what belongs to one record.
+  function chart(db, { source, group, value, total: kind = 'count', by = '', link = '' }, { record = '', ...options } = {}) {
+    if (!group) throw new Error('Choose what the chart is grouped by.');
+    const item = sourceOf(db, source);
+    const found = run(db, item, options);
+    const from = found.columns.findIndex(column => column.key === group);
+    const of = kind === 'count' && !value ? from : found.columns.findIndex(column => column.key === value);
+    if (from < 0 || of < 0) throw new Error('Choose the fields of this chart again. One of them is not there.');
+    const field = found.columns[of].field;
+    if (kind !== 'count' && !isNumber(field)) throw new Error(`${found.columns[of].caption} is not a number. Choose Count, or another field.`);
+    const table = link && record && item.table ? tableOf(db, item.table) : null;
+    const own = table && new Set(table.rows.filter(row => row.values[link] === record).map(row => row.id));
+    const groupField = found.columns[from].field;
+    const groups = new Map();
+    for (const row of found.rows) {
+      if (own && !own.has(row.id)) continue;
+      const here = row.cells[from];
+      const isDay = groupField.type === 'date' && !isBlank(here);
+      const name = isBlank(here) ? EMPTY : isDay ? partOfDate(here, by) : row.text[from];
+      if (!groups.has(name)) groups.set(name, { name, first: isDay ? name : here, values: [] });
+      groups.get(name).values.push(row.cells[of]);
+    }
+    if (groups.size > MOST_GROUPS)
+      throw new Error(`That would make ${groups.size} groups, and ${MOST_GROUPS} is the most. Group by something with fewer different values.`);
+    const rows = [...groups.values()]
+      .sort((a, b) => compare(db, groupField, a.first, b.first))
+      .map(({ name, values }) => {
+        const answer = total(values, kind) ?? 0;
+        return { name, total: answer, text: textOf(db, kind === 'count' ? COUNT : field, answer) };
+      });
+    const what = kind === 'count' ? 'Count' : `${TOTAL_WORDS[kind]} ${found.columns[of].caption}`;
+    return { rows, caption: `${what} by ${found.columns[from].caption}` };
+  }
+
+  /* ---------- forms inside forms ---------- */
+  // Whether a form shows another one, itself or further down.
+  function holds(db, outer, inner, seen = new Set()) {
+    if (outer === inner) return true;
+    if (seen.has(outer)) return false;
+    seen.add(outer);
+    const form = find(db, 'forms', outer);
+    const inside = [
+      ...(form?.parts || []).filter(part => part.kind === 'form').map(part => part.form),
+      ...(form?.nav?.tabs || []).filter(tab => tab.what?.startsWith('forms:')).map(tab => tab.what.slice(6))
+    ];
+    return inside.some(id => holds(db, id, inner, seen));
   }
 
   /* ---------- records under a record ---------- */
@@ -538,8 +725,14 @@
     needsValue,
     questions,
     run,
+    isChange,
+    change,
+    colours,
+    ACTIONS,
     sourceOf,
     report,
+    chart,
+    holds,
     under,
     isNumber
   });

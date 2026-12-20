@@ -28,14 +28,77 @@ window.BrightdeskDatabaseFiles = (() => {
       step.onerror = step.onabort = () => reject(step.error || new Error('The file could not be kept on this device.'));
     });
   }
+  // With a password the files are locked too. Files can be read either way, so nothing is lost in between.
+  async function put(id, file, protection) {
+    if (!protection) return work('readwrite', store => store.put(file, id));
+    const sealed = await window.brightdesk.sealDatabaseFile(protection, new Uint8Array(await file.arrayBuffer()));
+    return work('readwrite', store => store.put({ sealed, type: file.type }, id));
+  }
+  async function get(id) {
+    const found = await work('readonly', store => store.get(id));
+    return found?.sealed ? new Blob([await window.brightdesk.openDatabaseFileBytes(found.sealed)], { type: found.type }) : found;
+  }
+  // Locks or unlocks the files of a database after its password is set or taken away.
+  async function convert(ids, protection) {
+    for (const id of ids) {
+      const file = await get(id);
+      if (file) await put(id, file, protection);
+    }
+  }
+  const asText = file =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.slice(reader.result.indexOf(',') + 1));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  const MOST_IN_FILE = 100;
+  // The files of a database as text, for a database file.
+  async function pack(database) {
+    const ids = [...new Set(window.BrightdeskDatabaseService.filesIn(database))];
+    const packed = [];
+    let size = 0;
+    for (const id of ids) {
+      const file = await get(id);
+      if (!file) continue;
+      size += file.size;
+      if (size > MOST_IN_FILE * MEGABYTE)
+        throw new Error(`The files in this database are larger than ${MOST_IN_FILE} MB together, so they do not fit in one database file.`);
+      packed.push({ id, type: file.type, data: file.size ? await asText(file) : '' });
+    }
+    return packed;
+  }
+  // Puts the files of a database file on this computer. They get new numbers, so they never take the place of others.
+  async function unpack(database, packed) {
+    if (!packed.length) return database;
+    const numbers = new Map();
+    for (const { id, type, data } of packed) {
+      const next = crypto.randomUUID();
+      const bytes = Uint8Array.from(atob(data), sign => sign.charCodeAt(0));
+      await put(next, new Blob([bytes], { type }), database.protection);
+      numbers.set(id, next);
+    }
+    const isFiles = value => Array.isArray(value) && value.some(file => numbers.has(file?.id));
+    const moved = value => value.map(file => ({ ...file, id: numbers.get(file.id) ?? file.id }));
+    return {
+      ...database,
+      tables: database.tables.map(table => ({
+        ...table,
+        rows: table.rows.map(row => ({
+          ...row,
+          values: Object.fromEntries(Object.entries(row.values).map(([key, value]) => [key, isFiles(value) ? moved(value) : value]))
+        }))
+      }))
+    };
+  }
   async function keep(file) {
     if (file.size > MOST * MEGABYTE) throw new Error(`${file.name} is larger than ${MOST} MB.`);
     const id = crypto.randomUUID();
-    await work('readwrite', store => store.put(file, id));
+    await put(id, file, window.BrightdeskDatabaseUI.database().protection);
     return { id, name: file.name, size: file.size, type: file.type };
   }
   async function save({ id, name }) {
-    const file = await work('readonly', store => store.get(id));
+    const file = await get(id);
     if (!file) throw new Error(`${name} is no longer on this device.`);
     const link = document.createElement('a');
     link.href = URL.createObjectURL(file);
@@ -47,7 +110,9 @@ window.BrightdeskDatabaseFiles = (() => {
   async function tidy(used) {
     const wanted = new Set(used);
     const ids = await work('readonly', store => store.getAllKeys());
-    for (const id of ids) if (!wanted.has(id)) await work('readwrite', store => store.delete(id));
+    const unused = ids.filter(id => !wanted.has(id));
+    for (const id of unused) await work('readwrite', store => store.delete(id));
+    return unused.length;
   }
   const sizeOf = bytes =>
     bytes < MEGABYTE ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / MEGABYTE).toLocaleString(undefined, { maximumFractionDigits: 1 })} MB`;
@@ -142,5 +207,5 @@ window.BrightdeskDatabaseFiles = (() => {
     return button;
   }
 
-  return Object.freeze({ keep, save, tidy, control });
+  return Object.freeze({ convert, pack, unpack, keep, save, tidy, control });
 })();

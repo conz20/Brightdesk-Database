@@ -66,7 +66,7 @@ html.bd-database .database-properties input[type="checkbox"] { justify-self: sta
 html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
 }`;
 
-  function create({ frame, ui, renderRibbon, calculate }) {
+  function create({ frame, ui, renderRibbon, calculate, rules }) {
     const { make } = frame;
     const $ = id => document.getElementById(id);
     const wrap = $('database-grid-wrap');
@@ -193,10 +193,21 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
       row.insertCell();
     }
 
+    function paint(table) {
+      const { id, fields, colours } = ui().current();
+      if (!colours?.length) return;
+      const shown = ui().shown();
+      rowsNow().forEach((line, index) => {
+        const marks = window.BrightdeskDatabaseService.coloursOf(ui().database(), id, shown[index]);
+        if (marks.line) line.classList.add(`is-colour-${marks.line}`);
+        fields.forEach((field, place) => marks.fields[field.id] && line.cells[place].classList.add(`is-colour-${marks.fields[field.id]}`));
+      });
+    }
     function arrangeSheet() {
       const table = wrap.querySelector('.database-data-grid');
       if (!table) return;
       const { fields } = ui().current();
+      paint(table);
       fields.forEach((field, index) => {
         if (field.system) return;
         const button = make('button', {
@@ -379,6 +390,7 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
         panel.append(make('label', {}, ['Choices', options]));
       }
       if (field.type === 'lookup') panel.append(...linkProperties(field));
+      panel.append(...rules.properties(field, patch => changeField(field.id, patch)));
       return panel;
     }
 

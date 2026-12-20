@@ -23,7 +23,7 @@
 
   /* ---------- reading ---------- */
   const WORDS = new Set(
-    'SELECT DISTINCT TOP AS FROM INNER LEFT OUTER JOIN ON WHERE GROUP BY HAVING ORDER ASC DESC LIMIT AND OR NOT IN IS NULL LIKE BETWEEN TRUE FALSE INSERT INTO VALUES UPDATE SET DELETE'.split(
+    'SELECT DISTINCT TOP AS FROM INNER LEFT OUTER JOIN ON WHERE GROUP BY HAVING UNION ORDER ASC DESC LIMIT AND OR NOT IN IS NULL LIKE BETWEEN TRUE FALSE INSERT INTO VALUES UPDATE SET DELETE'.split(
       ' '
     )
   );
@@ -44,7 +44,7 @@
       else if (single !== undefined) pieces.push({ kind: 'value', value: single.replaceAll("''", "'") });
       else if (double !== undefined) pieces.push({ kind: 'value', value: double.replaceAll('""', '"') });
       else if (date) pieces.push({ kind: 'value', value: date });
-      else if (bracketed !== undefined) pieces.push({ kind: 'name', name: bracketed.trim() });
+      else if (bracketed !== undefined) pieces.push({ kind: 'name', name: bracketed.trim(), isBracketed: true });
       else if (word !== undefined) {
         const upper = word.toUpperCase();
         const isCall = upper === 'LEFT' && /^\s*\(/.test(source.slice(PIECES.lastIndex));
@@ -160,7 +160,9 @@
       if (piece.kind === 'value') return { do: 'value', value: piece.value };
       if (piece.kind !== 'name') fail(`Something is missing before ${shown(piece)}.`);
       if (takeSign('(')) return call(piece.name.toUpperCase());
-      return takeSign('.') ? { do: 'field', table: piece.name, name: name('a field') } : { do: 'field', name: piece.name };
+      return takeSign('.')
+        ? { do: 'field', table: piece.name, name: name('a field') }
+        : { do: 'field', name: piece.name, ...(piece.isBracketed ? { mayAsk: true } : {}) };
     }
     function call(called) {
       if (called === 'COUNT' && takeSign('*')) {
@@ -235,7 +237,24 @@
       return made;
     }
     function statement() {
-      if (takeWord('SELECT')) return select();
+      if (takeWord('SELECT')) {
+        const first = select();
+        if (!isWord('UNION')) return first;
+        const made = { do: 'union', selects: [first], keeps: [] };
+        while (takeWord('UNION')) {
+          const all = here()?.kind === 'name' && here().name.toUpperCase() === 'ALL';
+          if (all) at += 1;
+          needWord('SELECT');
+          made.keeps.push(all);
+          made.selects.push(select());
+        }
+        // ORDER BY and LIMIT at the end are for the whole answer.
+        const last = made.selects.at(-1);
+        Object.assign(made, { order: last.order, limit: last.limit });
+        Object.assign(last, { order: undefined, limit: undefined });
+        if (made.selects.some(inside => inside.order)) fail('Put ORDER BY at the very end, after the last SELECT.');
+        return made;
+      }
       if (takeWord('DELETE')) {
         takeSign('*');
         needWord('FROM');
@@ -370,7 +389,7 @@
   const hasAdder = tree => uses(tree, inside => inside.do === 'add');
 
   // Turns what was written into something that can be worked out for a line of joined records.
-  function ready(db, sources, today) {
+  function ready(db, sources, { today, answers = {} }) {
     const entries = sources.map(({ table, alias }, index) => ({
       table: findTable(db, table),
       alias: alias.toLowerCase(),
@@ -386,11 +405,18 @@
       if (!found.length) fail(`There is no field called ${name}${table ? ` in ${table}` : ''}.`);
       return found.length === 1 ? found[0] : fail(`${name} is in more than one table. Write the name of the table and a dot before it.`);
     }
+    const isQuestion = tree =>
+      tree.mayAsk === true && !entries.some(entry => entry.table.fields.some(field => field.name.toLowerCase() === tree.name.toLowerCase()));
     function make(tree) {
       switch (tree.do) {
         case 'value':
           return () => tree.value;
         case 'field': {
+          if (isQuestion(tree)) {
+            if (!Object.hasOwn(answers, tree.name)) fail(`There is no field called ${tree.name}, so this SQL asks for it. Choose Run to answer.`);
+            const answer = answers[tree.name];
+            return () => (answer === '' ? null : answer);
+          }
           const { entry, field } = find(tree);
           return line => valueOf(db, field, line[entry.index]);
         }
@@ -475,6 +501,7 @@
     // What kind of column an answer makes, so money looks like money.
     function kindOf(tree) {
       if (tree.do === 'field') {
+        if (isQuestion(tree)) return 'text';
         const { type } = find(tree).field;
         return ['number', 'currency', 'date', 'checkbox'].includes(type) ? type : 'text';
       }
@@ -493,7 +520,7 @@
       if (kinds[0] === 'text' && tree.sign === '+') return 'text';
       return kinds.includes('currency') ? 'currency' : 'number';
     }
-    return { entries, find, make, kindOf };
+    return { entries, find, make, kindOf, isQuestion };
   }
 
   /* ---------- putting records together ---------- */
@@ -545,8 +572,8 @@
 
   const keyOf = values =>
     JSON.stringify(values.map(value => (value instanceof Linked ? `#${value.id}` : typeof value === 'string' ? value.toLowerCase() : value)));
-  function select(db, tree, today) {
-    const tools = ready(db, [...tree.from, ...tree.joins], today);
+  function select(db, tree, options) {
+    const tools = ready(db, [...tree.from, ...tree.joins], options);
     const { entries, make, kindOf } = tools;
     const columns = tree.columns.flatMap(column => {
       if (!column.all) return [column];
@@ -562,16 +589,19 @@
       );
     });
     if (!columns.length) fail('These tables have no fields to show yet.');
-    const captionOf = ({ value, caption }, index) => caption || (value.do === 'field' ? tools.find(value).field.name : `Column ${index + 1}`);
+    const captionOf = ({ value, caption }, index) =>
+      caption || (value.do === 'field' && !tools.isQuestion(value) ? tools.find(value).field.name : `Column ${index + 1}`);
     const captions = columns.map(captionOf);
 
     if (tree.where && hasAdder(tree.where)) fail('SUM, COUNT and the like cannot be used in WHERE. Use HAVING instead.');
     const isGrouped = Boolean(tree.group) || Boolean(tree.having) || columns.some(column => hasAdder(column.value));
     const groupBy = tree.group || [];
     if (isGrouped) {
-      const same = value => (value.do === 'field' ? `field ${tools.find(value).entry.index} ${tools.find(value).field.id}` : JSON.stringify(value));
+      const same = value =>
+        value.do === 'field' && !tools.isQuestion(value) ? `field ${tools.find(value).entry.index} ${tools.find(value).field.id}` : JSON.stringify(value);
       const keys = new Set(groupBy.map(same));
-      const isLoose = value => !keys.has(same(value)) && value.do !== 'add' && (value.do === 'field' || parts(value).some(isLoose));
+      const isLoose = value =>
+        !keys.has(same(value)) && value.do !== 'add' && ((value.do === 'field' && !tools.isQuestion(value)) || parts(value).some(isLoose));
       columns.forEach((column, index) => {
         if (isLoose(column.value)) fail(`${captions[index]} has to be in GROUP BY, or be added up with SUM, COUNT, AVG, MIN or MAX.`);
       });
@@ -647,6 +677,68 @@
     };
   }
 
+  /* ---------- several answers under each other ---------- */
+  function unite(db, tree, options) {
+    const answers = tree.selects.map(inside => select(db, inside, options));
+    const [first] = answers;
+    if (answers.some(answer => answer.columns.length !== first.columns.length)) fail('Every SELECT in a UNION needs the same number of columns.');
+    const columns = first.columns.map((column, index) => {
+      const kinds = new Set(answers.map(answer => answer.columns[index].field.type));
+      const type = kinds.size === 1 ? [...kinds][0] : [...kinds].every(kind => kind === 'number' || kind === 'currency') ? 'currency' : 'text';
+      return { ...column, field: { type } };
+    });
+    let lines = [];
+    answers.forEach((answer, index) => {
+      lines.push(...answer.rows.map(row => row.cells));
+      if (!index || tree.keeps[index - 1]) return;
+      const seen = new Set();
+      lines = lines.filter(cells => !seen.has(keyOf(cells)) && seen.add(keyOf(cells)));
+    });
+    if (tree.order) {
+      const by = tree.order.map(({ value, isDown }) => {
+        const place = value.do === 'value' ? value.value - 1 : columns.findIndex(column => column.caption.toLowerCase() === value.name?.toLowerCase());
+        if (!columns[place])
+          fail(`There is no column ${value.name ?? value.value ?? 'like that'} to sort by. Use a heading of the first SELECT, or its number.`);
+        return { place, isDown };
+      });
+      lines.sort((a, b) => {
+        for (const { place, isDown } of by) {
+          const [x, y] = [a[place], b[place]];
+          const answer = x === null || y === null ? (x === null) - (y === null) : order(x, y) * (isDown ? -1 : 1);
+          if (answer) return answer;
+        }
+        return 0;
+      });
+    }
+    if (tree.limit !== undefined) lines = lines.slice(0, tree.limit);
+    return { columns, rows: lines.map((cells, index) => ({ id: `line-${index}`, cells })) };
+  }
+
+  /* ---------- questions ---------- */
+  // Names in square brackets that are not a field or a heading are asked for, such as [Which town?].
+  function questions(db, text) {
+    let tree;
+    try {
+      tree = parse(text);
+    } catch {
+      return [];
+    }
+    const found = new Set();
+    for (const inside of tree.selects || [tree]) {
+      const sources = inside.do === 'insert' ? inside.select || { from: [], joins: [] } : inside.from ? inside : { from: [{ table: inside.table }], joins: [] };
+      const names = new Set((sources.columns || []).map(column => column.caption?.toLowerCase()));
+      for (const { table } of [...sources.from, ...sources.joins])
+        for (const field of db.tables.find(other => other.name.toLowerCase() === table.toLowerCase())?.fields || []) names.add(field.name.toLowerCase());
+      const look = part => {
+        if (!part || typeof part !== 'object') return;
+        if (part.mayAsk && !names.has(part.name.toLowerCase())) found.add(part.name);
+        Object.values(part).forEach(look);
+      };
+      look(inside);
+    }
+    return [...found];
+  }
+
   /* ---------- changing records ---------- */
   const isChange = text => /^\s*(insert|update|delete)\b/i.test(String(text ?? ''));
   function fieldCalled(table, name) {
@@ -663,19 +755,20 @@
     if (choices.length > 1) fail(`${field.name}: more than one record is called ${words(value)}.`);
     return choices[0]?.[0] ?? value;
   }
-  function change(db, text, { today = new Date().toLocaleDateString('en-CA') } = {}) {
+  function change(db, text, { today = new Date().toLocaleDateString('en-CA'), answers = {} } = {}) {
     const tree = parse(text);
-    if (tree.do === 'select') fail('This SQL only shows records.');
+    const options = { today, answers };
+    if (tree.do === 'select' || tree.do === 'union') fail('This SQL only shows records.');
     const table = findTable(db, tree.table);
     if (tree.do === 'insert') {
       const fields = tree.fields.map(name => fieldCalled(table, name));
       let lines;
       if (tree.select) {
-        const found = select(db, tree.select, today);
+        const found = select(db, tree.select, options);
         if (found.columns.length !== fields.length) fail(`There are ${fields.length} fields but ${found.columns.length} columns in SELECT.`);
         lines = found.rows.map(row => row.cells);
       } else {
-        const { make } = ready(db, [], today);
+        const { make } = ready(db, [], options);
         lines = tree.lines.map(values => values.map(value => make(value)([])));
       }
       const records = lines.map(line => Object.fromEntries(fields.map((field, index) => [field.id, fitting(db, field, line[index])])));
@@ -686,7 +779,7 @@
         words: 'added'
       };
     }
-    const { make } = ready(db, [{ table: tree.table, alias: tree.table }], today);
+    const { make } = ready(db, [{ table: tree.table, alias: tree.table }], options);
     if (tree.where && hasAdder(tree.where)) fail('SUM, COUNT and the like cannot be used in WHERE.');
     const where = tree.where && make(tree.where);
     const rows = table.rows.filter(row => !where || where([row]) === true);
@@ -711,10 +804,11 @@
       words: 'changed'
     };
   }
-  function run(db, text, { today = new Date().toLocaleDateString('en-CA') } = {}) {
+  function run(db, text, { today = new Date().toLocaleDateString('en-CA'), answers = {} } = {}) {
     const tree = parse(text);
-    return tree.do === 'select' ? select(db, tree, today) : fail('This SQL changes records, so it only runs when you choose Run.');
+    if (tree.do === 'union') return unite(db, tree, { today, answers });
+    return tree.do === 'select' ? select(db, tree, { today, answers }) : fail('This SQL changes records, so it only runs when you choose Run.');
   }
 
-  return Object.freeze({ run, change, isChange });
+  return Object.freeze({ run, change, isChange, questions });
 });

@@ -132,6 +132,28 @@ async function readAccess(bytes) {
   });
 }
 
+const DATABASE_KINDS = new Set(['text', 'memo', 'number', 'currency', 'date', 'checkbox', 'email', 'url']);
+// The tables of another Brightdesk database. Linked records come as the name they show.
+function readDatabase(text) {
+  const { unpack } = require('./database-care');
+  const { display } = require('./database-service');
+  const { database, locked } = unpack(text);
+  if (locked) throw new Error('This database has a password. Open it in Brightdesk Database and save a copy without the password first.');
+  let cells = 0;
+  return database.tables.map(table => {
+    const fields = table.fields.filter(field => !field.system && field.type !== 'attachment');
+    cells += fields.length * table.rows.length;
+    if (cells > MOST_CELLS) throw new Error(TOO_LARGE);
+    const read = (field, value) => (value === null || value === undefined ? '' : DATABASE_KINDS.has(field.type) ? value : display(database, field, value));
+    return {
+      name: table.name,
+      named: true,
+      kinds: fields.map(field => (DATABASE_KINDS.has(field.type) ? field.type : 'text')),
+      rows: [fields.map(field => field.name), ...table.rows.map(row => fields.map(field => read(field, row.values[field.id])))]
+    };
+  });
+}
+
 const isFilled = value => String(value).trim() !== '';
 // Empty lines go, and every line gets the same number of cells.
 function tidy(sheet) {
@@ -145,7 +167,7 @@ function tidy(sheet) {
 
 async function readTableFile(filePath) {
   const kind = path.extname(filePath).toLowerCase();
-  if (!['.csv', '.tsv', '.txt', '.xlsx', '.xlsm', '.accdb', '.mdb'].includes(kind)) throw new Error('Choose a CSV or Excel (.xlsx) file, or an Access file.');
+  if (!['.csv', '.tsv', '.txt', '.xlsx', '.xlsm', '.accdb', '.mdb', '.bddb'].includes(kind)) throw new Error('Choose a CSV or Excel (.xlsx) file, an Access file or a Brightdesk database.');
   if ((await fs.stat(filePath)).size > LARGEST_FILE) throw new Error(TOO_LARGE);
   const bytes = await fs.readFile(filePath);
   const title = path.basename(filePath, path.extname(filePath));
@@ -157,7 +179,8 @@ async function readTableFile(filePath) {
       if (error.message === TOO_LARGE || /password/.test(error.message)) throw error;
       throw new Error('This Access file could not be read. It may be damaged.');
     }
-  } else if (kind.startsWith('.xls')) {
+  } else if (kind === '.bddb') sheets = readDatabase(bytes.toString('utf8'));
+  else if (kind.startsWith('.xls')) {
     try {
       sheets = await readWorkbook(bytes);
     } catch (error) {
