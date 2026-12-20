@@ -75,7 +75,20 @@
         { keys: 'Mod+N', does: 'New table', run: () => document.querySelector('.bd-file') && make('Table') },
         { keys: 'Mod+Shift+N', does: 'New field', press: 'New field' },
         { keys: 'Mod+Alt+D', does: 'Design or records', press: 'Design view' },
-        { keys: 'Mod+Shift+T', does: 'Totals', press: 'Totals' }
+        { keys: 'Mod+Shift+T', does: 'Totals', press: 'Totals' },
+        { keys: 'Mod+Shift+H', does: 'Change many records', press: 'Change many' }
+      ]
+    },
+    {
+      name: 'Queries, forms and reports',
+      entries: [
+        { keys: 'Mod+Alt+Q', does: 'New query', run: () => make('Query') },
+        { keys: 'Mod+Alt+S', does: 'New SQL query', run: () => make('SQL') },
+        { keys: 'Mod+Alt+M', does: 'New macro', run: () => make('Macro') },
+        { keys: 'Mod+Alt+F', does: 'New form', run: () => make('Form') },
+        { keys: 'Mod+Alt+R', does: 'New report', run: () => make('Report') },
+        { keys: 'Mod+Alt+L', does: 'Relationships', press: 'Relationships' },
+        { keys: 'F5', does: 'Run the query again', press: 'Run again' }
       ]
     },
     {

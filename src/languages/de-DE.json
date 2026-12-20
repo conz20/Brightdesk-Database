@@ -146,6 +146,7 @@
     "common.notesPlaceholder": "Notiz, Idee oder Erinnerung eingeben…",
     "common.notesHint": "Ihre Notizen werden automatisch auf diesem Gerät gespeichert.",
     "common.updateChecking": "Brightdesk- und App-Updates werden gesucht…",
+    "common.downloadUpdate": "Update herunterladen",
     "common.restartInstall": "Zum Installieren neu starten",
     "common.saved": "Auf diesem Gerät gespeichert",
     "common.saveFailed": "Konnte nicht lokal gespeichert werden",

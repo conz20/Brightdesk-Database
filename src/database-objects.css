@@ -1,0 +1,104 @@
+/* Brightdesk Database: queries, entry forms, reports and links */
+@media screen {
+html.bd-database .database-table-item[data-kind] svg { flex: 0 0 auto; color: var(--bd-accent2); }
+html.bd-database .database-table-item[data-kind] span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.bd-database .database-table-list .database-sidebar-title { margin: 14px 10px 6px; padding: 0; color: var(--bd-quiet); font-size: 12.5px; font-weight: 600; letter-spacing: 0; }
+html.bd-database .database-data-grid textarea.database-cell-input { display: block; resize: none; overflow: hidden; padding-top: 4px; line-height: 18px; }
+html.bd-database .database-object { display: flex; flex: 1; min-width: 0; min-height: 0; color: var(--bd-ink2); background: var(--bd-field); border-top: 1px solid var(--bd-rule); font-size: 13px; }
+html.bd-database .database-queries-screen { flex-direction: column; }
+html.bd-database .database-problem { margin: 0; padding: 22px; color: var(--bd-quiet); }
+html.bd-database .database-problem p { margin: 0 0 12px; }
+html.bd-database .database-tick { display: inline-flex; align-items: center; gap: 7px; margin: 0; color: var(--bd-ink2); font-size: 13px; }
+html.bd-database .database-tick input { flex: 0 0 auto; margin: 0; }
+html.bd-database .database-x { display: inline-grid; place-items: center; width: 26px; height: 24px; min-height: 0; margin: 0; padding: 0; color: var(--bd-quiet); background: none; border: 0; border-radius: 4px; cursor: pointer; }
+html.bd-database .database-x:hover:not(:disabled) { color: var(--bd-ink2); background: var(--bd-hover); }
+html.bd-database .database-x:disabled { opacity: .35; cursor: default; }
+html.bd-database .is-number { text-align: right; font-variant-numeric: tabular-nums; }
+
+html.bd-database .database-query-bar { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; padding: 8px 14px; background: var(--bd-bar); border-bottom: 1px solid var(--bd-rule); }
+html.bd-database .database-query-bar .primary { margin-left: auto; }
+html.bd-database .bd-panel .database-query-bar select { width: auto; min-width: 150px; }
+html.bd-database .bd-panel .database-query-bar .database-short { width: 66px; }
+html.bd-database .database-cards { display: flex; flex: 1 1 190px; align-items: flex-start; gap: 46px; min-height: 120px; padding: 16px 18px; overflow: auto; background: var(--bd-desk); }
+html.bd-database .database-card { position: relative; flex: 0 0 auto; box-sizing: border-box; width: 190px; padding: 0 0 6px; background: var(--bd-field); border: 1px solid var(--bd-track); border-radius: 6px; box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
+html.bd-database .database-card > b { display: block; margin: 0 0 5px; padding: 6px 11px; color: var(--bd-ink2); background: var(--bd-tint); border-bottom: 1px solid var(--bd-rule); border-radius: 5px 5px 0 0; font-size: 13px; }
+html.bd-database .database-card > :is(button, span) { display: block; box-sizing: border-box; width: 100%; min-height: 0; height: 25px; margin: 0; padding: 3px 11px; overflow: hidden; color: var(--bd-ink2); background: none; border: 0; border-radius: 0; font: inherit; font-size: 13px; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+html.bd-database .database-card > button { cursor: pointer; }
+html.bd-database .database-card > button:hover { background: var(--bd-hover); }
+html.bd-database .database-card .is-key { color: var(--bd-quiet); }
+html.bd-database .database-card .is-link { color: var(--bd-accent2); font-weight: 600; }
+html.bd-database .database-card.is-linked::before { content: ""; position: absolute; top: 16px; left: -47px; width: 46px; border-top: 2px solid var(--bd-accent2); }
+html.bd-database .database-query-grid { flex: 0 1 auto; min-height: 118px; overflow: auto; border-top: 1px solid var(--bd-rule); }
+html.bd-database .database-query-grid table { border-collapse: separate; border-spacing: 0; }
+html.bd-database .database-query-grid th { position: sticky; z-index: 1; left: 0; min-width: 74px; padding: 0 11px; background: var(--bd-bar); border: solid var(--bd-rule); border-width: 0 1px 1px 0; font-size: 12.5px; font-weight: 600; text-align: left; }
+html.bd-database .database-query-grid td { min-width: 166px; height: 30px; padding: 0; border: solid var(--bd-rule); border-width: 0 1px 1px 0; text-align: center; }
+html.bd-database .bd-panel .database-query-grid td > :is(select, input) { display: block; width: 100%; height: 30px; min-height: 0; margin: 0; padding: 0 9px; border: 0; border-radius: 0; background-color: var(--bd-field); }
+html.bd-database .database-rules { flex: 0 1 auto; min-height: 92px; padding: 10px 14px 12px; overflow: auto; background: var(--bd-bar); border-top: 1px solid var(--bd-rule); }
+html.bd-database .database-rule { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+html.bd-database .bd-panel .database-rule select { width: auto; max-width: 230px; }
+html.bd-database .bd-panel .database-rule input { width: 170px; }
+html.bd-database .database-rules p { margin: 6px 0 0; font-size: 12.5px; }
+html.bd-database .database-result-area { flex: 1; min-height: 0; overflow: auto; }
+html.bd-database .database-data-grid.database-result :is(th, td):first-child { min-width: 130px; width: auto; font-size: 13px; text-align: left; }
+html.bd-database .database-data-grid.database-result tbody td:first-child { background: none; }
+html.bd-database .database-data-grid.database-result tbody td:first-child::before { content: none; }
+html.bd-database .database-data-grid.database-result th:last-child { font-size: 12.5px; }
+html.bd-database .database-data-grid.database-result td { max-width: 420px; padding: 0 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.bd-database .database-data-grid.database-result td.is-number { text-align: right !important; }
+
+html.bd-database .database-form-middle { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+html.bd-database .database-form-area { flex: 1; min-height: 0; padding: 26px; overflow: auto; background: var(--bd-desk); }
+html.bd-database .database-form-page { max-width: 920px; margin: 0 auto; background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 7px; box-shadow: 0 1px 5px rgba(0, 0, 0, .12); overflow: hidden; }
+html.bd-database .database-form-page > h2 { margin: 0; padding: 15px 24px; color: var(--bd-ink2); background: var(--bd-tint); border-bottom: 1px solid var(--bd-rule); font-size: 20px; font-weight: 600; }
+html.bd-database .database-form-fields { display: grid; grid-template-columns: repeat(var(--across, 1), minmax(0, 1fr)); gap: 13px 26px; padding: 22px 24px; }
+html.bd-database .database-form-fields label { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: center; gap: 10px; margin: 0; color: var(--bd-ink2); font-size: 13px; }
+html.bd-database .database-form-fields label.is-wide { grid-column: 1 / -1; align-items: start; }
+html.bd-database .bd-panel .database-form-fields :is(input:not([type="checkbox"]), select, textarea) { width: 100%; margin: 0; }
+html.bd-database .database-form-buttons { display: flex; gap: 9px; padding: 0 24px 22px; }
+html.bd-database .database-under { padding: 0 24px 22px; }
+html.bd-database .database-under h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+html.bd-database .database-under-scroll { overflow: auto; border: 1px solid var(--bd-rule); border-radius: 4px; }
+html.bd-database .database-under .database-data-grid { min-width: 100%; }
+html.bd-database .database-under .database-data-grid :is(th, td):first-child { min-width: 130px; width: auto; font-size: 13px; text-align: left; }
+html.bd-database .database-under .database-data-grid tbody td:first-child { background: none; }
+html.bd-database .database-under .database-data-grid tbody td:first-child::before { content: none; }
+html.bd-database .database-under .database-data-grid td:last-child { text-align: center; }
+html.bd-database .database-under .is-new { background: color-mix(in srgb, var(--bd-tint) 45%, transparent); }
+html.bd-database .database-under .is-new .secondary { min-height: 23px; height: 23px; padding: 0 10px; font-size: 12px; }
+
+html.bd-database .database-settings { flex: 0 0 290px; box-sizing: border-box; padding: 14px 16px; overflow: auto; background: var(--bd-ribbon); border-left: 1px solid var(--bd-rule); }
+html.bd-database .database-settings h3 { margin: 18px 0 9px; font-size: 13px; font-weight: 600; }
+html.bd-database .database-settings h3:first-child { margin-top: 0; font-size: 16px; }
+html.bd-database .database-settings > .database-tick { display: flex; min-height: 28px; }
+html.bd-database .database-setting { display: block; margin: 0 0 11px; color: var(--bd-ink2); font-size: 12.5px; }
+html.bd-database .database-setting > span { display: block; margin-bottom: 4px; }
+html.bd-database .bd-panel .database-setting > :is(input, select) { width: 100%; }
+html.bd-database .database-report-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 35px; }
+html.bd-database .database-report-field .database-tick { min-width: 0; overflow-wrap: anywhere; }
+html.bd-database .bd-panel .database-report-field select { flex: 0 0 112px; width: 112px; }
+html.bd-database .database-report-area { flex: 1; min-width: 0; padding: 26px; overflow: auto; background: var(--bd-desk); }
+html.bd-database .database-paper { box-sizing: border-box; width: fit-content; min-width: min(794px, 100%); min-height: 1000px; margin: 0 auto; padding: 56px 60px; color: #1f1f1f; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
+
+html.bd-database .database-links-screen { position: relative; }
+html.bd-database .database-map { position: relative; flex: 1; min-height: 0; overflow: auto; background: var(--bd-desk); }
+html.bd-database .database-map svg { position: absolute; top: 0; left: 0; pointer-events: none; }
+html.bd-database .database-map path { fill: none; stroke: var(--bd-accent2); stroke-width: 2; }
+html.bd-database .database-map text { fill: var(--bd-ink2); font-size: 12px; font-weight: 600; }
+html.bd-database .database-map .database-card { position: absolute; }
+html.bd-database .database-map .database-card > b { cursor: move; touch-action: none; user-select: none; }
+html.bd-database .database-hint { position: absolute; right: 24px; bottom: 18px; left: 24px; margin: 0; padding: 10px 14px; background: var(--bd-ribbon); border: 1px solid var(--bd-rule); border-radius: 6px; }
+}
+/* A report looks the same on the screen and on paper. */
+:is(#bd-print:has(.report-table), .database-paper) h1 { margin: 0; color: #5a2490; font-size: 26px; font-weight: 600; }
+:is(#bd-print, .database-paper) .report-line { margin: 2px 0 18px; color: #5b5b5b; font-size: 12px; }
+:is(#bd-print, .database-paper) .report-table { width: 100%; color: #1f1f1f; border-collapse: collapse; font-size: 13px; }
+:is(#bd-print, .database-paper) .report-table :is(th, td) { padding: 5px 9px; color: #1f1f1f; background: none; border: 0; border-bottom: 1px solid #dedede; text-align: left; vertical-align: top; }
+:is(#bd-print, .database-paper) .report-table thead th { border-bottom: 2px solid #7433a8; font-weight: 600; }
+:is(#bd-print, .database-paper) .report-table .report-group th { padding-top: 14px; color: #5a2490; background: #f4ecfa; font-size: 14px; print-color-adjust: exact; }
+:is(#bd-print, .database-paper) .report-table .report-subtotal td { font-weight: 600; }
+:is(#bd-print, .database-paper) .report-table .report-total td { border-top: 2px solid #7433a8; border-bottom: 0; font-size: 14px; font-weight: 700; }
+:is(#bd-print, .database-paper) .report-table :is(th, td).is-number { text-align: right; font-variant-numeric: tabular-nums; }
+:is(#bd-print, .database-paper) .report-table tr { break-inside: avoid; }
+:is(#bd-print, .database-paper) .report-table .report-group { break-after: avoid; }
+/* The sum of everything comes once, at the end, and not at the foot of every page. */
+:is(#bd-print, .database-paper) .report-table tfoot { display: table-row-group; }

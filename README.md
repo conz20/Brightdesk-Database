@@ -9,11 +9,11 @@
 
 <p align="center"><strong>Create local tables, define fields, manage records and export data.</strong></p>
 
-<p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Database/main/src/branding/previews/database.svg"><img src="src/branding/previews/database.svg" alt="Brightdesk Database interface design" width="100%"></a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Database/main/src/branding/previews/database.svg"><img src="src/branding/previews/database.svg" alt="Brightdesk Database window with sample content" width="100%"></a></p>
 
-<p align="center"><sub>Select the interface image to open the full-size design.</sub></p>
+<p align="center"><sub>Select the picture to open it full size.</sub></p>
 
-> **Interface design artwork — not a screenshot.** This image shows the intended Brightdesk interface. It is not a capture from the running desktop build. A genuine product screenshot will be added after the current desktop build has been launched and its primary workflow verified.
+> **Drawn from the real product.** This is a vector drawing of the Brightdesk Database window as it was on 20 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
 
 Brightdesk Database is a dedicated desktop application within the independent Brightdesk Office Suite. It uses the shared Brightdesk design language and opens directly into Database.
 
@@ -32,6 +32,19 @@ The shared motion stylesheet now animates the entry of the document and product 
 This product bundles the canonical Brightdesk motion stylesheet locally at `src/motion.css`, loaded after `src/design-system.css`. Existing product controls use the shared fast timing and standard easing tokens (120 ms); the shared scale also defines 180 ms and 260 ms transitions. Reusable surface, interactive-control, overlay, progress and loading-indicator primitives are available for product-owned components.
 
 The stylesheet is packaged with the desktop product and does not load from GitHub or another network service at runtime. The `prefers-reduced-motion: reduce` setting disables the shared transitions and spinner animation. Motion does not replace keyboard focus, accessibility semantics or component-specific state handling.
+
+## Fonts and text sizes
+
+The Font and Font size boxes are drop-down lists you can scroll through or type in. Choose a font and size for the tables from the Home ribbon. They are saved with the database and do not change its records.
+
+- The list holds about 2,070 free fonts: Google Fonts, Microsoft's open fonts, and fonts from SIL Global, Noto and other publishers. Fonts already on the computer appear too, including Aptos and other Microsoft fonts. Brightdesk never copies or supplies Microsoft's proprietary fonts. When a file asks for Calibri, Cambria, Arial, Times New Roman, Courier New, Georgia or Aptos and the computer does not have it, a built-in free font is drawn instead and the file keeps the name.
+- Type the name of a language, in English or as its speakers write it, to see the fonts that suit it. More than 120 languages are listed.
+- 160 font families are built in and work offline straight away, with at least one for every language in the list. They include free fonts with the same letter widths as Calibri, Cambria, Arial, Times New Roman, Courier New and Georgia.
+- A cloud with a down arrow marks a font that is online. Choose its name to use it straight away while connected; it takes a moment to load each time. Click the cloud to download it: the cloud goes, and the font then also works offline in every Brightdesk product.
+- **More fonts…** opens a larger view to preview, compare and install fonts.
+- Windows that ask for a name or an answer have their normal size and spacing again. The font window no longer changes them.
+
+The shared code in `src/vendor/brightdesk-fonts` and `src/vendor/brightdesk-type-preview` is copied from those repositories. `src/vendor/fonts-vendored.json` records the exact versions. Change it there, not here.
 
 ## Cross-platform consistency
 
@@ -66,6 +79,19 @@ The installer build compiles the pinned `vocal-fast-rs` CPU runtime and the matc
 - Dictate in English into any text box. Speech becomes text on this computer, with no internet, and no sound is kept.
 - Use File for New, Info, Save, Print, Share, Export and Options.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
+- **Link tables** so that each order belongs to a customer. Choose the record from a list, and choose what happens when it is deleted: do not allow it, empty the box, or delete the linked records too. Database Tools shows every table and link on a map that you can arrange.
+- **Queries** find the records you want. Choose fields from a table and the tables it is linked to, set rules, sort, work out a column such as `[Price] * [Amount]`, group with totals, show only the first few, or ask a question each time. Results are for reading; change records in the table or a form.
+- **Entry forms** show one record at a time, with the records linked to it listed underneath, ready to change or add to. Choose the fields, the title and how many fields sit side by side.
+- **Reports** put records on paper, in groups, with a total for each group and for everything. Print them or save them as a PDF.
+- Long text, currency and linked record fields.
+- **Bring in a CSV or Excel file** as a new table, from External Data or File, New. Database works out whether each column holds text, numbers, money, dates, ticks, email or web addresses, shows the first records, and lets you change the type or leave a column out. It counts the values that do not suit their column before anything is brought in. A file can be up to 50 MB, but the records also have to fit in the space Database has on the computer, about 5 million letters in all.
+- **Calculated fields** (Table Fields, Calculated field): a field that is worked out from the others, such as `[Price]*[Amount]` or `IF([Amount]<5,"Order more","Enough")`, with more than 30 functions. It follows every change, and works in queries, forms, reports and totals. The answer for the first record shows while you type.
+- **Crosstab queries** (Create, Crosstab): one or two fields down the side, one across the top, and a sum, average, count, smallest or largest where they meet. Dates can be put together by month, quarter or year.
+- **SQL** (Create, SQL): write `SELECT` with joins, groups, rules and 16 functions, or `INSERT`, `UPDATE` and `DELETE`. A change says how many records it touches and asks first, and Undo takes it back. Reports can use a SQL query.
+- **Macros** (Create, Macro): steps that are done one after the other, such as open a form, ask a question, run a query or save a PDF. Run one yourself, from a button on an entry form, or when the database opens.
+- **Attachment fields** keep files with a record, up to 25 MB each. They stay on this computer.
+- **Open Access files** (External Data): bring in the tables of an .accdb or .mdb file, one or all at once, with the kind of each column. Forms, reports, links between tables, pictures and files inside it are not brought in, and the Access file is not changed.
+- **Change many records at once**: set one field to the same value, replace some words, or make it empty, in every record on show. If one record would break a rule, none is changed. Undo takes it back.
 - **Keyboard shortcuts** to move between records, copy from the record above, add today's date or the time, and make tables and fields, with the whole list under F1.
 - **More keyboard shortcuts**: Alt and a letter opens a tab, Ctrl+Up and Ctrl+Down for the first and last record and email the table, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Email your work as text, or save a PDF to attach. Database opens your own email program; you choose who it goes to and press Send.
@@ -90,7 +116,7 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 
 Aptos is local-system only. CSV export remains plain text and does not preserve the database workspace's font display preference.
 
-**Not included in this first version:** SQL query execution, table relationships, a query designer, form/report designers, database import, online hosting and collaboration.
+**Not included in this first version:** saving as a Microsoft Access file, online hosting and collaboration.
 ## Desktop installers
 
 | Platform | Installer |
@@ -121,7 +147,7 @@ Use win on Windows or linux on Linux instead of mac.
 
 - src/ — Brightdesk desktop renderer and product modules.
 - `src/branding/icons/database.svg` — original Brightdesk Database application icon.
-- `src/branding/previews/database.svg` — workspace interface design.
+- `src/branding/previews/database.svg` — vector drawing of the real window.
 - scripts/ — build and release verification tools.
 - tests/ — automated product and shared-engine tests.
 
@@ -148,7 +174,7 @@ The root README is maintained alongside the product, not as an end-of-project ta
 
 ## Customer network policy
 
-Once installed, this product uses the internet only to check for, download and install official Brightdesk updates. The product does not provide separate in-product installer downloads, customer accounts, passwords, profiles, subscriptions, cloud storage or online services. Normal product work remains local and available offline. Initial installer distribution takes place outside the running product. Spelling checks run locally. Already-installed, integrity-verified dictionaries remain available offline. Entries that are not included in this build are catalogue information only and cannot be downloaded in-product. Future dictionary pack discovery, download and updates must use verified official Brightdesk resources; automatic hybrid fallback and the complete pack catalogue are still pending for this product.
+Once installed, this product uses the internet for two things: to check for, download and install official Brightdesk updates, and to load or download a free font marked with a cloud and arrow when you choose it or open your own work that uses it. Fonts come from the publisher's public files, no account is needed, and nothing you write is sent. The product does not provide separate in-product installer downloads, customer accounts, passwords, profiles, subscriptions, cloud storage or online services. Normal product work remains local and available offline. Initial installer distribution takes place outside the running product. Spelling checks run locally. Already-installed, integrity-verified dictionaries remain available offline. Entries that are not included in this build are catalogue information only and cannot be downloaded in-product. Future dictionary pack discovery, download and updates must use verified official Brightdesk resources; automatic hybrid fallback and the complete pack catalogue are still pending for this product.
 
 ## Private CI runner
 
@@ -193,7 +219,7 @@ Brightdesk is an independent product; these source imports do not imply Microsof
 
 ## Offline font families
 
-Brightdesk Database includes eight font families for offline typography: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Original font files and full OFL 1.1 notices are stored under `src/assets/fonts/` and `src/licenses/fonts/`. Shared `src/fonts.css` exposes local family variables and utility classes. Aptos is a local-system reference only; Brightdesk does not redistribute or bundle Aptos font files.
+Brightdesk Database keeps eight of its offline font families in its own files: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Original font files and full OFL 1.1 notices are stored under `src/assets/fonts/` and `src/licenses/fonts/`. Shared `src/fonts.css` exposes local family variables and utility classes. Aptos is a local-system reference only; Brightdesk does not redistribute or bundle Aptos font files.
 
 ## Brightdesk Suite launch registration
 
@@ -236,3 +262,7 @@ The Windows, macOS and Linux installers use `src/branding/icons/database.svg`. B
 The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list.
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
+
+## Customer-controlled updates
+
+Database can check for official Brightdesk updates when an internet connection is available. A detected update is **not** downloaded or installed automatically. Choose **Download update** to start the download, then choose **Restart to install** when you are ready. Update checks and downloads are optional and do not gate normal local work in Database.

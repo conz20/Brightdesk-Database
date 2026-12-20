@@ -1000,6 +1000,23 @@ window.brightdesk.onUpdateState?.(updateState => {
   setUpdateMessage(updateState.message, loading);
   if (updateState.status === 'available') {
     setUpdateMessage(updateState.message);
+    const button = document.createElement('button');
+    button.className = 'text-button';
+    button.textContent = t('common.downloadUpdate');
+    button.onclick = async () => {
+      button.disabled = true;
+      try {
+        const result = await window.brightdesk.downloadUpdate();
+        if (!result?.ok) {
+          button.disabled = false;
+          setUpdateMessage(result?.message || 'The update could not be downloaded.');
+        }
+      } catch (error) {
+        button.disabled = false;
+        setUpdateMessage(`The update could not be downloaded: ${error.message}`);
+      }
+    };
+    $('update-message').append(' ', button);
   }
   if (updateState.status === 'downloaded') {
     const button = document.createElement('button');
