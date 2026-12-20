@@ -78,7 +78,7 @@ Brightdesk Database integrates the shared Brightdesk Voice local conversion mana
 
 The installer build compiles the pinned `vocal-fast-rs` CPU runtime and the matching oneDNN THREADPOOL library, then stages the executable, dynamic library, SHA-256 manifest and legal notices as native resources. No voice-model weights are bundled. Imported model assets have their own licence and consent requirements; the runtime source licences do not grant rights to those assets.
 
-**Rollout status:** this integration is on a draft feature branch and is not yet part of a released installer. The exact Linux native installer build and Windows/macOS package verification must pass before the feature is enabled in a release. See the [shared Brightdesk Voice integration PR](https://github.com/conz20/Brightdesk-Voice/pull/68) for the native engine and cross-platform acceptance gates.
+**Rollout status:** part of the current source, not yet in a released installer. Automated checks build the installers with the Voice engine inside on Windows x64, macOS universal and Linux x64. Converting a real voice with a licensed model, microphone and speakers has not been tested yet.
 
 ## The Database window
 
