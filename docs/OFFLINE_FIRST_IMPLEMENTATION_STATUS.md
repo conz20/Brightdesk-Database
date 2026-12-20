@@ -74,3 +74,17 @@ Additional platform-build CI evidence (run 50499191370, tested branch commit `15
 Record repository, full commit SHA, product version, OS/version/architecture, isolation method, test procedure, results, dataset characteristics, benchmark and CI/report link. Use synthetic records. Never record real customer records, query text or local database paths.
 
 Do not mark any row complete based only on documentation or compilation.
+
+## Packaged Rust evidence, 20 December 2026
+
+Commit `bf7a0f5348a84b98d44552bd733f331b8cd022c2`, Node.js 26.14.0, Rust 1.100.1, Electron 45.8.0, GitHub-hosted runners.
+
+| Build | Result | Rust inside the packaged program |
+| --- | --- | --- |
+| [Build win desktop installer](https://github.com/conz20/Brightdesk-Database/actions/runs/50556079392/job/155996756375) | success | Loaded and gave the right answer (win32 x64) |
+| [Build linux desktop installer](https://github.com/conz20/Brightdesk-Database/actions/runs/50556079392/job/155996756352) | success | Loaded and gave the right answer (linux x64) |
+| [Build mac desktop installer](https://github.com/conz20/Brightdesk-Database/actions/runs/50556079392/job/155996756341) | success | Loaded and gave the right answer (darwin arm64) |
+
+Benchmark on Linux x64 (two cores): 50,000-row CSV: JavaScript 62.44 ms, Rust 34.39 ms (1.82x). Same result.
+
+**Not shown by these builds:** running the installer itself, upgrading, removing, and the offline and reconnection tests in section 8 of the contract.
