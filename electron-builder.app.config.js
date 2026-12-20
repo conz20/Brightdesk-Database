@@ -78,6 +78,8 @@ module.exports = {
     icon: 'src/branding/icons/database.svg',
     target: ['dmg', 'pkg', 'zip'],
     category: 'public.app-category.productivity',
+    entitlements: 'installer/entitlements.mac.plist',
+    entitlementsInherit: 'installer/entitlements.mac.plist',
     extendInfo: { NSMicrophoneUsageDescription: 'Brightdesk accesses your microphone only after you start dictation or local voice conversion.' },
     artifactName: 'Brightdesk-' + appSlug + '-${version}-${arch}.${ext}'
   },
