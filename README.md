@@ -62,6 +62,10 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Updates and removal:** The approved product version and feature scope must remain aligned across all operating systems. Update packages must come from the same tested release. Native installation and removal controls can differ by operating system, but the expected outcome is consistent: remove the product without silently deleting local project data. Do not claim update, upgrade or uninstall verification for an operating system until its native workflow has passed.
 
+### Mac microphone permission
+
+A signed Mac build blocks the microphone unless the installer declares it. `installer/entitlements.mac.plist` now does, so dictation and local voice conversion can ask for permission once the installers are signed. This has not been tested in a signed build, because signing credentials are not set up yet.
+
 ## Local voice conversion
 
 Brightdesk Database integrates the shared Brightdesk Voice local conversion manager through a trusted Electron main/preload boundary. The sidebar opens a dedicated manager window where users can import a compatible local VFRM voice bundle, review its source and licence details, confirm their rights to use the model and source voice, select microphone/speaker devices, and start or stop on-device conversion. Raw audio remains in the native host; it is not passed through renderer IPC or uploaded to a service.
