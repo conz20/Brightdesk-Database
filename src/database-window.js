@@ -14,6 +14,7 @@
   let manyRecords = null;
   let viewName = null;
   let calculated = null;
+  let rules = null;
 
   const fields = () =>
     ui()
@@ -145,6 +146,9 @@
         size: 'small',
         action: () => $('database-search').focus()
       });
+      const fit = group(toolbar, 'Rules');
+      large(fit, 'palette', 'Colour rules', () => rules.colours(), { hint: 'Give records a colour when they fit a rule' });
+      large(fit, 'proofing', 'Record rule', () => rules.record(), { hint: 'Something every record in this table has to fit' });
       const text = group(toolbar, 'Text formatting');
       const font = $('database-font-family');
       if (font) {
@@ -229,7 +233,8 @@
     const view = make('span', { text: 'Datasheet view' });
     viewName = view;
     calculated = window.BrightdeskDatabaseCalculated.create({ frame, ui });
-    views = window.BrightdeskDatabaseViews.create({ frame, ui, renderRibbon: () => renderToolbar(), calculate: field => calculated.open(field) });
+    rules = window.BrightdeskDatabaseRulesWindow.create({ frame, ui });
+    views = window.BrightdeskDatabaseViews.create({ frame, ui, rules, renderRibbon: () => renderToolbar(), calculate: field => calculated.open(field) });
     objects = window.BrightdeskDatabaseObjects.create({ frame, ui, renderRibbon: () => renderToolbar(), leaveDesign: () => views.setDesign(false), onShow });
     // Files of deleted records are let go when the program opens, but only when the saved database could be read.
     try {

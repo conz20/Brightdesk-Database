@@ -16,7 +16,7 @@ window.BrightdeskDatabaseReportScreen = (() => {
     let answers = {};
     let last = null;
 
-    const questions = () => query.questions(query.sourceOf(kit.db(), item().source));
+    const questions = () => query.questions(query.sourceOf(kit.db(), item().source), kit.db());
     async function askAll() {
       const given = {};
       for (const question of questions()) {
@@ -57,7 +57,15 @@ window.BrightdeskDatabaseReportScreen = (() => {
           });
           rows.push(make('tr', { className: 'report-group' }, [cell]));
         }
-        if (item().details !== false) rows.push(...group.rows.map(cells => line(cells)));
+        if (item().details !== false)
+          rows.push(
+            ...group.rows.map((cells, index) => {
+              const marks = group.colours[index];
+              const row = line(cells, 'td', marks.line ? `is-colour-${marks.line}` : '');
+              marks.cells.forEach((colour, place) => colour && row.cells[place].classList.add(`is-colour-${colour}`));
+              return row;
+            })
+          );
         if (report.groupCaption && hasTotals) rows.push(line(named(group.totals), 'td', 'report-subtotal'));
         return make('tbody', {}, rows);
       });
@@ -83,7 +91,10 @@ window.BrightdeskDatabaseReportScreen = (() => {
 
     function drawSettings() {
       const { tables, queries = [] } = kit.db();
-      const sources = [...tables.map(table => [`tables:${table.id}`, table.name]), ...queries.map(other => [`queries:${other.id}`, `${other.name} (query)`])];
+      const sources = [
+        ...tables.map(table => [`tables:${table.id}`, table.name]),
+        ...queries.filter(other => !query.isChange(other)).map(other => [`queries:${other.id}`, `${other.name} (query)`])
+      ];
       const settings = make('aside', { className: 'database-settings' }, [
         make('h3', { text: 'Report design' }),
         kit.row(

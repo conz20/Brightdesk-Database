@@ -20,7 +20,7 @@ function makeControl(field,value,editing=false){
  else if(field.type==='memo'){el=document.createElement('textarea');el.rows=editing?1:3;el.value=value??'';}
  else if(field.type==='select'){el=document.createElement('select');const blank=document.createElement('option');blank.value='';blank.textContent='Choose…';el.append(blank);field.options.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.append(o);});el.value=value??'';}
  else if(field.type==='checkbox'){el=document.createElement('input');el.type='checkbox';el.checked=value===true;}
- else{el=document.createElement('input');el.type=field.type==='number'||field.type==='currency'?'number':field.type==='date'?'date':field.type==='email'?'email':field.type==='url'?'url':'text';if(el.type==='number')el.step='any';el.value=value??'';}
+ else{el=document.createElement('input');el.type=field.type==='number'||field.type==='currency'?'number':field.type==='date'?'date':field.type==='email'?'email':field.type==='url'?'url':'text';if(el.type==='number')el.step='any';el.value=value??'';if(field.mask){el.placeholder=field.mask.replace(/[<>\\]/g,'').replace(/[09LA?aC&]/g,'_');el.title=`${field.name} looks like ${field.mask}`;el.addEventListener('input',event=>{if(event.inputType?.startsWith('delete')||el.selectionEnd!==el.value.length)return;el.value=window.BrightdeskDatabaseRules.typing(field.mask,el.value);});}}
  el.setAttribute('aria-label',field.name);if(field.required)el.required=true;if(editing)el.classList.add('database-cell-input');return el;
 }
 function render(){

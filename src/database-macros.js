@@ -25,7 +25,8 @@
   const choicesFor = (db, name) => {
     const { from } = STEPS[name];
     const all = db[from] || [];
-    return from === 'queries' ? all.filter(item => (item.sql !== undefined && sql.isChange(item.sql)) === (name === 'change')) : all;
+    const isChange = item => Boolean(item.action) || (item.sql !== undefined && sql.isChange(item.sql));
+    return from === 'queries' ? all.filter(item => isChange(item) === (name === 'change')) : all;
   };
   // What is wrong with the first step that cannot be done, or nothing.
   function problem(db, steps) {

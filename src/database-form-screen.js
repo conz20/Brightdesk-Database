@@ -42,17 +42,21 @@ window.BrightdeskDatabaseFormScreen = (() => {
     function drawBoxes() {
       const blank = isBlank();
       const draft = draftOf('main');
+      const marks = blank ? null : service.coloursOf(kit.db(), table().id, record());
       return shown().map(field => {
         const value = blank ? (draft[field.id] ?? null) : record().values[field.id];
         const pick = input => {
           if (blank) draft[field.id] = read(input);
           else keepValue(table().id, record().id, field, input);
         };
+        const box = control(field, value, pick);
+        const colour = marks?.fields[field.id] || marks?.line;
+        if (colour) box.classList.add(`is-colour-${colour}`);
         const label = make('label', { className: field.type === 'memo' ? 'is-wide' : '' }, [
           make('span', {
             text: `${field.name}${field.required ? ' *' : ''}`
           }),
-          control(field, value, pick)
+          box
         ]);
         if (field.description) label.title = field.description;
         return label;

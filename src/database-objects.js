@@ -86,19 +86,31 @@ window.BrightdeskDatabaseObjects = (() => {
       redraw: () => ui().render(),
       redrawTools: () => renderRibbon(),
       run: () => show(open.kind, open.id, false),
-      // Runs SQL that changes records, after asking. Gives back false when it was not done.
-      runChange(thing) {
-        const done = window.BrightdeskDatabaseSql.change(kit.db(), thing.sql);
+      // Asks every question of a query. Gives back nothing when somebody stops.
+      async askAll(thing, before = {}, action = 'Run') {
+        const given = {};
+        for (const question of query.questions(thing, kit.db())) {
+          const answer = await frame.ask(question, before[question] || '', { action });
+          if (answer === null) return null;
+          given[question] = answer;
+        }
+        return given;
+      },
+      // Runs a query that changes records, after asking. Gives back false when it was not done.
+      async runChange(thing, given) {
+        const answers = given || (await kit.askAll(thing));
+        if (!answers) return false;
+        const done = query.change(kit.db(), thing, { answers });
         const words = `${done.count.toLocaleString()} ${done.count === 1 ? 'record' : 'records'}`;
         if (!done.count) {
           say('No records fit, so nothing was changed');
           return true;
         }
-        const verb = { added: 'adds', deleted: 'deletes', changed: 'changes' }[done.words];
+        const verb = { added: 'adds', deleted: 'deletes', changed: 'changes', made: 'makes a new table with' }[done.words];
         if (!window.confirm(`${thing.name} ${verb} ${words}. Undo takes it back. Go on?`)) return false;
         if (!ui().fits(done.database)) throw new Error('There is not enough space on this computer for this change. Nothing was changed.');
         change(() => done.database);
-        say(`${words} ${done.words}`);
+        say(done.words === 'made' ? `${words} put in a new table` : `${words} ${done.words}`);
         return true;
       },
       macros: () => kit.db().macros || [],

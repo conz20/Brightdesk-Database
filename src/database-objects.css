@@ -87,7 +87,45 @@ html.bd-database .database-map text { fill: var(--bd-ink2); font-size: 12px; fon
 html.bd-database .database-map .database-card { position: absolute; }
 html.bd-database .database-map .database-card > b { cursor: move; touch-action: none; user-select: none; }
 html.bd-database .database-hint { position: absolute; right: 24px; bottom: 18px; left: 24px; margin: 0; padding: 10px 14px; background: var(--bd-ribbon); border: 1px solid var(--bd-rule); border-radius: 6px; }
+html.bd-database .database-sets { flex: 0 0 auto; padding: 10px 14px 12px; background: var(--bd-field); }
+html.bd-database .database-sets p { margin: 6px 0 0; color: var(--bd-quiet); font-size: 12.5px; }
+html.bd-database .bd-panel .database-sets .database-rule input { width: 320px; }
+html.bd-database .database-union .database-rule b { width: 92px; }
+html.bd-database .database-union .database-tick { margin: 12px 0; }
+html.bd-database .database-union p { color: var(--bd-quiet); font-size: 12.5px; }
+html.bd-database .database-rule-line { display: flex; align-items: center; gap: 8px; min-height: 34px; color: var(--bd-ink2); font-size: 13px; }
+html.bd-database .database-rule-line > span:first-child { flex: 0 0 130px; }
+html.bd-database .database-rule-values { display: inline-flex; align-items: center; gap: 8px; }
+html.bd-database .bd-panel .database-rule-line :is(input, select) { width: 240px; height: 28px; min-height: 0; margin: 0; }
+html.bd-database .bd-panel .database-rule-values input { width: 130px; }
+html.bd-database .database-properties .database-misfits { margin: 6px 0 0 138px; color: var(--bd-quiet); }
+html.bd-window .bd-dialog.database-wide { width: min(780px, 94vw); }
+html.bd-window .bd-dialog .database-colour-rules { display: grid; gap: 6px; max-height: 46vh; overflow: auto; }
+html.bd-window .bd-dialog .database-rule { display: flex; align-items: center; gap: 7px; }
+html.bd-window .bd-dialog .database-rule :is(select, input) { width: auto; min-width: 0; max-width: 170px; margin: 0; }
+html.bd-window .bd-dialog .database-rule input { width: 104px; }
+html.bd-window .bd-dialog .database-colour { padding: 3px 9px; border-radius: 4px; font-style: normal; font-size: 12.5px; }
+html.bd-window .bd-dialog .database-rules-help { margin: 10px 0 0; color: var(--bd-quiet); font-size: 12.5px; }
+html.bd-window .bd-dialog .database-rules-label { display: grid; gap: 5px; margin: 0 0 10px; }
+html.bd-window .bd-dialog .database-rule-fields { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+:is(html.bd-database, .bd-dialog) .is-colour-red { --mark: #d13438; }
+:is(html.bd-database, .bd-dialog) .is-colour-amber { --mark: #e8a200; }
+:is(html.bd-database, .bd-dialog) .is-colour-green { --mark: #2e9e44; }
+:is(html.bd-database, .bd-dialog) .is-colour-blue { --mark: #2b7cd3; }
+:is(html.bd-database, .bd-dialog) .is-colour-purple { --mark: #8a4fc7; }
+:is(html.bd-database, .bd-dialog) .is-colour-grey { --mark: #7a7a7a; }
+html.bd-database :is(td, input, select, textarea, .database-colour, output, button)[class*='is-colour-'],
+html.bd-database .database-data-grid tr[class*='is-colour-'] > td:not([class*='is-colour-']) { background: color-mix(in srgb, var(--mark) 26%, var(--bd-field)) !important; }
+html.bd-database .database-data-grid :is(td, tr)[class*='is-colour-'] :is(input, select, textarea, button, output) { background-color: transparent; }
 }
+/* Colours on reports, on the screen and on paper */
+:is(#bd-print, .database-paper) .report-table .is-colour-red { --mark: #d13438; }
+:is(#bd-print, .database-paper) .report-table .is-colour-amber { --mark: #e8a200; }
+:is(#bd-print, .database-paper) .report-table .is-colour-green { --mark: #2e9e44; }
+:is(#bd-print, .database-paper) .report-table .is-colour-blue { --mark: #2b7cd3; }
+:is(#bd-print, .database-paper) .report-table .is-colour-purple { --mark: #8a4fc7; }
+:is(#bd-print, .database-paper) .report-table .is-colour-grey { --mark: #7a7a7a; }
+:is(#bd-print, .database-paper) .report-table :is(td[class*='is-colour-'], tr[class*='is-colour-'] > td:not([class*='is-colour-'])) { background: color-mix(in srgb, var(--mark) 24%, #fff) !important; print-color-adjust: exact; }
 /* A report looks the same on the screen and on paper. */
 :is(#bd-print:has(.report-table), .database-paper) h1 { margin: 0; color: #5a2490; font-size: 26px; font-weight: 600; }
 :is(#bd-print, .database-paper) .report-line { margin: 2px 0 18px; color: #5b5b5b; font-size: 12px; }
