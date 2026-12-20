@@ -117,7 +117,49 @@ html.bd-window .bd-dialog .database-rule-fields { display: flex; flex-wrap: wrap
 html.bd-database :is(td, input, select, textarea, .database-colour, output, button)[class*='is-colour-'],
 html.bd-database .database-data-grid tr[class*='is-colour-'] > td:not([class*='is-colour-']) { background: color-mix(in srgb, var(--mark) 26%, var(--bd-field)) !important; }
 html.bd-database .database-data-grid :is(td, tr)[class*='is-colour-'] :is(input, select, textarea, button, output) { background-color: transparent; }
+html.bd-database .database-inner { margin: 0 24px 22px; border: 1px solid var(--bd-rule); border-radius: 6px; overflow: hidden; }
+html.bd-database .database-inner > h3 { margin: 0; padding: 9px 14px; color: var(--bd-ink2); background: var(--bd-tint); border-bottom: 1px solid var(--bd-rule); font-size: 14px; font-weight: 600; }
+html.bd-database .database-inner > .database-problem { padding: 14px; }
+html.bd-database .database-inner .database-form-area { padding: 0; background: none; }
+html.bd-database .database-inner .database-form-page { max-width: none; border: 0; border-radius: 0; box-shadow: none; }
+html.bd-database .database-inner .database-form-fields { padding: 16px 14px; }
+html.bd-database .database-inner .database-form-buttons { padding: 0 14px 16px; }
+html.bd-database .database-inner .database-inner { margin: 0 14px 14px; }
+html.bd-database .database-chart { margin: 0 24px 22px; }
+html.bd-database .database-part { margin: 0 0 12px; padding: 10px 12px 2px; background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 6px; }
+html.bd-database .database-part-head { display: flex; align-items: center; justify-content: space-between; min-height: 26px; margin-bottom: 6px; font-size: 13px; }
+html.bd-database .database-part-add { display: flex; flex-wrap: wrap; gap: 8px; }
+html.bd-database .database-settings textarea { box-sizing: border-box; width: 100%; margin: 0 0 8px; padding: 7px 9px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 4px; font: inherit; }
+html.bd-database .database-settings p { color: var(--bd-quiet); font-size: 12.5px; }
+html.bd-database .database-nav-form { display: flex; flex: 1; flex-flow: row wrap; align-content: stretch; min-width: 0; min-height: 0; background: var(--bd-desk); }
+html.bd-database .database-nav-form > h2 { flex: 0 0 100%; box-sizing: border-box; margin: 0; padding: 12px 22px; color: var(--bd-ink2); background: var(--bd-tint); border-bottom: 1px solid var(--bd-rule); font-size: 19px; font-weight: 600; }
+html.bd-database .database-nav-form { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); }
+html.bd-database .database-nav-form:not(:has(> h2)) { grid-template-rows: auto minmax(0, 1fr); }
+html.bd-database .database-nav-form.is-left { grid-template: auto minmax(0, 1fr) / 190px minmax(0, 1fr); }
+html.bd-database .database-nav-form.is-left:not(:has(> h2)) { grid-template-rows: minmax(0, 1fr); }
+html.bd-database .database-nav-form.is-left > h2 { grid-column: 1 / -1; }
+html.bd-database .database-nav-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 6px 14px 0; background: var(--bd-bar); border-bottom: 1px solid var(--bd-rule); }
+html.bd-database .database-nav-form.is-left .database-nav-tabs { flex-flow: column nowrap; padding: 10px 0; overflow: auto; border-right: 1px solid var(--bd-rule); border-bottom: 0; }
+html.bd-database .database-nav-tabs button { min-height: 0; height: 34px; margin: 0; padding: 0 16px; color: var(--bd-ink2); background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
+html.bd-database .database-nav-tabs button:hover { background: var(--bd-hover); }
+html.bd-database .database-nav-tabs button[aria-selected='true'] { color: var(--bd-accent2); border-bottom-color: var(--bd-accent2); font-weight: 600; }
+html.bd-database .database-nav-form.is-left .database-nav-tabs button { flex: 0 0 36px; border-bottom: 0; border-left: 3px solid transparent; }
+html.bd-database .database-nav-form.is-left .database-nav-tabs button[aria-selected='true'] { background: var(--bd-tint); border-left-color: var(--bd-accent2); }
+html.bd-database .database-nav-inside { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: auto; background: var(--bd-field); }
+html.bd-database .database-label-sheets { width: fit-content; margin: 0 auto; }
+html.bd-database .database-label-sheets .label-page { margin: 0 0 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
+html.bd-database .database-label-sheets .label-page > div { outline: 1px dashed #cfcfd6; outline-offset: -1px; }
 }
+/* Charts and labels look the same on the screen and on paper. */
+.database-chart figcaption { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.database-chart svg { display: block; width: 100%; max-width: 760px; height: auto; font-family: inherit; }
+:is(#bd-print, .database-paper) .database-chart { margin: 0 0 20px; color: #1f1f1f; break-inside: avoid; }
+#bd-print:has(.label-page) { padding: 0; }
+.label-page { box-sizing: border-box; display: grid; overflow: hidden; color: #000; background: #fff; line-height: 1.25; break-after: page; }
+.label-page:last-child { break-after: auto; }
+.label-page > div { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 1.5mm 3.5mm; overflow: hidden; }
+.label-page.has-lines > div { outline: .2mm solid #777; outline-offset: -.1mm; }
+.label-page span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Colours on reports, on the screen and on paper */
 :is(#bd-print, .database-paper) .report-table .is-colour-red { --mark: #d13438; }
 :is(#bd-print, .database-paper) .report-table .is-colour-amber { --mark: #e8a200; }

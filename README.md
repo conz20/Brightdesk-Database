@@ -94,6 +94,10 @@ The installer build compiles the pinned `vocal-fast-rs` CPU runtime and the matc
 - **Input masks** (Design view): phone numbers, postcodes, business numbers and your own patterns, such as `(00) 0000 0000`. The brackets and spaces fill in while you type.
 - **Validation rules:** what a field has to fit, with your own message, and a rule for the whole record, such as `[Start]<=[End]`. Records from before the rule stay as they are, and Database says how many do not fit yet.
 - **Colour rules** (Home, Colour rules): give a box or a whole record a colour when it fits a rule. Colours show in tables, queries, forms, reports and PDF files.
+- **Forms inside forms** (a form in Design view, Add a form): show the orders of a customer on the customer's form, one at a time, and add new ones there. A form can show only what belongs to the record, or every record.
+- **Charts on forms and reports:** columns, bars, a line or a pie, with a sum, average, count, smallest or largest. A chart on a form can show one record's own numbers. Dates can be put together by month, quarter or year.
+- **Navigation forms** (Create, Navigation): tabs across the top or down the left that open your forms, reports and queries in one place. Any form can open by itself when the database opens.
+- **Mailing labels** (Create, Labels): names and addresses on seven sizes of A4 and US Letter label sheets. Choose the words, skip labels that are used already, and print or save a PDF at the real size.
 - **Macros** (Create, Macro): steps that are done one after the other, such as open a form, ask a question, run a query or save a PDF. Run one yourself, from a button on an entry form, or when the database opens.
 - **Attachment fields** keep files with a record, up to 25 MB each. They stay on this computer.
 - **Open Access files** (External Data): bring in the tables of an .accdb or .mdb file, one or all at once, with the kind of each column. Forms, reports, links between tables, pictures and files inside it are not brought in, and the Access file is not changed.

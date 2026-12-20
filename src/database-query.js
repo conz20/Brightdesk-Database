@@ -654,6 +654,56 @@
     };
   }
 
+  /* ---------- charts ---------- */
+  const MOST_GROUPS = 60;
+  // One number for each group of records, in order. With a link it only counts what belongs to one record.
+  function chart(db, { source, group, value, total: kind = 'count', by = '', link = '' }, { record = '', ...options } = {}) {
+    if (!group) throw new Error('Choose what the chart is grouped by.');
+    const item = sourceOf(db, source);
+    const found = run(db, item, options);
+    const from = found.columns.findIndex(column => column.key === group);
+    const of = kind === 'count' && !value ? from : found.columns.findIndex(column => column.key === value);
+    if (from < 0 || of < 0) throw new Error('Choose the fields of this chart again. One of them is not there.');
+    const field = found.columns[of].field;
+    if (kind !== 'count' && !isNumber(field)) throw new Error(`${found.columns[of].caption} is not a number. Choose Count, or another field.`);
+    const table = link && record && item.table ? tableOf(db, item.table) : null;
+    const own = table && new Set(table.rows.filter(row => row.values[link] === record).map(row => row.id));
+    const groupField = found.columns[from].field;
+    const groups = new Map();
+    for (const row of found.rows) {
+      if (own && !own.has(row.id)) continue;
+      const here = row.cells[from];
+      const isDay = groupField.type === 'date' && !isBlank(here);
+      const name = isBlank(here) ? EMPTY : isDay ? partOfDate(here, by) : row.text[from];
+      if (!groups.has(name)) groups.set(name, { name, first: isDay ? name : here, values: [] });
+      groups.get(name).values.push(row.cells[of]);
+    }
+    if (groups.size > MOST_GROUPS)
+      throw new Error(`That would make ${groups.size} groups, and ${MOST_GROUPS} is the most. Group by something with fewer different values.`);
+    const rows = [...groups.values()]
+      .sort((a, b) => compare(db, groupField, a.first, b.first))
+      .map(({ name, values }) => {
+        const answer = total(values, kind) ?? 0;
+        return { name, total: answer, text: textOf(db, kind === 'count' ? COUNT : field, answer) };
+      });
+    const what = kind === 'count' ? 'Count' : `${TOTAL_WORDS[kind]} ${found.columns[of].caption}`;
+    return { rows, caption: `${what} by ${found.columns[from].caption}` };
+  }
+
+  /* ---------- forms inside forms ---------- */
+  // Whether a form shows another one, itself or further down.
+  function holds(db, outer, inner, seen = new Set()) {
+    if (outer === inner) return true;
+    if (seen.has(outer)) return false;
+    seen.add(outer);
+    const form = find(db, 'forms', outer);
+    const inside = [
+      ...(form?.parts || []).filter(part => part.kind === 'form').map(part => part.form),
+      ...(form?.nav?.tabs || []).filter(tab => tab.what?.startsWith('forms:')).map(tab => tab.what.slice(6))
+    ];
+    return inside.some(id => holds(db, id, inner, seen));
+  }
+
   /* ---------- records under a record ---------- */
   function under(db, tableId, recordId) {
     return service.linksTo(db, tableId).map(({ table, field }) => ({
@@ -681,6 +731,8 @@
     ACTIONS,
     sourceOf,
     report,
+    chart,
+    holds,
     under,
     isNumber
   });

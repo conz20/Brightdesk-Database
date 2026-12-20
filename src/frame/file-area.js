@@ -1116,7 +1116,10 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       open: own?.open ? openFile : files ? click('open-button') : product.open,
       openNote: product.openNote,
       openItems: product.openItems,
-      paper: product.paper,
+      // A product can have its own paper for some of its work only.
+      get paper() {
+        return typeof product.paper === 'function' ? product.paper() : product.paper;
+      },
       save: tools.save,
       saveAs: files && [
         {

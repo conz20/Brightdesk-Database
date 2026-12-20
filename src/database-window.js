@@ -278,6 +278,20 @@
       restore: text => ui().restore(text),
       subject: () => (objects.isOpen() ? objects.name() : ui().current()?.name || 'Database'),
       emailText: () => [onShow().headings, ...onShow().rows].map(row => row.join('\t')).join('\n'),
+      // Sheets of labels use the whole paper, so every label lands where it should.
+      paper: () => {
+        const paper = objects.labelPaper();
+        return paper ? { papers: [paper], margins: [], read: () => ({ paper, landscape: false, margins: 'none' }), write: () => {} } : null;
+      },
+      savePdf: async () => {
+        const result = await window.brightdesk.exportPdf({
+          title: objects.isOpen() ? objects.name() : ui().current()?.name || 'Database',
+          ...(objects.labelPaper() ? { wholePaper: objects.labelPaper() } : {})
+        });
+        if (result?.canceled === true) return false;
+        frame.showMessage('PDF saved');
+        return true;
+      },
       printed: () =>
         (objects.isOpen() && objects.printed()) || [
           make('h1', { text: objects.isOpen() ? objects.name() : ui().current().name }),

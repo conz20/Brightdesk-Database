@@ -72,8 +72,9 @@ window.BrightdeskDatabaseObjects = (() => {
         button.addEventListener('click', action);
         return button;
       },
-      remove(caption, action) {
-        const button = make('button', { type: 'button', className: 'database-x', title: caption }, [window.BrightdeskFrameIcons.createIcon('close', 14)]);
+      remove(caption, drawing, action) {
+        if (!action) return kit.remove(caption, 'close', drawing);
+        const button = make('button', { type: 'button', className: 'database-x', title: caption }, [window.BrightdeskFrameIcons.createIcon(drawing, 14)]);
         button.setAttribute('aria-label', caption);
         button.addEventListener('click', action);
         return button;
@@ -114,6 +115,11 @@ window.BrightdeskDatabaseObjects = (() => {
         return true;
       },
       macros: () => kit.db().macros || [],
+      // One form can be the first thing people see.
+      startTick: () =>
+        kit.tick('Open this form when the database opens', item().start === true, start =>
+          change(db => ({ ...db, forms: db.forms.map(other => ({ ...other, start: start && other.id === open.id })) }))
+        ),
       runMacro: id => screens.macros.run(query.find(kit.db(), 'macros', id))
     };
     const screens = {
@@ -154,7 +160,7 @@ window.BrightdeskDatabaseObjects = (() => {
     function start(kind, more = {}) {
       const table = ui().current();
       const fields = table.fields.filter(field => !field.system);
-      if (kind !== 'queries' && kind !== 'macros' && !fields.length) return say(`Add a field to ${table.name} first`);
+      if (kind !== 'queries' && kind !== 'macros' && !more.item?.nav && !fields.length) return say(`Add a field to ${table.name} first`);
       const id = crypto.randomUUID();
       const from = open?.kind === 'queries' ? item() : null;
       const word = { queries: 'query', forms: 'form', reports: 'report', macros: 'macro' }[kind];
@@ -170,24 +176,26 @@ window.BrightdeskDatabaseObjects = (() => {
           ...more.item
         }),
         macros: () => ({ steps: [] }),
-        forms: () => ({
-          table: table.id,
-          title: table.name,
-          hidden: [],
-          across: 1,
-          under: true
-        }),
+        forms: () =>
+          more.item || {
+            table: table.id,
+            title: table.name,
+            hidden: [],
+            across: 1,
+            under: true
+          },
         reports: () => ({
           source: from ? `queries:${from.id}` : `tables:${table.id}`,
           title: from ? from.name : table.name,
           group: '',
           totals: {},
           hidden: [],
-          details: true
+          details: true,
+          ...more.item
         })
       }[kind]();
       if (!change(db => query.keep(db, kind, { name, ...first }, { id }))) return undefined;
-      show(kind, id, kind === 'queries');
+      show(kind, id, kind === 'queries' || more.design === true);
       return more.after?.();
     }
     async function rename() {
@@ -205,6 +213,12 @@ window.BrightdeskDatabaseObjects = (() => {
       const { name } = item();
       const used = kind === 'queries' && (kit.db().reports || []).find(report => report.source === `queries:${id}`);
       if (used) return say(`${used.name} uses this query. Delete that report first`);
+      const holder = (kit.db().forms || []).find(
+        form =>
+          form.id !== id &&
+          (form.parts?.some(part => part.form === id || part.source === `${kind}:${id}`) || form.nav?.tabs?.some(tab => tab.what === `${kind}:${id}`))
+      );
+      if (holder) return say(`${holder.name} shows this. Take it out of that form first`);
       const macro = (kit.db().macros || []).find(other => other.steps?.some(step => step.what === id));
       if (macro) return say(`${macro.name} uses this. Change that macro first`);
       if (!window.confirm(`Delete ${name}? Your records stay as they are.`)) return;
@@ -334,6 +348,43 @@ window.BrightdeskDatabaseObjects = (() => {
               hint: 'One field down the side, one across the top, and a number where they meet'
             }
           );
+        if (kind === 'forms')
+          large(
+            toolbar.lastElementChild.firstElementChild,
+            'board',
+            'Navigation',
+            () => {
+              const tabs = ['forms', 'reports'].flatMap(of =>
+                (kit.db()[of] || []).filter(other => !other.nav).map(other => ({ what: `${of}:${other.id}`, caption: '' }))
+              );
+              start('forms', { word: 'menu', design: true, item: { title: kit.db().name, nav: { side: 'top', tabs: tabs.slice(0, 8) } } });
+            },
+            { hint: 'Tabs that open your forms, reports and queries in one place' }
+          );
+        if (kind === 'reports')
+          large(
+            toolbar.lastElementChild.firstElementChild,
+            'grid',
+            'Labels',
+            () =>
+              start('reports', {
+                word: 'labels',
+                design: true,
+                item: {
+                  labels: {
+                    sheet: 'a4-21',
+                    size: 11,
+                    text: window.BrightdeskDatabaseLabels.first(
+                      ui()
+                        .current()
+                        .fields.filter(field => !field.system && field.type !== 'attachment')
+                        .map(field => ({ caption: field.name }))
+                    )
+                  }
+                }
+              }),
+            { hint: 'Addresses or names on sheets of sticky labels' }
+          );
         if (kind === 'queries')
           large(
             toolbar.lastElementChild.firstElementChild,
@@ -354,11 +405,19 @@ window.BrightdeskDatabaseObjects = (() => {
 
     return {
       // Macros that are marked to run when the database opens.
-      begin: () =>
+      begin() {
+        const first = (kit.db().forms || []).find(form => form.start);
+        if (first) show('forms', first.id);
         kit
           .macros()
           .filter(macro => macro.start && macro.steps?.length)
-          .forEach(macro => void screens.macros.run(macro)),
+          .forEach(macro => void screens.macros.run(macro));
+      },
+      // The paper of a sheet of labels, or nothing for everything else.
+      labelPaper: () => {
+        const labels = open?.kind === 'reports' && item()?.labels;
+        return labels ? (window.BrightdeskDatabaseLabels.SHEETS[labels.sheet]?.paper ?? 'A4') : null;
+      },
       isOpen: () => open !== null,
       close,
       arrange,

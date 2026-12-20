@@ -76,16 +76,135 @@ window.BrightdeskDatabaseReportScreen = (() => {
           className: 'report-line',
           text: `${new Date().toLocaleDateString(undefined, { dateStyle: 'long' })} · ${report.count} ${report.count === 1 ? 'record' : 'records'}`
         }),
-        make('table', { className: 'report-table' }, [
-          make('thead', {}, [
-            line(
-              report.columns.map(column => column.caption),
-              'th'
+        ...drawCharts(),
+        ...(item().list === false && spots().length
+          ? []
+          : [
+              make('table', { className: 'report-table' }, [
+                make('thead', {}, [
+                  line(
+                    report.columns.map(column => column.caption),
+                    'th'
+                  )
+                ]),
+                ...bodies,
+                ...foot
+              ])
+            ])
+      ];
+    }
+
+    /* ---------- labels ---------- */
+    const { lay, SHEETS, PAPERS, captionOf } = window.BrightdeskDatabaseLabels;
+    function drawLabels(found) {
+      const { sheet, pages } = found;
+      const { align = 'left', size = 11, outline } = item().labels;
+      const [width, height] = PAPERS[sheet.paper];
+      if (!pages.length) return [make('p', { className: 'database-problem', text: 'There is nothing to put on a label yet. Write the words in Design view.' })];
+      return pages.map(page => {
+        const paper = make(
+          'section',
+          { className: `label-page${outline ? ' has-lines' : ''}` },
+          page.map(lines =>
+            make(
+              'div',
+              {},
+              (lines || []).map(text => make('span', { text }))
             )
-          ]),
-          ...bodies,
-          ...foot
-        ])
+          )
+        );
+        Object.assign(paper.style, {
+          width: `${width}mm`,
+          height: `${height - 0.3}mm`,
+          padding: `${sheet.top}mm 0 0 ${sheet.left}mm`,
+          gridTemplateColumns: `repeat(${sheet.across}, ${sheet.width}mm)`,
+          gridTemplateRows: `repeat(${sheet.down}, ${sheet.height}mm)`,
+          columnGap: `${sheet.gap}mm`,
+          fontSize: `${size}pt`,
+          textAlign: align
+        });
+        return paper;
+      });
+    }
+    function labelSettings(columns) {
+      const { labels } = item();
+      const set = patch => keepItem({ labels: { ...labels, ...patch } });
+      const text = make('textarea', { rows: 5, value: labels.text || '', spellcheck: false });
+      text.setAttribute('aria-label', 'Words on every label');
+      text.addEventListener('change', () => set({ text: text.value }));
+      const add = kit.select('Put in a field', [['', 'Put in a field…'], ...columns.map(column => [column.caption, column.caption])], '', caption => {
+        if (!caption) return;
+        text.setRangeText(`[${caption}]`, text.selectionStart, text.selectionEnd, 'end');
+        set({ text: text.value });
+      });
+      const whole = (caption, name, most) =>
+        kit.row(
+          caption,
+          kit.box(caption, labels[name] || '', value => set({ [name]: Math.max(0, Math.min(most, Math.floor(Number(value) || 0))) }), {
+            inputMode: 'numeric',
+            placeholder: name === 'copies' ? '1' : '0'
+          })
+        );
+      return [
+        kit.row(
+          'Sheet of labels',
+          kit.select(
+            'Sheet of labels',
+            Object.keys(SHEETS).map(id => [id, captionOf(id)]),
+            labels.sheet,
+            sheet => set({ sheet })
+          )
+        ),
+        kit.row('Words on every label', text),
+        add,
+        make('p', { text: 'Lines that stay empty are left out.' }),
+        kit.row(
+          'Size of the words',
+          kit.select(
+            'Size of the words',
+            [7, 8, 9, 10, 11, 12, 14, 16, 18, 22].map(size => [String(size), `${size} points`]),
+            String(labels.size || 11),
+            size => set({ size: Number(size) })
+          )
+        ),
+        kit.row(
+          'Place',
+          kit.select(
+            'Place of the words',
+            [
+              ['left', 'Left'],
+              ['center', 'Centre']
+            ],
+            labels.align || 'left',
+            align => set({ align })
+          )
+        ),
+        whole('Labels already used on the first sheet', 'skip', SHEETS[labels.sheet].across * SHEETS[labels.sheet].down - 1),
+        whole('Labels for each record', 'copies', 100),
+        kit.tick('Print a thin line around every label', labels.outline === true, outline => set({ outline })),
+        make('p', { text: 'Print on plain paper first and hold it behind a sheet of labels. Choose actual size in your printer’s own window.' })
+      ];
+    }
+
+    /* ---------- charts ---------- */
+    const parts = window.BrightdeskDatabaseFormParts;
+    const spots = () => item().charts || [];
+    const drawCharts = () => spots().map(spec => parts.drawChart(kit, spec, { isPaper: true, answers }));
+    function chartsSettings() {
+      const set = (index, patch) => keepItem({ charts: spots().map((spec, at) => (at === index ? { ...spec, ...patch } : spec)) });
+      return [
+        make('h3', { text: 'Charts on this report' }),
+        ...spots().map((spec, index) =>
+          make('div', { className: 'database-part' }, [
+            make('div', { className: 'database-part-head' }, [
+              make('b', { text: `Chart ${index + 1}` }),
+              kit.remove(`Remove chart ${index + 1}`, () => keepItem({ charts: spots().filter(other => other !== spec) }))
+            ]),
+            ...parts.chartSettings(kit, spec, patch => set(index, patch), `chart ${index + 1}`)
+          ])
+        ),
+        kit.button('Add a chart', () => keepItem({ charts: [...spots(), parts.firstChart(kit, item().source)] })),
+        ...(spots().length ? [kit.tick('Show the records as well', item().list !== false, list => keepItem({ list }))] : [])
       ];
     }
 
@@ -96,7 +215,7 @@ window.BrightdeskDatabaseReportScreen = (() => {
         ...queries.filter(other => !query.isChange(other)).map(other => [`queries:${other.id}`, `${other.name} (query)`])
       ];
       const settings = make('aside', { className: 'database-settings' }, [
-        make('h3', { text: 'Report design' }),
+        make('h3', { text: item().labels ? 'Label design' : 'Report design' }),
         kit.row(
           'Title',
           kit.box('Title of the report', item().title, title => keepItem({ title }))
@@ -117,6 +236,10 @@ window.BrightdeskDatabaseReportScreen = (() => {
         }).columns;
       } catch (error) {
         settings.append(make('p', { text: error.message }));
+        return settings;
+      }
+      if (item().labels) {
+        settings.append(...labelSettings(columns));
         return settings;
       }
       const hidden = item().hidden || [];
@@ -143,6 +266,7 @@ window.BrightdeskDatabaseReportScreen = (() => {
           ])
         );
       }
+      settings.append(...chartsSettings());
       return settings;
     }
 
@@ -161,6 +285,17 @@ window.BrightdeskDatabaseReportScreen = (() => {
             kit.button('Answer and show', () => void askAll(), 'primary')
           ])
         );
+        return;
+      }
+      if (item().labels) {
+        try {
+          const source = query.sourceOf(kit.db(), item().source);
+          const found = lay(query.run(kit.db(), source, { answers }), item().labels);
+          last = { labels: found, count: found.pages.flat().filter(Boolean).length };
+          area.append(make('div', { className: 'database-label-sheets' }, drawLabels(found)));
+        } catch (error) {
+          area.append(make('p', { className: 'database-problem', text: error.message }));
+        }
         return;
       }
       try {
@@ -182,13 +317,26 @@ window.BrightdeskDatabaseReportScreen = (() => {
         const out = frame.group(toolbar, 'Output');
         frame.large(out, 'export', 'Save as PDF', () => void frame.savePdf());
       },
-      count: () => (last ? `Records: ${last.count}` : ''),
+      count: () =>
+        !last
+          ? ''
+          : last.labels
+            ? `Labels: ${last.count} on ${last.labels.pages.length} ${last.labels.pages.length === 1 ? 'sheet' : 'sheets'}`
+            : `Records: ${last.count}`,
       table: () =>
-        last && {
-          headings: [...(last.groupCaption ? [last.groupCaption] : []), ...last.columns.map(column => column.caption)],
-          rows: last.groups.flatMap(group => group.rows.map(row => [...(last.groupCaption ? [group.caption] : []), ...row]))
-        },
-      printed: () => (last ? drawPaper(last) : [make('h1', { text: item().name })])
+        last?.labels
+          ? {
+              headings: ['Label'],
+              rows: last.labels.pages
+                .flat()
+                .filter(Boolean)
+                .map(lines => [lines.join(', ')])
+            }
+          : last && {
+              headings: [...(last.groupCaption ? [last.groupCaption] : []), ...last.columns.map(column => column.caption)],
+              rows: last.groups.flatMap(group => group.rows.map(row => [...(last.groupCaption ? [group.caption] : []), ...row]))
+            },
+      printed: () => (last?.labels ? drawLabels(last.labels) : last ? drawPaper(last) : [make('h1', { text: item().name })])
     };
   }
 
