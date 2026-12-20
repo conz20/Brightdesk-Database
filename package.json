@@ -16,9 +16,9 @@
     "start": "electron .",
     "test": "node --test",
     "dist": "npm run verify:licenses && electron-builder --publish never",
-    "dist:win": "npm run verify:licenses && electron-builder --win nsis --x64 --publish never",
-    "dist:mac": "npm run verify:licenses && electron-builder --mac dmg pkg zip --universal --publish never",
-    "dist:linux": "npm run verify:licenses && electron-builder --linux AppImage deb --x64 --publish never",
+    "dist:win": "npm run verify:licenses && node scripts/build-app.js database win",
+    "dist:mac": "npm run verify:licenses && node scripts/build-app.js database mac",
+    "dist:linux": "npm run verify:licenses && node scripts/build-app.js database linux",
     "release": "npm run verify:licenses && electron-builder --publish never",
     "verify:licenses": "node scripts/verify-licenses.js",
     "postinstall": "npm run verify:licenses",
@@ -80,7 +80,8 @@
     "dist:product:mac": "node scripts/build-app.js database mac",
     "verify:product:mac": "node scripts/verify-standalone-apps.js mac release/apps database",
     "dist:product:linux": "node scripts/build-app.js database linux",
-    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps database"
+    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps database",
+    "verify:voice-native": "node scripts/verify-native-voice-runtime.js"
   },
   "dependencies": {
     "docx": "9.16.2",
@@ -92,7 +93,8 @@
     "mdb-reader": "3.2.2",
     "nspell": "2.1.5",
     "pptxgenjs": "4.0.1",
-    "sherpa-onnx": "2.0.4"
+    "sherpa-onnx": "2.0.4",
+    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d"
   },
   "devDependencies": {
     "electron": "45.8.0",

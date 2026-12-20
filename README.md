@@ -62,6 +62,14 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Updates and removal:** The approved product version and feature scope must remain aligned across all operating systems. Update packages must come from the same tested release. Native installation and removal controls can differ by operating system, but the expected outcome is consistent: remove the product without silently deleting local project data. Do not claim update, upgrade or uninstall verification for an operating system until its native workflow has passed.
 
+## Local voice conversion
+
+Brightdesk Database integrates the shared Brightdesk Voice local conversion manager through a trusted Electron main/preload boundary. The sidebar opens a dedicated manager window where users can import a compatible local VFRM voice bundle, review its source and licence details, confirm their rights to use the model and source voice, select microphone/speaker devices, and start or stop on-device conversion. Raw audio remains in the native host; it is not passed through renderer IPC or uploaded to a service.
+
+The installer build compiles the pinned `vocal-fast-rs` CPU runtime and the matching oneDNN THREADPOOL library, then stages the executable, dynamic library, SHA-256 manifest and legal notices as native resources. No voice-model weights are bundled. Imported model assets have their own licence and consent requirements; the runtime source licences do not grant rights to those assets.
+
+**Rollout status:** this integration is on a draft feature branch and is not yet part of a released installer. The exact Linux native installer build and Windows/macOS package verification must pass before the feature is enabled in a release. See the [shared Brightdesk Voice integration PR](https://github.com/conz20/Brightdesk-Voice/pull/68) for the native engine and cross-platform acceptance gates.
+
 ## The Database window
 
 - Work in the Database window: Home, Create, External Data, Table Fields, View and Help tabs, the list of tables, a datasheet you can type in, and a side pane for new records and fields.
