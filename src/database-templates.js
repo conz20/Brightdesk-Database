@@ -1,9 +1,10 @@
-// Ready-made databases: tables, links, forms, queries and reports that are ready to fill in. They hold no records.
+// Ready-made databases: tables, links, forms, queries and reports that are ready to fill in. They hold example records when those are asked for.
 ((root, factory) => {
-  const api = factory();
+  const examples = typeof module === 'object' && module.exports ? require('./database-examples') : root.BrightdeskDatabaseExamples;
+  const api = factory(examples);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.BrightdeskDatabaseTemplates = api;
-})(typeof window === 'undefined' ? globalThis : window, () => {
+})(typeof window === 'undefined' ? globalThis : window, examples => {
   'use strict';
 
   // A field is [name, kind, more]. The kind "list" has choices, "link" names its table, and "sum" is a calculation.
@@ -29,6 +30,10 @@
       id: 'contacts',
       name: 'Contacts',
       about: 'People and companies, with a list of every call and meeting',
+      group: 'People',
+      more: 'Keep people and companies together with every call, letter and meeting you had with them.',
+      inside: ['Contacts and calls, linked together', 'Who to call back this week', 'A contact list and address labels'],
+      words: 'crm customers',
       tables: [
         [
           'Contacts',
@@ -77,6 +82,10 @@
       id: 'orders',
       name: 'Customers and orders',
       about: 'Customers, products, orders and the lines of every order',
+      group: 'Business',
+      more: 'Customers, products and orders in one place. Every order adds up by itself.',
+      inside: ['Four linked tables with a form for each', 'Orders not paid and sales by product', 'Reports and customer labels'],
+      words: 'sales shop invoice',
       tables: [
         ['Customers', [['Name', 'text', { required: true }], PHONE, EMAIL, ...ADDRESS, NOTES]],
         ['Products', [['Product', 'text', { required: true }], ['Code', 'text'], ['Price', 'currency', least(0)], ['Available', 'checkbox'], NOTES]],
@@ -130,6 +139,10 @@
       id: 'stock',
       name: 'Stock',
       about: 'What is on the shelf, who supplies it, and what comes in and goes out',
+      group: 'Business',
+      more: 'Know what is on the shelf, who supplies it, and what comes in and goes out.',
+      inside: ['Items, suppliers and stock changes', 'What has run out and the value by supplier', 'A stock list and shelf labels'],
+      words: 'inventory warehouse',
       tables: [
         ['Suppliers', [['Supplier', 'text', { required: true }], ['Contact', 'text'], PHONE, EMAIL, ['Website', 'url'], NOTES]],
         [
@@ -165,6 +178,10 @@
       id: 'assets',
       name: 'Equipment',
       about: 'Equipment, who has it, and when it was serviced',
+      group: 'Business',
+      more: 'Know what equipment you have, who has it and when it was last serviced.',
+      inside: ['People, equipment and service', 'Service due next month', 'Lists with costs'],
+      words: 'equipment maintenance',
       tables: [
         ['People', [['Name', 'text', { required: true }], ['Team', 'text'], PHONE, EMAIL]],
         [
@@ -211,6 +228,10 @@
       id: 'projects',
       name: 'Projects and tasks',
       about: 'Projects, the tasks in them, and the hours they took',
+      group: 'Work',
+      more: 'Follow projects, the tasks in them and the hours they took.',
+      inside: ['Projects, tasks and hours', 'What is due this week', 'Hours by person and by task'],
+      words: 'tasks time',
       tables: [
         [
           'Projects',
@@ -263,6 +284,10 @@
       id: 'members',
       name: 'Members and payments',
       about: 'A club: its members, what they pay, and who came',
+      group: 'People',
+      more: 'For a club or a team: the members, what they pay and who came.',
+      inside: ['Members, payments and visits', 'Who paid this year', 'Payment report and address labels'],
+      words: 'club association membership',
       tables: [
         [
           'Members',
@@ -302,6 +327,10 @@
       id: 'event',
       name: 'Event and guests',
       about: 'Guests, their answers, tables, food and what is left to do',
+      group: 'Events',
+      more: 'Guests and their answers, tables, food, costs and what is left to do.',
+      inside: ['Guests, costs and things to do', 'Who has not answered yet', 'Guests by table and invitation labels'],
+      words: 'wedding party guests',
       tables: [
         [
           'Guests',
@@ -356,6 +385,10 @@
       id: 'library',
       name: 'Lending library',
       about: 'Books or other things, who borrowed them, and when they come back',
+      group: 'People',
+      more: 'Lend books or other things, and know who has them and when they come back.',
+      inside: ['Titles, borrowers and loans', 'What is out now', 'Titles by subject'],
+      words: 'books loans',
       tables: [
         ['Borrowers', [['Name', 'text', { required: true }], PHONE, EMAIL, NOTES]],
         [
@@ -378,6 +411,10 @@
       id: 'students',
       name: 'Students and classes',
       about: 'Students, classes, who is in which class, and marks',
+      group: 'School',
+      more: 'Students, classes, who is in which class, and their marks.',
+      inside: ['Four linked tables with a form for each', 'Average marks', 'Class lists and mark reports'],
+      words: 'school teacher grades',
       tables: [
         ['Students', [['Name', 'text', { required: true }], ['Born', 'date'], ['Parent or carer', 'text'], PHONE, EMAIL, NOTES]],
         [
@@ -426,6 +463,10 @@
       id: 'home',
       name: 'Home inventory',
       about: 'What you own, room by room, for insurance or a move',
+      group: 'Home',
+      more: 'Write down what you own, room by room, for insurance or for a move.',
+      inside: ['Rooms and the things in them', 'What it cost and what it is worth now', 'Space for photos and receipts'],
+      words: 'insurance belongings',
       tables: [
         ['Rooms', [['Room', 'text', { required: true }], NOTES]],
         [
@@ -451,6 +492,10 @@
       id: 'recipes',
       name: 'Recipes',
       about: 'Recipes and their ingredients',
+      group: 'Home',
+      more: 'Keep your recipes with their ingredients, and find out what you can cook.',
+      inside: ['Recipes and ingredients', 'Favourites', 'What can I make with this?'],
+      words: 'cooking food',
       tables: [
         [
           'Recipes',
@@ -476,6 +521,10 @@
       id: 'jobs',
       name: 'Job search',
       about: 'Jobs you applied for, interviews, and what comes next',
+      group: 'Work',
+      more: 'Follow the jobs you applied for, the interviews and what comes next.',
+      inside: ['Employers, applications and interviews', 'Your next steps, by date', 'Applications by stage'],
+      words: 'career applications',
       tables: [
         ['Employers', [['Employer', 'text', { required: true }], ['Website', 'url'], ['Contact', 'text'], PHONE, EMAIL, NOTES]],
         [
@@ -507,7 +556,7 @@
     }
   ];
 
-  function build(id, { service, query }) {
+  function build(id, { service, query, withExamples = false }) {
     const template = TEMPLATES.find(other => other.id === id);
     if (!template) throw new Error('That template is not there.');
     const key = () => globalThis.crypto.randomUUID();
@@ -553,6 +602,7 @@
             line
           }))
       );
+    if (withExamples) db = examples.addTo(db, template, { service, idOf: (table, field) => (field ? fieldOf(table, field) : tables.get(table)) });
     const tabs = [];
     const keep = (kind, item) => {
       const id = key();
@@ -636,5 +686,12 @@
     return db;
   }
 
-  return Object.freeze({ TEMPLATES, build });
+  // What the New page shows. "source" is what a picture is compared with.
+  const items = Object.freeze(TEMPLATES.map(({ id, name, group, more, inside, words }) => ({ id, name, group, about: more, inside, words, pictures: 1 })));
+  const source = id => {
+    const { group, more, inside, words, about, ...rest } = TEMPLATES.find(item => item.id === id);
+    return { ...rest, examples: examples.ROWS[id] };
+  };
+
+  return Object.freeze({ TEMPLATES, items, source, build });
 });
