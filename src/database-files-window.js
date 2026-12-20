@@ -219,6 +219,7 @@ window.BrightdeskDatabaseFilesWindow = (() => {
     }
     function chooseTemplate() {
       let chosen = null;
+      const tick = make('input', { type: 'checkbox', checked: true });
       const box = dialog({
         title: 'Start with a ready-made database',
         content: [
@@ -226,7 +227,11 @@ window.BrightdeskDatabaseFilesWindow = (() => {
             'div',
             { className: 'database-templates' },
             templates.TEMPLATES.map(({ id, name, about }) => {
-              const tile = make('button', { type: 'button' }, [frame.icon('database', 22), make('b', { text: name }), make('span', { text: about })]);
+              const tile = make('button', { type: 'button' }, [
+                window.BrightdeskTemplateGallery.small(id),
+                make('b', { text: name }),
+                make('span', { text: about })
+              ]);
               tile.addEventListener('click', () => {
                 chosen = id;
                 box.close();
@@ -236,12 +241,13 @@ window.BrightdeskDatabaseFilesWindow = (() => {
           ),
           make('p', {
             className: 'database-rules-help',
-            text: 'Tables, forms, queries and reports are ready, and there are no records in them. The database you have open now stays under Recent.'
-          })
+            text: 'Tables, forms, queries and reports are ready. The database you have open now stays under Recent.'
+          }),
+          make('label', { className: 'database-templates-tick' }, [tick, 'With a few example records'])
         ]
       });
       box.classList.add('database-wide');
-      box.addEventListener('close', () => chosen && void change(() => templates.build(chosen, { service, query })));
+      box.addEventListener('close', () => chosen && void change(() => templates.build(chosen, { service, query, withExamples: tick.checked })));
     }
 
     /* ---------- database files ---------- */
@@ -508,6 +514,16 @@ window.BrightdeskDatabaseFilesWindow = (() => {
       manageLinks,
       rename,
       hasLinks: () => linkedTables().length > 0,
+      // The ready-made databases on the New page.
+      ready: {
+        items: templates.items,
+        build: (id, { examples }) => templates.build(id, { service, query, withExamples: examples }),
+        examples: 'With a few example records',
+        note: 'The picture shows what opens. You can change everything, and delete the examples when you no longer need them.',
+        shape: '3 / 2',
+        width: 250,
+        first: 4
+      },
       // What the File area needs to keep several databases.
       documents: {
         store: STORE,

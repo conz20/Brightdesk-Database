@@ -320,6 +320,7 @@
         { caption: 'New table', drawing: 'pages', pick: newTable },
         { caption: 'Table from a file', drawing: 'file', pick: () => void importFile() }
       ],
+      templates: whole.ready,
       exportCaption: 'Save as CSV…',
       exportFile: exportShown,
       read: () => ui().read(),

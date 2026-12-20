@@ -1,0 +1,50 @@
+{
+  "contacts": {
+    "made": "446439224d1900c0",
+    "pictures": 1
+  },
+  "orders": {
+    "made": "835f0fc4fe4f1ccf",
+    "pictures": 1
+  },
+  "stock": {
+    "made": "03508b9f7357aab9",
+    "pictures": 1
+  },
+  "assets": {
+    "made": "a89382866a7f0c8e",
+    "pictures": 1
+  },
+  "projects": {
+    "made": "d6134b6164c18d90",
+    "pictures": 1
+  },
+  "members": {
+    "made": "200817dcf8b49e13",
+    "pictures": 1
+  },
+  "event": {
+    "made": "087220617e701c2c",
+    "pictures": 1
+  },
+  "library": {
+    "made": "c4224ac707b8dfb4",
+    "pictures": 1
+  },
+  "students": {
+    "made": "fd9bb39da77b3048",
+    "pictures": 1
+  },
+  "home": {
+    "made": "d018fd6c0c64b357",
+    "pictures": 1
+  },
+  "recipes": {
+    "made": "0583536bd1c5f552",
+    "pictures": 1
+  },
+  "jobs": {
+    "made": "4fdc4bd43eaff614",
+    "pictures": 1
+  }
+}
