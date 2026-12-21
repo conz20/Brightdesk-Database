@@ -476,9 +476,9 @@
   "Automatic updates are not configured for this build yet.": "Pembaruan otomatis belum dikonfigurasi untuk build ini.",
   "For .deb installs, update Brightdesk with your Linux package manager or install the latest .deb.": "Untuk instalasi .deb, perbarui Brightdesk dengan pengelola paket Linux Anda atau instal .deb terbaru.",
   "Checking for updates…": "Memeriksa pembaruan…",
-  "Brightdesk {blank} is available. Download it when you are ready.": "Brightdesk {blank} tersedia. Unduh saat Anda siap.",
   "Brightdesk is up to date.": "Brightdesk sudah yang terbaru.",
   "Downloading update: {blank}%": "Mengunduh pembaruan: {blank}%",
   "Update service is not configured in this build.": "Layanan pembaruan tidak dikonfigurasi di build ini.",
-  "Brightdesk {blank} and its updated app modules are ready. Restart to apply the update.": "Brightdesk {blank} dan modulnya yang diperbarui sudah siap. Mulai ulang untuk menerapkan pembaruan."
+  "Brightdesk {blank} and its updated app modules are ready. Restart to apply the update.": "Brightdesk {blank} dan modulnya yang diperbarui sudah siap. Mulai ulang untuk menerapkan pembaruan.",
+  "Brightdesk {blank} is available. Download the update when you are ready.": "Brightdesk {blank} tersedia. Unduh pembaruannya saat Anda siap."
 }

@@ -476,9 +476,9 @@
   "Automatic updates are not configured for this build yet.": "Автоматические обновления для этой сборки ещё не настроены.",
   "For .deb installs, update Brightdesk with your Linux package manager or install the latest .deb.": "Для установок .deb обновите Brightdesk с помощью диспетчера пакетов Linux или установите последний .deb.",
   "Checking for updates…": "Проверка обновлений…",
-  "Brightdesk {blank} is available. Download it when you are ready.": "Доступна версия Brightdesk {blank}. Скачайте её, когда будете готовы.",
   "Brightdesk is up to date.": "Brightdesk обновлён до последней версии.",
   "Downloading update: {blank}%": "Загрузка обновления: {blank}%",
   "Update service is not configured in this build.": "Служба обновлений в этой сборке не настроена.",
-  "Brightdesk {blank} and its updated app modules are ready. Restart to apply the update.": "Brightdesk {blank} и обновлённые модули готовы. Перезапустите, чтобы применить обновление."
+  "Brightdesk {blank} and its updated app modules are ready. Restart to apply the update.": "Brightdesk {blank} и обновлённые модули готовы. Перезапустите, чтобы применить обновление.",
+  "Brightdesk {blank} is available. Download the update when you are ready.": "Доступна версия Brightdesk {blank}. Скачайте обновление, когда будете готовы."
 }

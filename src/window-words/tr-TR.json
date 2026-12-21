@@ -476,9 +476,9 @@
   "Automatic updates are not configured for this build yet.": "Otomatik güncellemeler bu derleme için henüz yapılandırılmadı.",
   "For .deb installs, update Brightdesk with your Linux package manager or install the latest .deb.": ".deb kurulumlarında Brightdesk'i Linux paket yöneticinizle güncelleyin veya en son .deb dosyasını kurun.",
   "Checking for updates…": "Güncellemeler denetleniyor…",
-  "Brightdesk {blank} is available. Download it when you are ready.": "Brightdesk {blank} kullanılabilir. Hazır olduğunuzda indirin.",
   "Brightdesk is up to date.": "Brightdesk güncel.",
   "Downloading update: {blank}%": "Güncelleme indiriliyor: %{blank}",
   "Update service is not configured in this build.": "Güncelleme hizmeti bu derlemede yapılandırılmamış.",
-  "Brightdesk {blank} and its updated app modules are ready. Restart to apply the update.": "Brightdesk {blank} ve güncellenen modülleri hazır. Güncellemeyi uygulamak için yeniden başlatın."
+  "Brightdesk {blank} and its updated app modules are ready. Restart to apply the update.": "Brightdesk {blank} ve güncellenen modülleri hazır. Güncellemeyi uygulamak için yeniden başlatın.",
+  "Brightdesk {blank} is available. Download the update when you are ready.": "Brightdesk {blank} kullanılabilir. Hazır olduğunuzda güncellemeyi indirin."
 }

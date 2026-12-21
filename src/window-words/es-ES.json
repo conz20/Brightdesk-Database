@@ -476,9 +476,9 @@
   "Automatic updates are not configured for this build yet.": "Las actualizaciones automáticas aún no están configuradas para esta versión.",
   "For .deb installs, update Brightdesk with your Linux package manager or install the latest .deb.": "En instalaciones .deb, actualiza Brightdesk con el gestor de paquetes de Linux o instala el .deb más reciente.",
   "Checking for updates…": "Buscando actualizaciones…",
-  "Brightdesk {blank} is available. Download it when you are ready.": "Brightdesk {blank} está disponible. Descárgalo cuando quieras.",
   "Brightdesk is up to date.": "Brightdesk está actualizado.",
   "Downloading update: {blank}%": "Descargando actualización: {blank} %",
   "Update service is not configured in this build.": "El servicio de actualizaciones no está configurado en esta versión.",
-  "Brightdesk {blank} and its updated app modules are ready. Restart to apply the update.": "Brightdesk {blank} y sus módulos actualizados están listos. Reinicia para aplicar la actualización."
+  "Brightdesk {blank} and its updated app modules are ready. Restart to apply the update.": "Brightdesk {blank} y sus módulos actualizados están listos. Reinicia para aplicar la actualización.",
+  "Brightdesk {blank} is available. Download the update when you are ready.": "Brightdesk {blank} está disponible. Descarga la actualización cuando quieras."
 }

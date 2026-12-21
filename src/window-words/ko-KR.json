@@ -476,9 +476,9 @@
   "Automatic updates are not configured for this build yet.": "이 빌드에는 자동 업데이트가 아직 설정되지 않았습니다.",
   "For .deb installs, update Brightdesk with your Linux package manager or install the latest .deb.": ".deb 설치의 경우 Linux 패키지 관리자로 Brightdesk를 업데이트하거나 최신 .deb를 설치하세요.",
   "Checking for updates…": "업데이트를 확인하는 중…",
-  "Brightdesk {blank} is available. Download it when you are ready.": "Brightdesk {blank}을(를) 사용할 수 있습니다. 준비되면 다운로드하세요.",
   "Brightdesk is up to date.": "Brightdesk가 최신 상태입니다.",
   "Downloading update: {blank}%": "업데이트 다운로드 중: {blank}%",
   "Update service is not configured in this build.": "이 빌드에는 업데이트 서비스가 설정되어 있지 않습니다.",
-  "Brightdesk {blank} and its updated app modules are ready. Restart to apply the update.": "Brightdesk {blank} 및 업데이트된 모듈이 준비되었습니다. 업데이트를 적용하려면 다시 시작하세요."
+  "Brightdesk {blank} and its updated app modules are ready. Restart to apply the update.": "Brightdesk {blank} 및 업데이트된 모듈이 준비되었습니다. 업데이트를 적용하려면 다시 시작하세요.",
+  "Brightdesk {blank} is available. Download the update when you are ready.": "Brightdesk {blank}을(를) 사용할 수 있습니다. 준비되면 업데이트를 다운로드하세요."
 }

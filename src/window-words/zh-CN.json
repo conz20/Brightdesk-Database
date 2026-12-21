@@ -476,9 +476,9 @@
   "Automatic updates are not configured for this build yet.": "此版本尚未配置自动更新。",
   "For .deb installs, update Brightdesk with your Linux package manager or install the latest .deb.": "对于 .deb 安装，请使用 Linux 软件包管理器更新 Brightdesk，或安装最新的 .deb。",
   "Checking for updates…": "正在检查更新…",
-  "Brightdesk {blank} is available. Download it when you are ready.": "Brightdesk {blank} 已推出。准备好后即可下载。",
   "Brightdesk is up to date.": "Brightdesk 已是最新版本。",
   "Downloading update: {blank}%": "正在下载更新：{blank}%",
   "Update service is not configured in this build.": "此版本未配置更新服务。",
-  "Brightdesk {blank} and its updated app modules are ready. Restart to apply the update.": "Brightdesk {blank} 及其更新的模块已准备就绪。重新启动即可应用更新。"
+  "Brightdesk {blank} and its updated app modules are ready. Restart to apply the update.": "Brightdesk {blank} 及其更新的模块已准备就绪。重新启动即可应用更新。",
+  "Brightdesk {blank} is available. Download the update when you are ready.": "Brightdesk {blank} 已推出。准备好后即可下载更新。"
 }
