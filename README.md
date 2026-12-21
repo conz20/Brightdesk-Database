@@ -264,6 +264,19 @@ The standalone installer uses the native identifiers expected by Brightdesk Suit
 
 `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary rather than `npx` through a shell, so installer builds on Windows also work from folders whose paths contain spaces or shell characters. `tests/build-app-invocation.test.js` covers this.
 
+## Offline acceptance
+
+`tests/offline-acceptance.e2e.test.js` opens the real Database three times with the network turned off, each time using a new, empty profile. `tests/offline/network-recorder.js` blocks every connection the main process or any window tries to make, and writes each attempt down. Brightdesk Notes, Pages, Sheets and Decks use the same recorder. The Database-specific steps are in `tests/offline/product-steps.js`. They add a Note field to the first table, add records through New record, and search the records. The test checks that:
+
+- without a connection, the first-start agreement, a new field, a new record and installing a bundled language pack all work;
+- adding records still saves while an update check fails, and the check can be tried again without restarting;
+- after closing and reopening, all records are still there and search finds them;
+- no request carries the records, and nothing tries to reach anywhere except the official update locations. In the current run, Database made no network attempts at all.
+
+It needs a display, so `npm test` skips it. Run it with `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline` on Windows or macOS, and add `xvfb-run -a` in front on Linux. Set `BRIGHTDESK_OFFLINE_REPORT` to a folder to keep the evidence files. `.github/workflows/offline-acceptance.yml` runs it on Windows, macOS and Linux for every change to Database, and keeps the evidence for 30 days.
+
+The test runs Database from source. The installed builds have not been tested offline yet, and neither have update checks against a real release, so the offline-first status stays **Not yet evidenced** until they are.
+
 ## Local dependency folder
 
 The `.gitignore` file keeps the locally installed `node_modules/` folder out of the repository, so dependency installs never show up as untracked changes.
