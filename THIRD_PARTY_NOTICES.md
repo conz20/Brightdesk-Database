@@ -12038,18 +12038,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
-## Local voice-conversion runtime
-
-Brightdesk Voice provides optional, fully local RVC audio-to-audio conversion. Its native host and oneDNN CPU runtime are built on the target operating system and packaged under `resources/native-host/`. No voice model weights, source voices, recordings, or model downloads are bundled by Brightdesk.
-
-Runtime source: `MosRat/vocal-fast-rs` v0.4.1, pinned at commit `5ffc3637f27af1cf74f57394a81a1096106adc48` (MIT). The Brightdesk Voice source package is installed as the exact Git dependency pinned in `package.json`.
-
-CPU runtime: oneDNN 3.14.2, pinned at commit `4db284662a37cf46401655b5ee99391d9de52c00` (Apache-2.0, THREADPOOL runtime, GPU support disabled). The complete oneDNN licence and third-party program notices are shipped beside the native host as `LICENSE-ONEDNN.txt` and `THIRD-PARTY-PROGRAMS-ONEDNN.txt`.
-
-Imported voice models and their Synth, HuBERT, RMVPE, retrieval-index and training-data components have separate licences and permissions. The user must confirm the applicable model licence and source-voice permission locally before enabling conversion. The source-code licences above do not grant rights to those model assets or voices.
-
-Upstream source: https://github.com/MosRat/vocal-fast-rs/tree/5ffc3637f27af1cf74f57394a81a1096106adc48
-oneDNN source: https://github.com/uxlfoundation/oneDNN/tree/4db284662a37cf46401655b5ee99391d9de52c00
 
 ## Ready-made templates: words and figures from WordCraft
 
@@ -12079,3 +12067,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Local voice-conversion runtime
+
+Brightdesk Voice provides optional, fully local RVC audio-to-audio conversion. Its native host and oneDNN CPU runtime are built on the target operating system and packaged under `resources/native-host/`. No voice model weights, source voices, recordings, or model downloads are bundled by Brightdesk.
+
+Runtime source: `MosRat/vocal-fast-rs` v0.4.1, pinned at commit `5ffc3637f27af1cf74f57394a81a1096106adc48` (MIT). The Brightdesk Voice source package is installed as the exact Git dependency pinned in `package.json`.
+
+CPU runtime: oneDNN 3.14.2, pinned at commit `4db284662a37cf46401655b5ee99391d9de52c00` (Apache-2.0, THREADPOOL runtime, GPU support disabled). The complete oneDNN licence and third-party program notices are shipped beside the native host as `LICENSE-ONEDNN.txt` and `THIRD-PARTY-PROGRAMS-ONEDNN.txt`.
+
+Imported voice models and their Synth, HuBERT, RMVPE, retrieval-index and training-data components have separate licences and permissions. The user must confirm the applicable model licence and source-voice permission locally before enabling conversion. The source-code licences above do not grant rights to those model assets or voices.
+
+Upstream source: https://github.com/MosRat/vocal-fast-rs/tree/5ffc3637f27af1cf74f57394a81a1096106adc48
+oneDNN source: https://github.com/uxlfoundation/oneDNN/tree/4db284662a37cf46401655b5ee99391d9de52c00
