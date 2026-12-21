@@ -12,6 +12,39 @@
   // One line for each record, in the order of the fields. A link holds the first box of the record it points to.
   // Calculated fields and files are left out.
   const ROWS = {
+    studio: {
+      Members: [
+        ['Mara Olsen', 'Etchings', '0491 570 156', 'mara@example.com', day(-900), 'First week', ''],
+        ['Theo Price', 'Ceramics', '0491 570 157', 'theo@example.com', day(-620), 'Second week', 'Knows the kiln best.'],
+        ['Ines Roth', 'Posters', '0491 570 158', 'ines@example.com', day(-210), 'Third week', '']
+      ],
+      Equipment: [
+        ['Etching press', 'Back room', 'Mara Olsen', 'Sign-up sheet'],
+        ['Kiln (cone 10)', 'Yard shed', 'Theo Price', '48 hours before'],
+        ['Large-format printer', 'Office', 'Ines Roth', 'Calendar'],
+        ['Light table', 'North windows', 'Anyone', 'First come']
+      ],
+      Bookings: [
+        ['Etching press', 'Mara Olsen', day(1), 'Morning', false],
+        ['Kiln (cone 10)', 'Theo Price', day(3), 'Evening', false],
+        ['Large-format printer', 'Ines Roth', day(-2), 'Afternoon', true]
+      ]
+    },
+    timesheets: {
+      People: [
+        ['Grace Webb', 'Designer', 85, '0491 570 006', 'grace@example.com'],
+        ['Leo Hart', 'Carpenter', 70, '0491 570 156', 'leo@example.com']
+      ],
+      Jobs: [
+        ['Reception desk', 'Bright Dental', 40, 'Open'],
+        ['Shelves', 'City Library', 25, 'Waiting']
+      ],
+      Hours: [
+        ['Grace Webb', 'Reception desk', day(-3), 6, 85, 'Drawings and colours'],
+        ['Leo Hart', 'Reception desk', day(-2), 7.5, 70, 'Cut the wood'],
+        ['Leo Hart', 'Shelves', day(-1), 4, 70, 'Measured the room']
+      ]
+    },
     pipeline: {
       Companies: [
         ['Bright Dental', 'Ben Okafor', '0491 570 156', 'ben@example.com', 'https://example.com', 'Likes short emails.'],

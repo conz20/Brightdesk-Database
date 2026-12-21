@@ -62,5 +62,13 @@
   "pipeline": {
     "made": "cb9840ad1908aa55",
     "pictures": 1
+  },
+  "studio": {
+    "made": "8c14b7d2d4d899e9",
+    "pictures": 1
+  },
+  "timesheets": {
+    "made": "43e31c75c2a88d9d",
+    "pictures": 1
   }
 }

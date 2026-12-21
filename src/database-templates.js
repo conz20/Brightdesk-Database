@@ -687,6 +687,44 @@
         ['Worth by stage', 'Chances', ['Stage', 'Chance:count', 'Worth:sum', 'Expected:sum'], [], { totals: true }]
       ],
       reports: [['Chances by stage', 'Chances', 'Stage', { Worth: 'sum', Expected: 'sum' }]]
+    },
+    // Its tables and examples come from the studio handbook in WordCraft (MIT, see THIRD_PARTY_NOTICES.md).
+    {
+      id: 'studio',
+      name: 'Shared studio',
+      about: 'Members, the equipment they share and who has booked it',
+      group: 'People',
+      more: 'For a studio or a club: who the members are, what everyone owns together and who uses it when.',
+      inside: ['Members and equipment', 'Bookings by day', 'What is booked this week'],
+      words: 'club makers booking kiln workshop artcraft wordcraft',
+      tables: [
+        ['Members', [['Member', 'text', { required: true }], ['Makes', 'text'], PHONE, EMAIL, ['Member since', 'date'], list('Cleaning shift', 'First week', 'Second week', 'Third week', 'Fourth week'), NOTES]],
+        ['Equipment', [['Equipment', 'text', { required: true }], ['Place', 'text'], ['Steward', 'text'], list('Booking', 'Sign-up sheet', '48 hours before', 'Calendar', 'First come')]],
+        ['Bookings', [link('Equipment', 'Equipment'), link('Member', 'Members', 'delete'), ['Day', 'date'], list('When', 'Morning', 'Afternoon', 'Evening'), ['Done', 'checkbox']]]
+      ],
+      colours: [['Equipment', 'Booking', 'is', '48 hours before', 'amber']],
+      queries: [
+        ['Booked this week', 'Bookings', ['Equipment', 'Member', 'Day', 'When'], [['Day', 'nextDays', '7']], { sort: 'Day' }],
+        ['Used most', 'Bookings', ['Equipment', 'Day:count'], [], { totals: true }]
+      ],
+      reports: [['Bookings by equipment', 'Bookings', 'Equipment', {}]]
+    },
+    {
+      id: 'timesheets',
+      name: 'Time sheets',
+      about: 'Who worked on what, for how long and what it costs',
+      group: 'Work',
+      more: 'Write down the hours of every person on every job, and see what a job has cost so far.',
+      inside: ['People with a price for an hour', 'Hours by day and job', 'Cost of every job'],
+      words: 'time cards hours billing payroll timesheet',
+      tables: [
+        ['People', [['Person', 'text', { required: true }], ['Role', 'text'], ['Price per hour', 'currency', least(0)], PHONE, EMAIL]],
+        ['Jobs', [['Job', 'text', { required: true }], ['Customer', 'text'], ['Hours planned', 'number', least(0)], list('State', 'Open', 'Waiting', 'Finished')]],
+        ['Hours', [link('Person', 'People'), link('Job', 'Jobs', 'delete'), ['Day', 'date'], ['Time spent', 'number', least(0)], ['Rate', 'currency', least(0)], sum('Cost', '[Time spent]*[Rate]', 'currency'), ['What was done', 'text']]]
+      ],
+      colours: [['Jobs', 'State', 'is', 'Finished', 'green']],
+      queries: [['Cost by job', 'Hours', ['Job', 'Time spent:sum', 'Cost:sum'], [], { totals: true }]],
+      reports: [['Hours by person', 'Hours', 'Person', { 'Time spent': 'sum', Cost: 'sum' }]]
     }
   ];
 
