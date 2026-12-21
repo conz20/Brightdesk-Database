@@ -318,9 +318,9 @@
       statusFrom: 'database-status',
       create: [
         { caption: 'Blank database', drawing: 'file', pick: () => void whole.blank() },
-        { caption: 'Ready-made database', drawing: 'pages', pick: () => whole.chooseTemplate() },
-        { caption: 'New table', drawing: 'pages', pick: newTable },
-        { caption: 'Table from a file', drawing: 'file', pick: () => void importFile() }
+        { caption: 'Ready-made database', about: 'Compare them all first', picture: 'choose-ready-made', pick: () => whole.chooseTemplate() },
+        { caption: 'New table', about: 'In this database', picture: 'new-table', pick: newTable },
+        { caption: 'Table from a file', about: 'CSV, Excel or Access', picture: 'table-from-file', pick: () => void importFile() }
       ],
       templates: whole.ready,
       exportCaption: 'Save as CSV…',
