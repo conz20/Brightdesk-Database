@@ -553,6 +553,178 @@
       ],
       queries: [['Next steps', 'Applications', ['Job', 'Employer', 'Next step', 'Next date'], [['Next date', 'filled']], { sort: 'Next date' }]],
       reports: [['Applications by stage', 'Applications', 'Stage', {}]]
+    },
+    {
+      id: 'helpdesk',
+      name: 'Help desk',
+      about: 'Questions and problems from people, who solves them and how',
+      group: 'Work',
+      more: 'Every question and problem in one place: who asked, who solves it and what was done.',
+      inside: ['People, problems and every step taken', 'Open problems, the oldest first', 'Problems by state and by helper'],
+      words: 'issues tickets support it service desk',
+      tables: [
+        ['People', [['Name', 'text', { required: true }], ['Team', 'text'], PHONE, EMAIL, ['Room', 'text']]],
+        [
+          'Problems',
+          [
+            ['Problem', 'text', { required: true }],
+            link('Asked by', 'People'),
+            ['Opened', 'date'],
+            list('Urgency', 'Low', 'Normal', 'High'),
+            list('State', 'New', 'Being solved', 'Waiting', 'Solved'),
+            ['Helper', 'text'],
+            ['Details', 'memo'],
+            ['Pictures', 'attachment']
+          ]
+        ],
+        ['Steps', [link('Problem', 'Problems', 'delete'), ['Date', 'date'], ['Done by', 'text'], ['What was done', 'memo'], ['Minutes', 'number', least(0)]]]
+      ],
+      colours: [
+        ['Problems', 'Urgency', 'is', 'High', 'red'],
+        ['Problems', 'State', 'is', 'Solved', 'green'],
+        ['Problems', 'State', 'is', 'New', 'blue']
+      ],
+      queries: [
+        ['Open problems', 'Problems', ['Problem', 'Asked by', 'Opened', 'Urgency', 'State', 'Helper'], [['State', 'isNot', 'Solved']], { sort: 'Opened' }],
+        ['Time by problem', 'Steps', ['Problem', 'Minutes:sum'], [], { totals: true }]
+      ],
+      reports: [
+        ['Problems by state', 'Problems', 'State', {}],
+        ['Problems by helper', 'Problems', 'Helper', {}]
+      ]
+    },
+    {
+      id: 'donations',
+      name: 'Donations',
+      about: 'People who give, what they gave and what it is for',
+      group: 'People',
+      more: 'For clubs and charities: who gave, how much, what it is for and who still needs a thank you.',
+      inside: ['Givers, projects and gifts', 'Who has not been thanked yet', 'Gifts by project and address labels'],
+      words: 'charity fundraising nonprofit gifts club',
+      tables: [
+        ['Givers', [['Name', 'text', { required: true }], list('Kind', 'Person', 'Company', 'Foundation'), PHONE, EMAIL, ...ADDRESS, NOTES]],
+        ['Projects', [['Project', 'text', { required: true }], ['Goal', 'currency', least(0)], ['Starts', 'date'], ['Ends', 'date'], NOTES]],
+        [
+          'Gifts',
+          [link('Giver', 'Givers'), link('Project', 'Projects'), ['Date', 'date'], ['Amount', 'currency', least(0)], list('How', 'Transfer', 'Card', 'Cash', 'Goods'), ['Receipt sent', 'checkbox'], ['Thanked', 'checkbox']]
+        ]
+      ],
+      queries: [
+        ['Still to thank', 'Gifts', ['Giver', 'Date', 'Amount'], [['Thanked', 'no']], { sort: 'Date' }],
+        ['Total by project', 'Gifts', ['Project', 'Amount:sum'], [], { totals: true }]
+      ],
+      reports: [
+        ['Gifts by project', 'Gifts', 'Project', { Amount: 'sum' }],
+        ['Address labels', 'Givers', '', null, '[Name]\n[Street]\n[Town] [State] [Postcode]']
+      ]
+    },
+    {
+      id: 'vehicles',
+      name: 'Vehicles and service',
+      about: 'Cars and vans, their services, fuel and costs',
+      group: 'Business',
+      more: 'Know when each car or van needs its next service, and what it costs you.',
+      inside: ['Vehicles, services and fuel', 'What is due in the next 30 days', 'Costs for every vehicle'],
+      words: 'car fleet van maintenance fuel repair',
+      tables: [
+        [
+          'Vehicles',
+          [
+            ['Vehicle', 'text', { required: true }],
+            ['Number plate', 'text'],
+            list('Kind', 'Car', 'Van', 'Truck', 'Motorcycle', 'Trailer'),
+            ['Driver', 'text'],
+            ['Bought', 'date'],
+            ['Next service', 'date'],
+            ['Insurance until', 'date'],
+            NOTES
+          ]
+        ],
+        ['Services', [link('Vehicle', 'Vehicles', 'delete'), ['Date', 'date'], ['Kilometres', 'number', least(0)], ['What was done', 'memo'], ['Garage', 'text'], ['Cost', 'currency', least(0)]]],
+        ['Fuel', [link('Vehicle', 'Vehicles', 'delete'), ['Date', 'date'], ['Litres', 'number', least(0)], ['Price', 'currency', least(0)], sum('Total', '[Litres]*[Price]', 'currency')]]
+      ],
+      queries: [
+        ['Service due soon', 'Vehicles', ['Vehicle', 'Driver', 'Next service'], [['Next service', 'nextDays', '30']]],
+        ['Service costs', 'Services', ['Vehicle', 'Cost:sum'], [], { totals: true }]
+      ],
+      reports: [
+        ['Service history', 'Services', 'Vehicle', { Cost: 'sum' }],
+        ['Fuel used', 'Fuel', 'Vehicle', { Litres: 'sum', Total: 'sum' }]
+      ]
+    },
+    {
+      id: 'pipeline',
+      name: 'Sales pipeline',
+      about: 'Possible sales, how likely they are and what to do next',
+      group: 'Business',
+      more: 'Follow every possible sale from the first call to the signature, and see what it may be worth.',
+      inside: ['Companies, chances and talks', 'What to do this week', 'The worth of every stage'],
+      words: 'crm leads opportunities customers deals',
+      tables: [
+        ['Companies', [['Company', 'text', { required: true }], ['Contact', 'text'], PHONE, EMAIL, ['Website', 'url'], NOTES]],
+        [
+          'Chances',
+          [
+            ['Chance', 'text', { required: true }],
+            link('Company', 'Companies'),
+            list('Stage', 'New', 'Talking', 'Offer sent', 'Won', 'Lost'),
+            ['Worth', 'currency', least(0)],
+            ['Likely percent', 'number', { rule: { is: 'between', value: '0', to: '100', text: 'This is a number from 0 to 100.' } }],
+            sum('Expected', '[Worth]*[Likely percent]/100', 'currency'),
+            ['Next step', 'text'],
+            ['Next date', 'date']
+          ]
+        ],
+        ['Talks', [link('Chance', 'Chances', 'delete'), ['Date', 'date'], list('How', 'Phone', 'Email', 'Meeting'), ['What was said', 'memo']]]
+      ],
+      colours: [
+        ['Chances', 'Stage', 'is', 'Won', 'green'],
+        ['Chances', 'Stage', 'is', 'Offer sent', 'blue'],
+        ['Chances', 'Stage', 'is', 'Lost', 'grey']
+      ],
+      queries: [
+        ['To do this week', 'Chances', ['Chance', 'Company', 'Next step', 'Next date'], [['Next date', 'nextDays', '7']], { sort: 'Next date' }],
+        ['Worth by stage', 'Chances', ['Stage', 'Chance:count', 'Worth:sum', 'Expected:sum'], [], { totals: true }]
+      ],
+      reports: [['Chances by stage', 'Chances', 'Stage', { Worth: 'sum', Expected: 'sum' }]]
+    },
+    // Its tables and examples come from the studio handbook in WordCraft (MIT, see THIRD_PARTY_NOTICES.md).
+    {
+      id: 'studio',
+      name: 'Shared studio',
+      about: 'Members, the equipment they share and who has booked it',
+      group: 'People',
+      more: 'For a studio or a club: who the members are, what everyone owns together and who uses it when.',
+      inside: ['Members and equipment', 'Bookings by day', 'What is booked this week'],
+      words: 'club makers booking kiln workshop artcraft wordcraft',
+      tables: [
+        ['Members', [['Member', 'text', { required: true }], ['Makes', 'text'], PHONE, EMAIL, ['Member since', 'date'], list('Cleaning shift', 'First week', 'Second week', 'Third week', 'Fourth week'), NOTES]],
+        ['Equipment', [['Equipment', 'text', { required: true }], ['Place', 'text'], ['Steward', 'text'], list('Booking', 'Sign-up sheet', '48 hours before', 'Calendar', 'First come')]],
+        ['Bookings', [link('Equipment', 'Equipment'), link('Member', 'Members', 'delete'), ['Day', 'date'], list('When', 'Morning', 'Afternoon', 'Evening'), ['Done', 'checkbox']]]
+      ],
+      colours: [['Equipment', 'Booking', 'is', '48 hours before', 'amber']],
+      queries: [
+        ['Booked this week', 'Bookings', ['Equipment', 'Member', 'Day', 'When'], [['Day', 'nextDays', '7']], { sort: 'Day' }],
+        ['Used most', 'Bookings', ['Equipment', 'Day:count'], [], { totals: true }]
+      ],
+      reports: [['Bookings by equipment', 'Bookings', 'Equipment', {}]]
+    },
+    {
+      id: 'timesheets',
+      name: 'Time sheets',
+      about: 'Who worked on what, for how long and what it costs',
+      group: 'Work',
+      more: 'Write down the hours of every person on every job, and see what a job has cost so far.',
+      inside: ['People with a price for an hour', 'Hours by day and job', 'Cost of every job'],
+      words: 'time cards hours billing payroll timesheet',
+      tables: [
+        ['People', [['Person', 'text', { required: true }], ['Role', 'text'], ['Price per hour', 'currency', least(0)], PHONE, EMAIL]],
+        ['Jobs', [['Job', 'text', { required: true }], ['Customer', 'text'], ['Hours planned', 'number', least(0)], list('State', 'Open', 'Waiting', 'Finished')]],
+        ['Hours', [link('Person', 'People'), link('Job', 'Jobs', 'delete'), ['Day', 'date'], ['Time spent', 'number', least(0)], ['Rate', 'currency', least(0)], sum('Cost', '[Time spent]*[Rate]', 'currency'), ['What was done', 'text']]]
+      ],
+      colours: [['Jobs', 'State', 'is', 'Finished', 'green']],
+      queries: [['Cost by job', 'Hours', ['Job', 'Time spent:sum', 'Cost:sum'], [], { totals: true }]],
+      reports: [['Hours by person', 'Hours', 'Person', { 'Time spent': 'sum', Cost: 'sum' }]]
     }
   ];
 
