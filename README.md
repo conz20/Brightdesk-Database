@@ -43,6 +43,19 @@ This product bundles the canonical Brightdesk motion stylesheet locally at `src/
 
 The stylesheet is packaged with the desktop product and does not load from GitHub or another network service at runtime. The `prefers-reduced-motion: reduce` setting disables the shared transitions and spinner animation. Motion does not replace keyboard focus, accessibility semantics or component-specific state handling.
 
+## Languages
+
+The Database window, with its ribbon, menus, panes, pop-up windows, bottom bar and File area, can be shown in 16 languages: English (Australia), Arabic, Chinese (Simplified and Traditional), French, German, Hindi, Indonesian, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Spanish, Turkish and Vietnamese.
+
+- The first time it opens, Database uses the language of the computer when it is one of these, and English otherwise. Another language can be chosen under Help, Languages. It works at once and needs no internet.
+- Records, and the names of tables, fields, queries, forms, reports and macros, stay as you typed them, even a field called "Description" or a record that says "Done".
+- Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
+- **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
+- **Still in English:** the tables, fields and example records of the ready-made databases, longer button tips and most messages.
+- In Arabic the window runs from right to left.
+
+The words are in `src/window-words/`, one file for each language, and `src/window-words.js` shows them. The tests fail when a word, or a blank such as `{count}`, is missing.
+
 ## Fonts and text sizes
 
 The Font and Font size boxes are drop-down lists you can scroll through or type in. Choose a font and size for the tables from the Home ribbon. They are saved with the database and do not change its records.
@@ -114,6 +127,8 @@ The installer build compiles the pinned `vocal-fast-rs` CPU runtime and the matc
 - **Mailing labels** (Create, Labels): names and addresses on seven sizes of A4 and US Letter label sheets. Choose the words, skip labels that are used already, and print or save a PDF at the real size.
 - **Ready-made databases** (File, New): contacts, customers and orders, stock, equipment, projects, members, events, a lending library, students, a home inventory, recipes and a job search. Each has tables, forms, queries and reports. Start empty or with a few examples.
 - **Templates with real pictures**: 12 ready-made databases (contacts, orders, stock, equipment, projects, members, an event, a library, students, a home inventory, recipes and a job search) on the Home and New pages, with a few linked example records if you want them. Search or choose a group, look at a large picture, then press Create. The pictures are taken from Brightdesk Database itself, in light and dark, so they show what opens. They come with the product and work offline.
+- **Opens on Home, like Word**: the window starts on the Home page, with a blank file, the template pictures and recent work. Back or Esc goes straight to your work, and File > Options > Start up turns this off. `tests/start-on-home.test.js` covers it.
+- **A real picture of the empty file**: like Word, the empty file is the first card among the templates on Home and New, with a picture of what opens, taken from the product itself in light and dark. `npm run templates:pictures blank` takes it again.
 - **Several databases:** New, Open and Recent keep the database you had open. Save a whole database as one file (`.bddb`), with its attached files, to put away or open on another computer.
 - **A password** (Database Tools): locks the records and their files on this computer and in database files, with AES-256. It cannot be looked up when it is forgotten. Set it before you fill a database in: parts of the older, open records can stay on the disk until the computer writes over them.
 - **Linked tables** (External Data, Link to a file): show records that stay in a CSV, Excel, Access or Brightdesk database file. They are read again when Database opens and when you choose Refresh. Change them in the file, or choose to keep the records here.
@@ -259,6 +274,19 @@ The standalone installer uses the native identifiers expected by Brightdesk Suit
 
 `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary rather than `npx` through a shell, so installer builds on Windows also work from folders whose paths contain spaces or shell characters. `tests/build-app-invocation.test.js` covers this.
 
+## Offline acceptance
+
+`tests/offline-acceptance.e2e.test.js` opens the real Database three times with the network turned off, each time using a new, empty profile. `tests/offline/network-recorder.js` blocks every connection the main process or any window tries to make, and writes each attempt down. Brightdesk Notes, Pages, Sheets and Decks use the same recorder. The Database-specific steps are in `tests/offline/product-steps.js`. They add a Note field to the first table, add records through New record, and search the records. The test checks that:
+
+- without a connection, the first-start agreement, a new field, a new record and installing a bundled language pack all work;
+- adding records still saves while an update check fails, and the check can be tried again without restarting;
+- after closing and reopening, all records are still there and search finds them;
+- no request carries the records, and nothing tries to reach anywhere except the official update locations. In the current run, Database made no network attempts at all.
+
+It needs a display, so `npm test` skips it. Run it with `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline` on Windows or macOS, and add `xvfb-run -a` in front on Linux. Set `BRIGHTDESK_OFFLINE_REPORT` to a folder to keep the evidence files. `.github/workflows/offline-acceptance.yml` runs it on Windows, macOS and Linux for every change to Database, and keeps the evidence for 30 days.
+
+The test runs Database from source. The installed builds have not been tested offline yet, and neither have update checks against a real release, so the offline-first status stays **Not yet evidenced** until they are.
+
 ## Local dependency folder
 
 The `.gitignore` file keeps the locally installed `node_modules/` folder out of the repository, so dependency installs never show up as untracked changes.
@@ -285,7 +313,7 @@ The program used to refuse to start when the language file on the computer diffe
 
 ### Installer icon
 
-The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `src/branding/icons/database.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer.
+The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `src/branding/icons/database.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer. The small Brightdesk logo, `src/branding/mark.svg`, matches the new Brightdesk Office Suite icon: the same four panels on a deep ink tile.
 
 ### Recent work
 

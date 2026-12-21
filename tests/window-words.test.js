@@ -1,0 +1,96 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { BUILTIN_LANGUAGES, DATABASE_TRANSLATION_KEYS, validateWindowWords } = require('../src/language-service');
+
+const src = path.join(__dirname, '..', 'src');
+const read = (...parts) => fs.readFileSync(path.join(src, ...parts), 'utf8');
+const wordsOf = code => validateWindowWords(JSON.parse(read('window-words', `${code}.json`)));
+const translated = BUILTIN_LANGUAGES.filter(language => language.code !== 'en-AU');
+const blanks = text => [...text.matchAll(/\{\w+\}/g)].map(match => match[0]).sort();
+
+function translatorFor(code) {
+  const window = {};
+  vm.runInNewContext(read('window-words.js'), { window, document: {}, WeakMap, Set });
+  return window.BrightdeskWindowWords.makeTranslator(wordsOf(code));
+}
+
+test('every language has every word of the window, with the same blanks', () => {
+  const expected = Object.keys(wordsOf('fr-FR')).sort();
+  assert.ok(expected.length > 300);
+  for (const { code } of translated) {
+    const words = wordsOf(code);
+    assert.deepEqual(Object.keys(words).sort(), expected, code);
+    for (const [english, shown] of Object.entries(words)) assert.deepEqual(blanks(shown), blanks(english), `${code}: ${english}`);
+  }
+  assert.deepEqual(fs.readdirSync(path.join(src, 'window-words')).sort(), translated.map(language => language.file).sort());
+});
+
+test('the newer languages have every word of the language page', () => {
+  for (const { code, file } of translated) {
+    const { translations, direction } = JSON.parse(read('languages', file));
+    // Database shows the English word, translated by the window, for the two the first languages lack.
+    if (!['fr-FR', 'de-DE', 'es-ES'].includes(code)) assert.deepEqual(DATABASE_TRANSLATION_KEYS.filter(key => !translations[key]?.trim()), [], code);
+    assert.equal(direction, code === 'ar-SA' ? 'rtl' : 'ltr');
+  }
+});
+
+test('record numbers and shortcuts are kept when a word is translated', () => {
+  const say = translatorFor('de-DE');
+  assert.equal(say('Records: 3 of 12'), 'Datensätze: 3 von 12');
+  assert.equal(say('1 table, 5 records'), '1 Tabelle, 5 Datensätze');
+  assert.equal(say('New record (Ctrl++)'), 'Neuer Datensatz (Ctrl++)');
+});
+
+test('words that are not from the window stay as they are', () => {
+  const say = translatorFor('de-DE');
+  for (const own of ['Holiday plans', 'Table of the week', 'constructor', 'toString']) assert.equal(say(own), own);
+});
+
+test('records and the names of tables and fields are never translated, except in the ribbon', () => {
+  assert.match(read('window-words.js'), /if \(ownWords\.has\(node\.data\.trim\(\)\) && !parent\.closest\('#ribbon-tabs, #toolbar'\)\) return;/);
+  assert.match(read('app.js'), /english\[key\]\]\)\), wordsInDatabase\);/);
+  assert.match(read('frame', 'frame-window.js'), /if \(own\) item\.dataset\.ownWords = '';/);
+});
+
+test('every typed word of a database is counted as somebody\'s own', () => {
+  const source = read('app.js');
+  const body = source.slice(source.indexOf('function wordsInDatabase() {'), source.indexOf('\n}\n', source.indexOf('function wordsInDatabase() {')) + 3);
+  const window = { BrightdeskDatabaseUI: { database: () => ({
+    name: 'Shop',
+    tables: [{ id: 't1', name: 'Orders', fields: [{ id: 'f1', name: 'Status', type: 'text' }], rows: [{ id: 'r1', values: { f1: 'Done', f2: ['Low', 'High'] } }] }],
+    queries: [{ id: 'q1', name: 'Open orders', table: 't1' }]
+  }) } };
+  const found = vm.runInNewContext(`${body}; wordsInDatabase()`, { window, Set });
+  for (const word of ['Shop', 'Orders', 'Status', 'Done', 'Low', 'High', 'Open orders']) assert.ok(found.has(word), word);
+  for (const word of ['t1', 'f1', 'r1', 'text']) assert.ok(!found.has(word), word);
+});
+
+test('shortcuts do not depend on the language that is shown', () => {
+  assert.match(read('frame', 'shortcuts.js'), /const captionOf = button => englishOf\(/);
+});
+
+test('a button that the window translated keeps its own English name', () => {
+  const window = {};
+  const listeners = {};
+  const text = { nodeType: 3, data: 'Data', parentElement: null };
+  const button = { nodeType: 1, tagName: 'BUTTON', closest: () => null, matches: () => false, hasAttribute: () => false, getAttribute: () => null, get textContent() { return text.data; } };
+  text.parentElement = button;
+  const walker = () => { const nodes = [text]; return { nextNode() { this.currentNode = nodes.shift(); return Boolean(this.currentNode); } }; };
+  const document = { body: {}, createTreeWalker: walker, querySelectorAll: selector => (selector === '#ribbon-tabs' ? [button] : []) };
+  class MutationObserver { observe() { listeners.on = true; } disconnect() {} }
+  vm.runInNewContext(read('window-words.js'), { window, document, MutationObserver, Node: { TEXT_NODE: 3, ELEMENT_NODE: 1 }, NodeFilter: { SHOW_ELEMENT: 1, SHOW_TEXT: 4 } });
+  // 'Data' is the Italian word for Date, and also the English name of this tab.
+  window.BrightdeskWindowWords.setWords({ ...wordsOf('it-IT'), Data: 'Dati' }, { Data: 'Date' });
+  assert.equal(text.data, 'Dati');
+  assert.equal(window.BrightdeskWindowWords.nameOf(button), 'Data');
+});
+
+test('the bottom bar, made after the language is chosen, is shown in that language', () => {
+  assert.match(read('database-window.js'), /\$\('workspace'\)\.append\(bar\);\n\s+\/\/[^\n]*\n\s+window\.BrightdeskWindowWords\.show\(bar\);/);
+  for (const { code } of translated) for (const word of ['Datasheet view', 'Records', 'Design view']) assert.notEqual(wordsOf(code)[word] ?? word, word, `${code}: ${word}`);
+});
