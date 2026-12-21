@@ -1,5 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const t = (key) => window.BrightdeskI18n.t(key);
+// True the first time Database opens, before anybody has chosen a language.
+let firstLanguageChoice = false;
 const defaults = {
   pages: { title: 'Untitled document', html: '' },
   sheets: { title: 'Untitled spreadsheet', cells: Array.from({ length: 20 }, () => Array(12).fill('')) },
@@ -80,6 +82,7 @@ function loadLocal() {
     if (launchAppId) { state.app = launchAppId; state.view = 'workspace'; }
     else if (!state.setupComplete) state.view = 'manager';
     else if (!installedApp(state.app)) state.app = state.installedApps[0] || 'pages';
+    firstLanguageChoice = !localStorage.getItem('brightdesk-display-language');
     state.displayLanguage = localStorage.getItem('brightdesk-display-language') || 'en-AU';
     state.proofingLanguage = localStorage.getItem('brightdesk-proofing-language') || state.displayLanguage;
   } catch (error) { console.warn('Local project or app settings could not be read.', error); state.view = 'manager'; }
@@ -641,6 +644,36 @@ function syncAppNavigation() {
   });
 }
 
+// The records and the names somebody gave tables, fields, queries, forms, reports and macros.
+function wordsInDatabase() {
+  const found = new Set();
+  const add = item => { if (typeof item === 'string' && item.trim()) found.add(item.trim()); };
+  const walk = (value, every) => {
+    if (Array.isArray(value)) return value.forEach(item => (typeof item === 'string' ? add(item) : walk(item, every)));
+    if (!value || typeof value !== 'object') return;
+    for (const [key, item] of Object.entries(value)) {
+      if (typeof item === 'string') { if (every || /^(name|title|label|caption|text|description|about|heading)$/.test(key)) add(item); }
+      else walk(item, every || key === 'values');
+    }
+  };
+  walk(window.BrightdeskDatabaseUI?.database?.(), false);
+  return found;
+}
+function showDisplayLanguage() {
+  window.BrightdeskI18n.setPacks(state.installedLanguagePacks, state.displayLanguage);
+  const pack = installedPack(state.displayLanguage);
+  const english = installedPack('en-AU')?.translations || {};
+  // Labels such as Bold come from the language pack itself, so their English names are read from there.
+  const names = Object.entries(pack?.translations || {}).filter(([key]) => /^(?:common|ribbon)\./.test(key) && english[key]);
+  window.BrightdeskWindowWords.setWords(pack?.windowWords, Object.fromEntries(names.map(([key, shown]) => [shown, english[key]])), wordsInDatabase);
+}
+async function followComputerLanguage() {
+  if (launchAppId !== 'database' || !firstLanguageChoice) return;
+  const code = window.BrightdeskI18n.pickLanguage(navigator.languages || [navigator.language], state.languageCatalog);
+  if (!code || code === state.displayLanguage) return;
+  await changeDisplayLanguage(code);
+  await changeProofingLanguage(code);
+}
 async function refreshLanguageData() {
   const data = await window.brightdesk.listLanguagePacks();
   state.languageCatalog = data.available || [];
@@ -649,7 +682,7 @@ async function refreshLanguageData() {
   state.usesNativeMacSpellChecker = data.usesNativeMacSpellChecker === true;
   if (!installedPack(state.displayLanguage)) state.displayLanguage = 'en-AU';
   if (!installedPack(state.proofingLanguage)) state.proofingLanguage = state.displayLanguage;
-  window.BrightdeskI18n.setPacks(state.installedLanguagePacks, state.displayLanguage);
+  showDisplayLanguage();
   updateDocumentLanguage();
   try { await window.brightdesk.setProofingLanguage(state.proofingLanguage); } catch (error) { console.warn('Could not configure the proofing dictionary.', error); }
   localStorage.setItem('brightdesk-display-language', state.displayLanguage);
@@ -682,8 +715,11 @@ function renderLanguageManager() {
   display.innerHTML = ''; proofing.innerHTML = '';
   const displayPlaceholder = document.createElement('option'); displayPlaceholder.value = ''; displayPlaceholder.textContent = t('language.selectDisplay'); display.append(displayPlaceholder);
   const proofingPlaceholder = document.createElement('option'); proofingPlaceholder.value = ''; proofingPlaceholder.textContent = t('language.selectProofing'); proofing.append(proofingPlaceholder);
+  // All languages are in the list. Choosing one that is not installed yet installs it.
+  for (const pack of [...state.languageCatalog].sort((left, right) => left.nativeName.localeCompare(right.nativeName))) {
+    const displayOption = document.createElement('option'); displayOption.value = pack.code; displayOption.textContent = pack.nativeName; displayOption.lang = pack.code; display.append(displayOption);
+  }
   for (const pack of state.installedLanguagePacks) {
-    const displayOption = document.createElement('option'); displayOption.value = pack.code; displayOption.textContent = `${pack.nativeName} (${pack.code})`; display.append(displayOption);
     const proofingOption = document.createElement('option'); proofingOption.value = pack.code; proofingOption.textContent = `${pack.nativeName} (${pack.code})`; proofing.append(proofingOption);
     installedGrid.append(languageCard(pack, true));
   }
@@ -812,9 +848,13 @@ async function installLanguagePack(code) {
   } catch (error) { $('language-status').textContent = error.message; }
 }
 async function changeDisplayLanguage(code) {
-  if (!installedPack(code)) return;
+  if (!state.languageCatalog.some(pack => pack.code === code)) return;
+  if (!installedPack(code)) {
+    try { await window.brightdesk.installLanguagePack(code); }
+    catch (error) { renderLanguageManager(); $('language-status').textContent = error.message; return; }
+  }
   state.displayLanguage = code; localStorage.setItem('brightdesk-display-language', code);
-  window.BrightdeskI18n.setPacks(state.installedLanguagePacks, code);
+  await refreshLanguageData();
   render();
 }
 async function changeProofingLanguage(code) {
@@ -1035,6 +1075,7 @@ $('platform').textContent=`Brightdesk desktop · ${window.brightdesk.platform}`;
     if (version) { $('version-label').textContent = `Version ${version}`; $('footer-version').textContent = `Brightdesk ${version}`; }
   } catch (error) { console.warn('The desktop version could not be read.', error); }
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
+  try { await followComputerLanguage(); } catch (error) { console.warn('The language of this computer could not be used.', error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
   render();
 })();

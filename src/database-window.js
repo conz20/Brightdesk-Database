@@ -284,6 +284,8 @@
     document.addEventListener('keydown', useShortcut);
     const bar = make('div', { className: 'bd-bottom' }, [status, make('span', { className: 'bd-bottom-space' }), view]);
     $('workspace').append(bar);
+    // The bar is made after the language is chosen, so it is translated here.
+    window.BrightdeskWindowWords.show(bar);
     window.BrightdeskStatusMenu.attach({
       bar,
       key: 'database',
