@@ -93,10 +93,11 @@ Benchmark on Linux x64 (two cores): 50,000-row CSV: JavaScript 62.44 ms, Rust 34
 
 | System | Result |
 | --- | --- |
-| Windows Server 2025 x64, installer, commit `26c7e96`, [GitHub job 156095055579](https://github.com/conz20/Brightdesk-Database/actions/jobs/156095055579) | Passed |
-| Linux x64, deb and AppImage, commit `26c7e96`, [GitHub job 156095055580](https://github.com/conz20/Brightdesk-Database/actions/jobs/156095055580) | Passed |
-| macOS arm64, disk image and package, commit `26c7e96`, [GitHub job 156095055570](https://github.com/conz20/Brightdesk-Database/actions/jobs/156095055570) | Passed |
+| Windows Server 2025 x64, installer, commit `53fb6db`, [GitHub job 156190933271](https://github.com/conz20/Brightdesk-Database/actions/jobs/156190933271) | Passed |
+| macOS arm64, disk image and package, commit `53fb6db`, [GitHub job 156190933256](https://github.com/conz20/Brightdesk-Database/actions/jobs/156190933256) | Passed |
+| Linux x64, deb and AppImage, commit `53fb6db`, [GitHub job 156190933273](https://github.com/conz20/Brightdesk-Database/actions/jobs/156190933273) | Passed |
 | Later merges of `main`, on Linux x64 from the source | Full test suite, required Rust and offline use passed; the installers are built and tested again in the pull request |
+| macOS on Intel processors | Outstanding: GitHub's free Macs are Apple silicon; the universal build is not yet run on an Intel Mac |
 
 The internet is replaced by a local stand-in that records every request made by the windows and by the program behind them. Nothing was requested until new fonts were asked for, and then only `raw.githubusercontent.com` was contacted. Automatic updates stay switched off until a release exists.
 
