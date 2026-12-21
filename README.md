@@ -13,7 +13,7 @@
 
 <p align="center"><sub>Select the picture to open it full size.</sub></p>
 
-> **Drawn from the real product.** This is a vector drawing of the Brightdesk Database window as it was on 20 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
+> **Drawn from the real product.** This is a vector drawing of the Brightdesk Database window as it was on 21 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
 
 Brightdesk Database is a dedicated desktop application within the independent Brightdesk Office Suite. It uses the shared Brightdesk design language and opens directly into Database.
 
@@ -72,6 +72,10 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Updates and removal:** The approved product version and feature scope must remain aligned across all operating systems. Update packages must come from the same tested release. Native installation and removal controls can differ by operating system, but the expected outcome is consistent: remove the product without silently deleting local project data. Do not claim update, upgrade or uninstall verification for an operating system until its native workflow has passed.
 
+### Mac microphone permission
+
+A signed Mac build blocks the microphone unless the installer declares it. `installer/entitlements.mac.plist` now does, so dictation and local voice conversion can ask for permission once the installers are signed. This has not been tested in a signed build, because signing credentials are not set up yet.
+
 ## Local voice conversion
 
 Brightdesk Database integrates the shared Brightdesk Voice local conversion manager through a trusted Electron main/preload boundary. The sidebar opens a dedicated manager window where users can import a compatible local VFRM voice bundle, review its source and licence details, confirm their rights to use the model and source voice, select microphone/speaker devices, and start or stop on-device conversion. Raw audio remains in the native host; it is not passed through renderer IPC or uploaded to a service.
@@ -108,7 +112,8 @@ The installer build compiles the pinned `vocal-fast-rs` CPU runtime and the matc
 - **Charts on forms and reports:** columns, bars, a line or a pie, with a sum, average, count, smallest or largest. A chart on a form can show one record's own numbers. Dates can be put together by month, quarter or year.
 - **Navigation forms** (Create, Navigation): tabs across the top or down the left that open your forms, reports and queries in one place. Any form can open by itself when the database opens.
 - **Mailing labels** (Create, Labels): names and addresses on seven sizes of A4 and US Letter label sheets. Choose the words, skip labels that are used already, and print or save a PDF at the real size.
-- **Ready-made databases** (File, New): contacts, customers and orders, stock, equipment, projects, members, events, a lending library, students, a home inventory, recipes and a job search. Each has tables, forms, queries and reports, and no records.
+- **Ready-made databases** (File, New): contacts, customers and orders, stock, equipment, projects, members, events, a lending library, students, a home inventory, recipes and a job search. Each has tables, forms, queries and reports. Start empty or with a few examples.
+- **Templates with real pictures**: 12 ready-made databases (contacts, orders, stock, equipment, projects, members, an event, a library, students, a home inventory, recipes and a job search) on the Home and New pages, with a few linked example records if you want them. Search or choose a group, look at a large picture, then press Create. The pictures are taken from Brightdesk Database itself, in light and dark, so they show what opens. They come with the product and work offline.
 - **Several databases:** New, Open and Recent keep the database you had open. Save a whole database as one file (`.bddb`), with its attached files, to put away or open on another computer.
 - **A password** (Database Tools): locks the records and their files on this computer and in database files, with AES-256. It cannot be looked up when it is forgotten. Set it before you fill a database in: parts of the older, open records can stay on the disk until the computer writes over them.
 - **Linked tables** (External Data, Link to a file): show records that stay in a CSV, Excel, Access or Brightdesk database file. They are read again when Database opens and when you choose Refresh. Change them in the file, or choose to keep the records here.
@@ -120,7 +125,7 @@ The installer build compiles the pinned `vocal-fast-rs` CPU runtime and the matc
 - **Keyboard shortcuts** to move between records, copy from the record above, add today's date or the time, and make tables and fields, with the whole list under F1.
 - **More keyboard shortcuts**: Alt and a letter opens a tab, Ctrl+Up and Ctrl+Down for the first and last record and email the table, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Email your work as text, or save a PDF to attach. Database opens your own email program; you choose who it goes to and press Send.
-- Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
+- Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux. The font boxes change with the rest of the window.
 - Right-click the bottom bar to choose what it shows. Tick or untick the number of records, Caps Lock, Num Lock and the view name. The choice is remembered on this device.
 - Switch to Design view on the Home tab to add fields, change their names, data types and descriptions, put them in order and set their properties. A change that does not suit the records already there is refused with a reason.
 - Choose Totals on the Home tab for a total row. Number fields can show a sum, average, count, minimum or maximum, and other fields can show a count.
@@ -280,7 +285,7 @@ The program used to refuse to start when the language file on the computer diffe
 
 ### Installer icon
 
-The Windows, macOS and Linux installers use `src/branding/icons/database.svg`. Before, they carried the default Electron icon.
+The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `src/branding/icons/database.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer.
 
 ### Recent work
 

@@ -153,7 +153,10 @@ html.bd-database .database-table-item:not([data-kind]):has(svg) { display: flex;
 html.bd-window .bd-dialog .database-templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; max-height: 58vh; padding: 2px; overflow: auto; }
 html.bd-window .bd-dialog .database-templates button { display: grid; grid-template: auto auto / 26px minmax(0, 1fr); align-items: center; gap: 3px 9px; height: auto; min-height: 84px; padding: 12px; text-align: left; white-space: normal; }
 html.bd-window .bd-dialog .database-templates button:hover { border-color: var(--bd-accent2); background: var(--bd-tint); }
-html.bd-window .bd-dialog .database-templates svg { color: var(--bd-accent2); }
+html.bd-window .bd-dialog .database-templates img { display: block; box-sizing: border-box; grid-column: 1 / -1; width: 100%; aspect-ratio: 3 / 2; margin-bottom: 4px; object-fit: cover; object-position: top left; border: 1px solid var(--bd-rule); border-radius: 4px; }
+html.bd-window .bd-dialog .database-templates b { grid-column: 1 / -1; }
+html.bd-window .bd-dialog label.database-templates-tick { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: max-content; }
+html.bd-window .bd-dialog .database-templates-tick input { flex: none; width: 16px; height: 16px; margin: 0; }
 html.bd-window .bd-dialog .database-templates b { font-size: 14px; font-weight: 600; }
 html.bd-window .bd-dialog .database-templates span { grid-column: 1 / -1; color: var(--bd-quiet); font-size: 12.5px; }
 html.bd-window .bd-dialog .database-found { max-height: 38vh; margin: 0 0 12px; padding-left: 20px; overflow: auto; }
