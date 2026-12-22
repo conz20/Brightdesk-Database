@@ -1,0 +1,106 @@
+# Brightdesk Database — Offline-First and Rust Implementation Status
+
+**Repository:** `Brightdesk-Database`  
+**Scope:** This standalone application only. Brightdesk Suite is separate.  
+**Current overall state:** **Not yet evidenced**.
+
+## Rust native support inventory
+
+The earlier main-branch snapshot had no Rust Cargo workspace or native wrapper. This implementation branch now adds a small Rust N-API parser for large local CSV/TSV imports; it is verified by CI on the latest recorded branch commit, but not yet verified by exercising the installed customer app.
+
+**Selected workload:** CSV/TSV parsing for imports of at least 64 KiB. The existing JavaScript parser remains the reference and fallback. The Rust path enforces the existing 50 MiB file and 250,000-cell limits, strict quoting, CRLF and embedded newline handling, and UTF-8 parsing. Rust performs no filesystem or network access.
+
+Implementation present on this branch:
+- Rust workspace, locked dependencies and root toolchain pin at Rust 1.100.1.
+- `rust/crates/brightdesk-engine` implements bounded comma/tab-delimited parsing and Rust unit tests.
+- `src/rust-engine.js` loads the native addon and supports native-required CI mode.
+- `src/file-service.js` routes large local CSV/TSV imports through Rust when available; all other cases use the existing JavaScript parser.
+- `scripts/build-native.js` builds Windows/Linux native modules and universal macOS (arm64/x86_64).
+- Electron packaging includes and unpacks the native module for Database only.
+- Rust parser integration tests, offline import tests and a parity-checked 50,000-row benchmark are present.
+- The product installer workflow installs Rust 1.100.1, runs formatting/Clippy/Cargo tests, benchmark and Node tests with native loading required.
+
+Required verification still outstanding:
+- Execute the current workflow to completion and fix any failures on this branch.
+- Confirm benchmark results show a meaningful benefit; adjust the 64 KiB threshold or disable native routing if performance does not justify it.
+- Verify actual native module loading and CSV/TSV import in packaged Windows, macOS and Linux builds.
+- Confirm JavaScript fallback remains usable when the addon is unavailable.
+- Keep Rust local-only, deterministic, bounded, validated and network-free.
+- Record exact platform/commit/test/benchmark evidence in this document when available.
+ 
+
+Additional platform-build CI evidence (run 50499191370, tested branch commit `152e9c24e848bab7a33425993fee5c580586cfce`):
+- Test job passed: Rust format, Clippy, Cargo tests, native addon build, 50k-row CSV benchmark, full npm test suite with native required, release preflight and dependency audit.
+- Benchmark parity: 50,000 rows, 150,003 cells, 2,216,687 bytes. JavaScript median 115.67 ms; Rust median 71.72 ms; 1.61× measured speed ratio on this Ubuntu CI runner.
+- Windows, universal macOS and Linux installer build jobs and their product installer-verification scripts all passed.
+- Packaged native runtime acceptance is not complete until the macOS job finishes and generated installers are exercised for actual CSV/TSV import on Windows, macOS and Linux.
+
+
+
+## Latest verified CI run — Database
+
+- Branch commit: `2d262614d9a46c34624bfd767525dc6520992290`.
+- GitHub Actions run: [50500048793](https://github.com/conz20/Brightdesk-Database/actions/runs/50500048793).
+- Rust toolchain: pinned Rust 1.100.1; formatting, Clippy with warnings denied, Cargo tests and native addon build passed.
+- Native-required Node test suite, CSV/TSV parity benchmark, release preflight and high-severity dependency audit passed.
+- Windows, universal macOS and Linux installer build jobs and the corresponding product installer-verification scripts passed.
+- The benchmark is a single Ubuntu-runner result; no cross-platform speed guarantee is claimed.
+- **Still not verified:** manually installing and launching each packaged build, confirming the native addon loads inside the installed app, exercising large local CSV/TSV import, and completing the full offline/connection-loss/reconnect/network-privacy acceptance tests on each OS.
+
+## Offline-first acceptance record
+
+| Requirement | Status | Evidence / commit |
+| --- | --- | --- |
+| Clean offline installation and first launch | Not yet evidenced | Outstanding |
+| Create, edit, save, close and reopen local databases | Not yet evidenced | Outstanding |
+| Product workflow: tables, fields, records, queries, sort/filter, search and reports offline | Not yet evidenced | Outstanding |
+| Local import/export and validation | Not yet evidenced | Outstanding |
+| Interrupted write and database recovery | Not yet evidenced | Outstanding |
+| Local workflow continues during loss of connectivity | Not yet evidenced | Outstanding |
+| Optional update/language-resource failure affects only that feature | Not yet evidenced | Outstanding |
+| Approved optional functionality returns without app restart | Not yet evidenced | Outstanding |
+| Outbound destinations limited to approved official update/resource hosts | Not yet evidenced | Outstanding |
+| No records, query contents, filenames or paths leave the device | Not yet evidenced | Outstanding |
+| Installed fonts/dictionaries/language resources work offline | Not yet evidenced | Outstanding |
+| Offline schema migration and existing-data preservation | Not yet evidenced | Outstanding |
+| Rust native parser serves the large local CSV/TSV import path; JS fallback parity | Not yet evidenced | Outstanding |
+| Rust format, Clippy, Cargo tests and Node/N-API integration tests | Verified in CI | Commit `2d262614d9a46c34624bfd767525dc6520992290`; run [50500048793](https://github.com/conz20/Brightdesk-Database/actions/runs/50500048793) |
+| Windows packaged runtime verification | Not yet evidenced | Outstanding |
+| macOS packaged runtime verification | Not yet evidenced | Outstanding |
+| Linux packaged runtime verification | Not yet evidenced | Outstanding |
+
+## Evidence format
+
+Record repository, full commit SHA, product version, OS/version/architecture, isolation method, test procedure, results, dataset characteristics, benchmark and CI/report link. Use synthetic records. Never record real customer records, query text or local database paths.
+
+Do not mark any row complete based only on documentation or compilation.
+
+## Packaged Rust evidence, 20 December 2026
+
+Commit `bf7a0f5348a84b98d44552bd733f331b8cd022c2`, Node.js 26.14.0, Rust 1.100.1, Electron 45.8.0, GitHub-hosted runners.
+
+| Build | Result | Rust inside the packaged program |
+| --- | --- | --- |
+| [Build win desktop installer](https://github.com/conz20/Brightdesk-Database/actions/runs/50556079392/job/155996756375) | success | Loaded and gave the right answer (win32 x64) |
+| [Build linux desktop installer](https://github.com/conz20/Brightdesk-Database/actions/runs/50556079392/job/155996756352) | success | Loaded and gave the right answer (linux x64) |
+| [Build mac desktop installer](https://github.com/conz20/Brightdesk-Database/actions/runs/50556079392/job/155996756341) | success | Loaded and gave the right answer (darwin arm64) |
+
+Benchmark on Linux x64 (two cores): 50,000-row CSV: JavaScript 62.44 ms, Rust 34.39 ms (1.82x). Same result.
+
+## Installed product evidence, 20 December 2026
+
+`node scripts/verify-installer.js <win|mac|linux> <installer folder>` installs the finished installer, makes work through the product's own window with the internet cut off, ends the program without warning, opens it again, loses and regains the connection, installs again over the top, checks the work is still there, and uninstalls. Node.js 26.14.0, Electron 45.8.0.
+
+| System | Result |
+| --- | --- |
+| Windows Server 2025 x64, installer, commit `53fb6db`, [GitHub job 156190933271](https://github.com/conz20/Brightdesk-Database/actions/jobs/156190933271) | Passed |
+| macOS arm64, disk image and package, commit `53fb6db`, [GitHub job 156190933256](https://github.com/conz20/Brightdesk-Database/actions/jobs/156190933256) | Passed |
+| Linux x64, deb and AppImage, commit `53fb6db`, [GitHub job 156190933273](https://github.com/conz20/Brightdesk-Database/actions/jobs/156190933273) | Passed |
+| Later merges of `main`, on Linux x64 from the source | Full test suite, required Rust and offline use passed; the installers are built and tested again in the pull request |
+| macOS on Intel processors | Outstanding: GitHub's free Macs are Apple silicon; the universal build is not yet run on an Intel Mac |
+
+The internet is replaced by a local stand-in that records every request made by the windows and by the program behind them. Nothing was requested until new fonts were asked for, and then only `raw.githubusercontent.com` was contacted. Automatic updates stay switched off until a release exists.
+
+A Rust module that was cut short ended the whole program on Linux. Its length is now checked before loading, and the JavaScript version takes over. The check has unit tests here; opening the packaged program with a damaged module was done in Planner and Lists.
+
+**Still outstanding:** upgrading from an older version (no earlier release exists, so the same version was installed again), Intel Macs, and importing and exporting files through the installed window while offline. With every network connection removed from the test computer, the full test suite passes, including a font download that drops halfway.

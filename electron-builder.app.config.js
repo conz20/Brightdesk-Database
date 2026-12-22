@@ -34,15 +34,20 @@ if (!appNames[appId]) {
 
 const appName = appNames[appId];
 const appSlug = appSlugs[appId];
+const appFiles = appId === 'database'
+  ? ['src/**/*', 'native/brightdesk_engine.node', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt']
+  : ['src/**/*', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'];
 
 module.exports = {
   appId: `org.brightdesk.${appId}`,
   productName: 'Brightdesk ' + appName,
   extraMetadata: { brightdeskAppId: appId, productName: 'Brightdesk ' + appName, desktopName: `org.brightdesk.${appId}.desktop` },
   asar: true,
-  files: ['src/**/*', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'],
+  files: appFiles,
+  ...(appId === 'database' ? { asarUnpack: ['native/brightdesk_engine.node'] } : {}),
   directories: { output: path.join('release', 'apps', appId) },
   beforePack: async context => {
+    if (appId === 'database') require('./scripts/build-native').buildNative();
     await require('./scripts/prepare-speech-model').prepareSpeechModel();
     if (context?.electronPlatformName && context.electronPlatformName !== process.platform) {
       throw new Error('The Brightdesk Voice native host must be built on the target operating system.');
@@ -90,7 +95,9 @@ module.exports = {
     license: 'TERMS_AND_CONDITIONS.txt',
     welcome: 'installer/mac-welcome.txt',
     conclusion: 'installer/mac-conclusion.txt',
-    installLocation: '/Applications'
+    installLocation: '/Applications',
+    // Otherwise macOS may put it over a copy it finds elsewhere, such as in Downloads, and leave Applications empty.
+    isRelocatable: false
   },
   linux: {
     icon: 'installer/icons/linux',
