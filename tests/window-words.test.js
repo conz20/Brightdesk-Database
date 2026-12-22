@@ -46,6 +46,31 @@ test('record numbers and shortcuts are kept when a word is translated', () => {
   assert.equal(say('New record (Ctrl++)'), 'Neuer Datensatz (Ctrl++)');
 });
 
+test('messages are translated, and names in them stay as they were written', () => {
+  const say = translatorFor('de-DE');
+  assert.equal(say('Add a field first'), 'Fügen Sie zuerst ein Feld hinzu');
+  assert.equal(say('Linked to Customers.csv'), 'Verknüpft mit Customers.csv');
+  assert.equal(say('3 linked tables read again'), '3 verknüpfte Tabellen neu gelesen');
+  assert.equal(say('The database is mended, and 2 unused files taken out'), 'Die Datenbank ist repariert, und 2 unbenutzte Dateien wurden entfernt');
+  assert.equal(say('Nothing to undo'), 'Nichts rückgängig zu machen');
+  assert.equal(say('Downloading update: 42%'), 'Update wird heruntergeladen: 42 %');
+});
+
+test('the computer’s own small windows ask in the chosen language', () => {
+  const asked = [];
+  const window = { confirm: message => { asked.push(message); return true; } };
+  const document = { querySelectorAll: () => [], body: {} };
+  class MutationObserver { observe() {} disconnect() {} }
+  vm.runInNewContext(read('window-words.js'), { window, document, WeakMap, Set, MutationObserver });
+  const question = 'Delete Orders? Your records stay as they are.';
+  assert.equal(window.confirm(question), true);
+  window.BrightdeskWindowWords.setWords(wordsOf('ja-JP'));
+  window.confirm(question);
+  window.BrightdeskWindowWords.setWords({});
+  window.confirm(question);
+  assert.deepEqual(asked, [question, 'Orders を削除しますか? レコードはそのまま残ります。', question]);
+});
+
 test('words that are not from the window stay as they are', () => {
   const say = translatorFor('de-DE');
   for (const own of ['Holiday plans', 'Table of the week', 'constructor', 'toString']) assert.equal(say(own), own);
