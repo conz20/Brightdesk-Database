@@ -502,5 +502,14 @@
   "Fit sheet on one page": "Ajustar planilha em uma página",
   "Shrink it to one page": "Reduzir para uma página",
   "Fit all columns on one page": "Ajustar todas as colunas em uma página",
-  "Shrink it to one page wide": "Reduzir para a largura de uma página"
+  "Shrink it to one page wide": "Reduzir para a largura de uma página",
+  "Start with a ready-made database": "Começar com um banco de dados pronto",
+  "The saved database was damaged": "O banco de dados salvo estava danificado",
+  "The file was not brought in": "O arquivo não foi importado",
+  "Bring in a file": "Importar um arquivo",
+  "Change many records": "Alterar muitos registros",
+  "New link between two tables": "Novo vínculo entre duas tabelas",
+  "Message": "Mensagem",
+  "Add a column that is worked out from other fields": "Adicionar uma coluna calculada a partir de outros campos",
+  "Version {name}. Free and independent. Your records stay on this device.": "Versão {name}. Gratuito e independente. Seus registros ficam neste dispositivo."
 }

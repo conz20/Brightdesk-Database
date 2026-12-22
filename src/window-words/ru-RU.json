@@ -502,5 +502,14 @@
   "Fit sheet on one page": "Вписать лист в одну страницу",
   "Shrink it to one page": "Уменьшить до одной страницы",
   "Fit all columns on one page": "Вписать все столбцы в одну страницу",
-  "Shrink it to one page wide": "Уменьшить до ширины одной страницы"
+  "Shrink it to one page wide": "Уменьшить до ширины одной страницы",
+  "Start with a ready-made database": "Начать с готовой базы данных",
+  "The saved database was damaged": "Сохранённая база данных была повреждена",
+  "The file was not brought in": "Файл не был импортирован",
+  "Bring in a file": "Импортировать файл",
+  "Change many records": "Изменить много записей",
+  "New link between two tables": "Новая связь между двумя таблицами",
+  "Message": "Сообщение",
+  "Add a column that is worked out from other fields": "Добавить столбец, вычисляемый из других полей",
+  "Version {name}. Free and independent. Your records stay on this device.": "Версия {name}. Бесплатно и независимо. Ваши записи остаются на этом устройстве."
 }

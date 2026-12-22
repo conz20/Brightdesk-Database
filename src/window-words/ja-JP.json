@@ -502,5 +502,14 @@
   "Fit sheet on one page": "シートを 1 ページに印刷",
   "Shrink it to one page": "1 ページに収まるように縮小します",
   "Fit all columns on one page": "すべての列を 1 ページに印刷",
-  "Shrink it to one page wide": "1 ページの幅に収まるように縮小します"
+  "Shrink it to one page wide": "1 ページの幅に収まるように縮小します",
+  "Start with a ready-made database": "用意されたデータベースから始める",
+  "The saved database was damaged": "保存されたデータベースが壊れていました",
+  "The file was not brought in": "ファイルは取り込まれませんでした",
+  "Bring in a file": "ファイルを取り込む",
+  "Change many records": "多くのレコードを変更",
+  "New link between two tables": "2 つのテーブル間の新しいリレーション",
+  "Message": "メッセージ",
+  "Add a column that is worked out from other fields": "ほかのフィールドから計算される列を追加",
+  "Version {name}. Free and independent. Your records stay on this device.": "バージョン {name}。無料で独立しています。レコードはこのデバイスに保存されます。"
 }

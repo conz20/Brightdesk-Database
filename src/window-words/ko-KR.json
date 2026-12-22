@@ -502,5 +502,14 @@
   "Fit sheet on one page": "한 페이지에 시트 맞추기",
   "Shrink it to one page": "한 페이지로 축소합니다",
   "Fit all columns on one page": "한 페이지에 모든 열 맞추기",
-  "Shrink it to one page wide": "한 페이지 너비로 축소합니다"
+  "Shrink it to one page wide": "한 페이지 너비로 축소합니다",
+  "Start with a ready-made database": "미리 준비된 데이터베이스로 시작",
+  "The saved database was damaged": "저장된 데이터베이스가 손상되었습니다",
+  "The file was not brought in": "파일을 가져오지 못했습니다",
+  "Bring in a file": "파일 가져오기",
+  "Change many records": "여러 레코드 변경",
+  "New link between two tables": "두 테이블 간의 새 관계",
+  "Message": "메시지",
+  "Add a column that is worked out from other fields": "다른 필드로 계산되는 열 추가",
+  "Version {name}. Free and independent. Your records stay on this device.": "버전 {name}. 무료이며 독립적입니다. 레코드는 이 기기에 보관됩니다."
 }

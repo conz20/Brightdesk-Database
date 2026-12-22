@@ -502,5 +502,14 @@
   "Fit sheet on one page": "Vừa trang tính trên một trang",
   "Shrink it to one page": "Thu nhỏ còn một trang",
   "Fit all columns on one page": "Vừa tất cả các cột trên một trang",
-  "Shrink it to one page wide": "Thu nhỏ còn bề rộng một trang"
+  "Shrink it to one page wide": "Thu nhỏ còn bề rộng một trang",
+  "Start with a ready-made database": "Bắt đầu với cơ sở dữ liệu có sẵn",
+  "The saved database was damaged": "Cơ sở dữ liệu đã lưu bị hỏng",
+  "The file was not brought in": "Tệp chưa được đưa vào",
+  "Bring in a file": "Đưa một tệp vào",
+  "Change many records": "Thay đổi nhiều bản ghi",
+  "New link between two tables": "Liên kết mới giữa hai bảng",
+  "Message": "Thông báo",
+  "Add a column that is worked out from other fields": "Thêm một cột được tính từ các trường khác",
+  "Version {name}. Free and independent. Your records stay on this device.": "Phiên bản {name}. Miễn phí và độc lập. Bản ghi của bạn được giữ trên thiết bị này."
 }

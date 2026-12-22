@@ -502,5 +502,14 @@
   "Fit sheet on one page": "Paskan lembar pada satu halaman",
   "Shrink it to one page": "Perkecil menjadi satu halaman",
   "Fit all columns on one page": "Paskan semua kolom pada satu halaman",
-  "Shrink it to one page wide": "Perkecil menjadi selebar satu halaman"
+  "Shrink it to one page wide": "Perkecil menjadi selebar satu halaman",
+  "Start with a ready-made database": "Mulai dengan database siap pakai",
+  "The saved database was damaged": "Database yang disimpan rusak",
+  "The file was not brought in": "File tidak dimasukkan",
+  "Bring in a file": "Masukkan file",
+  "Change many records": "Ubah banyak catatan",
+  "New link between two tables": "Tautan baru antara dua tabel",
+  "Message": "Pesan",
+  "Add a column that is worked out from other fields": "Tambahkan kolom yang dihitung dari bidang lain",
+  "Version {name}. Free and independent. Your records stay on this device.": "Versi {name}. Gratis dan independen. Catatan Anda tetap di perangkat ini."
 }

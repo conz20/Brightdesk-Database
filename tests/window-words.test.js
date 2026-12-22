@@ -119,3 +119,22 @@ test('the bottom bar, made after the language is chosen, is shown in that langua
   assert.match(read('database-window.js'), /\$\('workspace'\)\.append\(bar\);\n\s+\/\/[^\n]*\n\s+window\.BrightdeskWindowWords\.show\(bar\);/);
   for (const { code } of translated) for (const word of ['Datasheet view', 'Records', 'Design view']) assert.notEqual(wordsOf(code)[word] ?? word, word, `${code}: ${word}`);
 });
+
+test('every tip written in the Database window has a word in every language', () => {
+  assert.equal(translatorFor('de-DE')('Change many records'), 'Viele Datensätze ändern');
+  // Ready-made content and stored names are not window words.
+  const otherFiles = new Set([]);
+  const notWords = new Set([]);
+  const tips = new Set();
+  for (const file of fs.readdirSync(src).filter(name => /^database-/.test(name) && name.endsWith('.js') && !otherFiles.has(name))) {
+    for (const match of read(file).matchAll(/\b(?:hint|title|tip):\s*'((?:[^'\\]|\\.)+)'/g)) {
+      const text = match[1].replace(/\\'/g, "'").replace(/ \((?:Ctrl|Alt|Shift|F\d)[^)]*\)$/, '');
+      if (/[a-z]/.test(text) && !notWords.has(text)) tips.add(text);
+    }
+  }
+  assert.ok(tips.size > 10, `only ${tips.size} tips found`);
+  for (const { code } of translated) {
+    const words = wordsOf(code);
+    assert.deepEqual([...tips].filter(tip => !Object.hasOwn(words, tip)), [], code);
+  }
+});
