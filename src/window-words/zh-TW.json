@@ -502,5 +502,14 @@
   "Fit sheet on one page": "將工作表放入單一頁面",
   "Shrink it to one page": "縮小為一頁",
   "Fit all columns on one page": "將所有欄放入單一頁面",
-  "Shrink it to one page wide": "縮小為一頁寬"
+  "Shrink it to one page wide": "縮小為一頁寬",
+  "Start with a ready-made database": "從現成的資料庫開始",
+  "The saved database was damaged": "儲存的資料庫已損毀",
+  "The file was not brought in": "沒有匯入檔案",
+  "Bring in a file": "匯入檔案",
+  "Change many records": "變更多筆記錄",
+  "New link between two tables": "兩個資料表之間的新關聯",
+  "Message": "訊息",
+  "Add a column that is worked out from other fields": "新增一欄，由其他欄位計算得出",
+  "Version {name}. Free and independent. Your records stay on this device.": "版本 {name}。免費且獨立。你的記錄保留在這台裝置上。"
 }

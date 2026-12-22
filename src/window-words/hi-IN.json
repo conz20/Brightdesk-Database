@@ -502,5 +502,14 @@
   "Fit sheet on one page": "शीट को एक पेज पर फ़िट करें",
   "Shrink it to one page": "इसे एक पेज तक छोटा करें",
   "Fit all columns on one page": "सभी कॉलम एक पेज पर फ़िट करें",
-  "Shrink it to one page wide": "इसे एक पेज की चौड़ाई तक छोटा करें"
+  "Shrink it to one page wide": "इसे एक पेज की चौड़ाई तक छोटा करें",
+  "Start with a ready-made database": "तैयार डेटाबेस से शुरू करें",
+  "The saved database was damaged": "सहेजा गया डेटाबेस खराब था",
+  "The file was not brought in": "फ़ाइल लाई नहीं गई",
+  "Bring in a file": "एक फ़ाइल लाएँ",
+  "Change many records": "कई रिकॉर्ड बदलें",
+  "New link between two tables": "दो तालिकाओं के बीच नया लिंक",
+  "Message": "संदेश",
+  "Add a column that is worked out from other fields": "ऐसा कॉलम जोड़ें जो दूसरे फ़ील्ड से गणना किया जाए",
+  "Version {name}. Free and independent. Your records stay on this device.": "संस्करण {name}। मुफ़्त और स्वतंत्र। आपके रिकॉर्ड इसी डिवाइस पर रहते हैं।"
 }

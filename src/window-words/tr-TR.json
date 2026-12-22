@@ -502,5 +502,14 @@
   "Fit sheet on one page": "Sayfayı bir kâğıda sığdır",
   "Shrink it to one page": "Tek sayfaya küçült",
   "Fit all columns on one page": "Tüm sütunları bir sayfaya sığdır",
-  "Shrink it to one page wide": "Bir sayfa genişliğine küçült"
+  "Shrink it to one page wide": "Bir sayfa genişliğine küçült",
+  "Start with a ready-made database": "Hazır bir veritabanıyla başla",
+  "The saved database was damaged": "Kaydedilen veritabanı bozuktu",
+  "The file was not brought in": "Dosya içeri alınmadı",
+  "Bring in a file": "Bir dosyayı içeri al",
+  "Change many records": "Birçok kaydı değiştir",
+  "New link between two tables": "İki tablo arasında yeni ilişki",
+  "Message": "İleti",
+  "Add a column that is worked out from other fields": "Diğer alanlardan hesaplanan bir sütun ekle",
+  "Version {name}. Free and independent. Your records stay on this device.": "Sürüm {name}. Ücretsiz ve bağımsız. Kayıtlarınız bu cihazda kalır."
 }

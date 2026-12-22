@@ -502,5 +502,14 @@
   "Fit sheet on one page": "ملاءمة الورقة في صفحة واحدة",
   "Shrink it to one page": "تصغيرها إلى صفحة واحدة",
   "Fit all columns on one page": "ملاءمة كل الأعمدة في صفحة واحدة",
-  "Shrink it to one page wide": "تصغيرها إلى عرض صفحة واحدة"
+  "Shrink it to one page wide": "تصغيرها إلى عرض صفحة واحدة",
+  "Start with a ready-made database": "ابدأ بقاعدة بيانات جاهزة",
+  "The saved database was damaged": "كانت قاعدة البيانات المحفوظة تالفة",
+  "The file was not brought in": "لم يُستورد الملف",
+  "Bring in a file": "استيراد ملف",
+  "Change many records": "تغيير سجلات كثيرة",
+  "New link between two tables": "ارتباط جديد بين جدولين",
+  "Message": "رسالة",
+  "Add a column that is worked out from other fields": "أضف عمودًا يُحسب من حقول أخرى",
+  "Version {name}. Free and independent. Your records stay on this device.": "الإصدار {name}. مجاني ومستقل. تبقى سجلاتك على هذا الجهاز."
 }
