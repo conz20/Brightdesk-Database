@@ -12,6 +12,109 @@
   // One line for each record, in the order of the fields. A link holds the first box of the record it points to.
   // Calculated fields and files are left out.
   const ROWS = {
+    studio: {
+      Members: [
+        ['Mara Olsen', 'Etchings', '0491 570 156', 'mara@example.com', day(-900), 'First week', ''],
+        ['Theo Price', 'Ceramics', '0491 570 157', 'theo@example.com', day(-620), 'Second week', 'Knows the kiln best.'],
+        ['Ines Roth', 'Posters', '0491 570 158', 'ines@example.com', day(-210), 'Third week', '']
+      ],
+      Equipment: [
+        ['Etching press', 'Back room', 'Mara Olsen', 'Sign-up sheet'],
+        ['Kiln (cone 10)', 'Yard shed', 'Theo Price', '48 hours before'],
+        ['Large-format printer', 'Office', 'Ines Roth', 'Calendar'],
+        ['Light table', 'North windows', 'Anyone', 'First come']
+      ],
+      Bookings: [
+        ['Etching press', 'Mara Olsen', day(1), 'Morning', false],
+        ['Kiln (cone 10)', 'Theo Price', day(3), 'Evening', false],
+        ['Large-format printer', 'Ines Roth', day(-2), 'Afternoon', true]
+      ]
+    },
+    timesheets: {
+      People: [
+        ['Grace Webb', 'Designer', 85, '0491 570 006', 'grace@example.com'],
+        ['Leo Hart', 'Carpenter', 70, '0491 570 156', 'leo@example.com']
+      ],
+      Jobs: [
+        ['Reception desk', 'Bright Dental', 40, 'Open'],
+        ['Shelves', 'City Library', 25, 'Waiting']
+      ],
+      Hours: [
+        ['Grace Webb', 'Reception desk', day(-3), 6, 85, 'Drawings and colours'],
+        ['Leo Hart', 'Reception desk', day(-2), 7.5, 70, 'Cut the wood'],
+        ['Leo Hart', 'Shelves', day(-1), 4, 70, 'Measured the room']
+      ]
+    },
+    pipeline: {
+      Companies: [
+        ['Bright Dental', 'Ben Okafor', '0491 570 156', 'ben@example.com', 'https://example.com', 'Likes short emails.'],
+        ['City Library', 'Daniel Kim', '0491 570 158', 'daniel@example.com', '', ''],
+        ['Green Pack', 'Chloe Martin', '0491 570 157', 'chloe@example.com', 'https://example.com', 'Decides in March.']
+      ],
+      Chances: [
+        ['Furniture for the waiting room', 'Bright Dental', 'Offer sent', 6400, 60, 'Call about the offer', day(2)],
+        ['Shelves for the reading room', 'City Library', 'Talking', 12800, 40, 'Measure the room', day(5)],
+        ['Packing tables', 'Green Pack', 'New', 3900, 20, 'Send three pictures', day(9)],
+        ['Reception desk', 'Bright Dental', 'Won', 4200, 100, '', '']
+      ],
+      Talks: [
+        ['Furniture for the waiting room', day(-6), 'Meeting', 'Twelve chairs, easy to clean, in light wood.'],
+        ['Furniture for the waiting room', day(-1), 'Email', 'Sent the offer with two colours.'],
+        ['Shelves for the reading room', day(-3), 'Phone', 'Needs an answer before the council meets.']
+      ]
+    },
+    helpdesk: {
+      People: [
+        ['Grace Webb', 'Office', '0491 570 006', 'grace@example.com', '12'],
+        ['Sam Reid', 'Shop', '0491 570 156', 'sam@example.com', 'Front desk'],
+        ['Omar Said', 'Workshop', '0491 570 157', 'omar@example.com', '3']
+      ],
+      Problems: [
+        ['Printer stops after two pages', 'Grace Webb', day(-2), 'High', 'Being solved', 'Leo Hart', 'It happens with thick paper.'],
+        ['Cannot open the price list', 'Sam Reid', day(-1), 'Normal', 'New', 'Ivy Chen', 'The file asks for a password.'],
+        ['New screen for the workshop', 'Omar Said', day(-9), 'Low', 'Waiting', 'Leo Hart', 'Ordered, arrives next week.'],
+        ['Card reader is slow', 'Sam Reid', day(-14), 'High', 'Solved', 'Ivy Chen', 'Only in the afternoon.']
+      ],
+      Steps: [
+        ['Printer stops after two pages', day(-1), 'Leo Hart', 'Cleaned the rollers. Better, but not gone.', 25],
+        ['Printer stops after two pages', day(0), 'Leo Hart', 'Ordered a new roller.', 10],
+        ['Card reader is slow', day(-12), 'Ivy Chen', 'Moved it closer to the router.', 40]
+      ]
+    },
+    donations: {
+      Givers: [
+        ['Amelia Stone', 'Person', '0491 570 006', 'amelia@example.com', '14 Dock Road', 'Newcastle', 'NSW', '2300', 'Helps at the summer fair.'],
+        ['Bright Dental', 'Company', '0491 570 156', 'hello@example.com', '8 High Street', 'Ballarat', 'VIC', '3350', ''],
+        ['Daniel Kim', 'Person', '0491 570 158', 'daniel@example.com', '1 Library Lane', 'Hobart', 'TAS', '7000', 'Likes letters on paper.']
+      ],
+      Projects: [
+        ['New playground', 12000, day(-60), day(120), 'Swings, a slide and shade.'],
+        ['Library on wheels', 8500, day(-20), day(200), 'A van full of books.']
+      ],
+      Gifts: [
+        ['Amelia Stone', 'New playground', day(-30), 150, 'Transfer', true, true],
+        ['Bright Dental', 'New playground', day(-12), 2000, 'Transfer', true, false],
+        ['Daniel Kim', 'Library on wheels', day(-5), 75, 'Card', false, false],
+        ['Amelia Stone', 'Library on wheels', day(-2), 100, 'Card', false, false]
+      ]
+    },
+    vehicles: {
+      Vehicles: [
+        ['White van', 'ABC 123', 'Van', 'Leo Hart', day(-900), day(12), day(140), 'Has the ladder on the roof.'],
+        ['Blue car', 'DEF 456', 'Car', 'Ivy Chen', day(-400), day(75), day(60), ''],
+        ['Small trailer', 'GHI 789', 'Trailer', '', day(-1500), day(28), day(28), 'Kept behind the workshop.']
+      ],
+      Services: [
+        ['White van', day(-170), 84200, 'Oil, filters and new wipers', 'Corner Garage', 420],
+        ['White van', day(-20), 91650, 'Two new tyres', 'Tyre House', 380],
+        ['Blue car', day(-100), 32100, 'First large service', 'Corner Garage', 310]
+      ],
+      Fuel: [
+        ['White van', day(-9), 62, 1.95],
+        ['White van', day(-2), 58, 1.89],
+        ['Blue car', day(-4), 38, 1.92]
+      ]
+    },
     contacts: {
       Contacts: [
         [
