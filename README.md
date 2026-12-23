@@ -54,6 +54,7 @@ The Database window, with its ribbon, menus, panes, pop-up windows, bottom bar a
 - Messages are translated too: the notes at the bottom of the window, update messages and the questions and notes Database shows in a small window, such as "Delete this record?". A name inside a message, such as a table, a field or an error from the computer, stays as it was written.
 - Hover tips are translated too, including the longer button tips and the tips inside pop-up windows. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+F).
 - The start page is translated too: every template's name, group, description and list of what is inside. The words inside databases made from a template stay as they are.
+- **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
 - **Still in English:** the tables, fields and example records of the ready-made databases, and a few messages of the older shared screens.
 - In Arabic the window runs from right to left.
 
@@ -259,7 +260,7 @@ The Brightdesk Database development and release-check runtime is **Node.js 26.14
 
 ## Current desktop runtime
 
-The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.14.0 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
+The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.14.0 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application.
 
 
 ## Imported Microsoft source code
