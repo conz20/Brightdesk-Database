@@ -581,5 +581,15 @@
   "In this database": "이 데이터베이스 안에",
   "CSV, Excel or Access": "CSV, Excel 또는 Access",
   "Compare them all first": "먼저 모두 비교하기",
-  "Start from nothing": "처음부터 시작"
+  "Start from nothing": "처음부터 시작",
+  "Print everything": "모두 인쇄",
+  "Print what is on show": "표시된 내용 인쇄",
+  "Print the record you worked in": "작업하던 레코드 인쇄",
+  "Print details": "세부 정보 인쇄",
+  "One after another, with every field": "하나씩, 모든 필드 포함",
+  "Fit width": "너비에 맞춤",
+  "Show the whole width": "전체 너비 보기",
+  "Not taking jobs": "작업을 받지 않음",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "보냈지만 프린터가 일시 중지되었습니다. 다시 시작하면 인쇄됩니다.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "보냈지만 프린터가 오프라인입니다. 다시 연결되면 인쇄됩니다."
 }

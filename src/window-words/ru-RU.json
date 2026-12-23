@@ -581,5 +581,15 @@
   "In this database": "В этой базе данных",
   "CSV, Excel or Access": "CSV, Excel или Access",
   "Compare them all first": "Сначала сравните все",
-  "Start from nothing": "Начать с нуля"
+  "Start from nothing": "Начать с нуля",
+  "Print everything": "Печатать всё",
+  "Print what is on show": "Печатать то, что показано",
+  "Print the record you worked in": "Печатать запись, с которой вы работали",
+  "Print details": "Печатать подробности",
+  "One after another, with every field": "По порядку, со всеми полями",
+  "Fit width": "По ширине",
+  "Show the whole width": "Показать всю ширину",
+  "Not taking jobs": "Не принимает задания",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Отправлено, но принтер приостановлен. Печать начнётся, когда он возобновит работу.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Отправлено, но принтер не в сети. Печать начнётся, когда он снова появится."
 }

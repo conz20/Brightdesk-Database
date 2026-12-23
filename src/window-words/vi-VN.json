@@ -581,5 +581,15 @@
   "In this database": "Trong cơ sở dữ liệu này",
   "CSV, Excel or Access": "CSV, Excel hoặc Access",
   "Compare them all first": "So sánh tất cả trước",
-  "Start from nothing": "Bắt đầu từ đầu"
+  "Start from nothing": "Bắt đầu từ đầu",
+  "Print everything": "In tất cả",
+  "Print what is on show": "In nội dung đang hiển thị",
+  "Print the record you worked in": "In bản ghi bạn vừa làm việc",
+  "Print details": "In chi tiết",
+  "One after another, with every field": "Lần lượt từng mục, đủ mọi trường",
+  "Fit width": "Vừa chiều rộng",
+  "Show the whole width": "Hiện toàn bộ chiều rộng",
+  "Not taking jobs": "Không nhận lệnh in",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Đã gửi, nhưng máy in đang tạm dừng. Máy sẽ in khi hoạt động lại.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Đã gửi, nhưng máy in đang ngoại tuyến. Máy sẽ in khi kết nối lại."
 }

@@ -581,5 +581,15 @@
   "In this database": "Bu veritabanında",
   "CSV, Excel or Access": "CSV, Excel veya Access",
   "Compare them all first": "Önce hepsini karşılaştırın",
-  "Start from nothing": "Sıfırdan başla"
+  "Start from nothing": "Sıfırdan başla",
+  "Print everything": "Her şeyi yazdır",
+  "Print what is on show": "Görüneni yazdır",
+  "Print the record you worked in": "Üzerinde çalıştığınız kaydı yazdır",
+  "Print details": "Ayrıntıları yazdır",
+  "One after another, with every field": "Art arda, tüm alanlarla",
+  "Fit width": "Genişliğe sığdır",
+  "Show the whole width": "Tüm genişliği göster",
+  "Not taking jobs": "İş kabul etmiyor",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Gönderildi, ancak yazıcı duraklatılmış. Yeniden başlayınca yazdıracak.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Gönderildi, ancak yazıcı çevrimdışı. Geri gelince yazdıracak."
 }

@@ -581,5 +581,15 @@
   "In this database": "En esta base de datos",
   "CSV, Excel or Access": "CSV, Excel o Access",
   "Compare them all first": "Compárelas todas primero",
-  "Start from nothing": "Empezar desde cero"
+  "Start from nothing": "Empezar desde cero",
+  "Print everything": "Imprimir todo",
+  "Print what is on show": "Imprimir lo que se muestra",
+  "Print the record you worked in": "Imprimir el registro en el que trabajó",
+  "Print details": "Imprimir los detalles",
+  "One after another, with every field": "Uno tras otro, con todos los campos",
+  "Fit width": "Ajustar al ancho",
+  "Show the whole width": "Mostrar todo el ancho",
+  "Not taking jobs": "No acepta trabajos",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Enviado, pero la impresora está en pausa. Imprimirá cuando se reanude.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Enviado, pero la impresora está sin conexión. Imprimirá cuando vuelva."
 }

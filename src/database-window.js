@@ -21,18 +21,12 @@
     ui()
       .current()
       .fields.filter(field => !field.system);
+  const cellText = (field, record) =>
+    field.type === 'checkbox' ? (record.values[field.id] ? 'Yes' : 'No') : window.BrightdeskDatabaseQuery.textOf(ui().database(), field, record.values[field.id]);
   const rows = () =>
     ui()
       .current()
-      .rows.map(record =>
-        fields().map(field =>
-          field.type === 'checkbox'
-            ? record.values[field.id]
-              ? 'Yes'
-              : 'No'
-            : window.BrightdeskDatabaseQuery.textOf(ui().database(), field, record.values[field.id])
-        )
-      );
+      .rows.map(record => fields().map(field => cellText(field, record)));
 
   const newRecord = () => {
     if (objects.newRecord()) return undefined;
@@ -299,6 +293,23 @@
         { id: 'view', caption: 'View name', parts: [view], value: () => view.textContent }
       ]
     });
+    // The record worked in last can be printed on its own.
+    let lastRecord = null;
+    $('database-grid-wrap').addEventListener('focusin', event => {
+      const line = event.target.closest('tbody tr');
+      if (line) lastRecord = ui().shown()[line.sectionRowIndex]?.id || null;
+    });
+    const printing = window.BrightdeskDatabasePrint.create({
+      make,
+      printTable: frame.printTable,
+      current: () => ui().current(),
+      fields,
+      shown: () => ui().shown(),
+      textOf: cellText,
+      last: () => lastRecord,
+      objectOpen: () => objects.isOpen(),
+      drawObject: () => objects.printed() || [make('h1', { text: objects.name() }), frame.printTable(onShow().headings, onShow().rows)]
+    });
     frame.start({
       id: 'database',
       productName: 'Brightdesk Database',
@@ -344,11 +355,9 @@
         frame.showMessage('PDF saved');
         return true;
       },
-      printed: () =>
-        (objects.isOpen() && objects.printed()) || [
-          make('h1', { text: objects.isOpen() ? objects.name() : ui().current().name }),
-          frame.printTable(onShow().headings, onShow().rows)
-        ],
+      scopes: printing.scopes,
+      chooseScope: printing.choose,
+      printed: printing.printed,
       tabs: () => window.BrightdeskProductWindow.tabs,
       currentTab: () => tab,
       openTab: id => {

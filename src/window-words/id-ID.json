@@ -581,5 +581,15 @@
   "In this database": "Di database ini",
   "CSV, Excel or Access": "CSV, Excel, atau Access",
   "Compare them all first": "Bandingkan semuanya dulu",
-  "Start from nothing": "Mulai dari nol"
+  "Start from nothing": "Mulai dari nol",
+  "Print everything": "Cetak semuanya",
+  "Print what is on show": "Cetak yang ditampilkan",
+  "Print the record you worked in": "Cetak rekaman yang terakhir dikerjakan",
+  "Print details": "Cetak detail",
+  "One after another, with every field": "Satu per satu, dengan semua bidang",
+  "Fit width": "Paskan lebar",
+  "Show the whole width": "Tampilkan seluruh lebar",
+  "Not taking jobs": "Tidak menerima tugas",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Terkirim, tetapi printer dijeda. Pencetakan berjalan saat printer dimulai lagi.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Terkirim, tetapi printer offline. Pencetakan berjalan saat printer kembali."
 }

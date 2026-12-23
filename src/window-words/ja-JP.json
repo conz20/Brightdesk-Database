@@ -581,5 +581,15 @@
   "In this database": "このデータベース内",
   "CSV, Excel or Access": "CSV、Excel、Access",
   "Compare them all first": "まずすべてを比較",
-  "Start from nothing": "一から始める"
+  "Start from nothing": "一から始める",
+  "Print everything": "すべて印刷",
+  "Print what is on show": "表示中のものを印刷",
+  "Print the record you worked in": "作業していたレコードを印刷",
+  "Print details": "詳細を印刷",
+  "One after another, with every field": "1件ずつ、すべての項目付き",
+  "Fit width": "幅に合わせる",
+  "Show the whole width": "幅全体を表示",
+  "Not taking jobs": "ジョブを受け付けていません",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "送信しましたが、プリンターは一時停止中です。再開すると印刷されます。",
+  "Sent, but the printer is offline. It prints when the printer is back.": "送信しましたが、プリンターはオフラインです。戻ると印刷されます。"
 }

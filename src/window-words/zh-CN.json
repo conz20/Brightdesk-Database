@@ -581,5 +581,15 @@
   "In this database": "在此数据库中",
   "CSV, Excel or Access": "CSV、Excel 或 Access",
   "Compare them all first": "先比较所有模板",
-  "Start from nothing": "从零开始"
+  "Start from nothing": "从零开始",
+  "Print everything": "全部打印",
+  "Print what is on show": "打印当前显示的内容",
+  "Print the record you worked in": "打印您刚才处理的记录",
+  "Print details": "打印详细信息",
+  "One after another, with every field": "逐个打印，包含所有字段",
+  "Fit width": "适合宽度",
+  "Show the whole width": "显示整个宽度",
+  "Not taking jobs": "不接受任务",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "已发送，但打印机已暂停。恢复后会打印。",
+  "Sent, but the printer is offline. It prints when the printer is back.": "已发送，但打印机处于离线状态。重新上线后会打印。"
 }
