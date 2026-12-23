@@ -54,6 +54,7 @@ The Database window, with its ribbon, menus, panes, pop-up windows, bottom bar a
 - Messages are translated too: the notes at the bottom of the window, update messages and the questions and notes Database shows in a small window, such as "Delete this record?". A name inside a message, such as a table, a field or an error from the computer, stays as it was written.
 - Hover tips are translated too, including the longer button tips and the tips inside pop-up windows. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+F).
 - The start page is translated too: every template's name, group, description and list of what is inside. The words inside databases made from a template stay as they are.
+- **Menus in every language:** the Share menu's save items and the short line under each template are translated too.
 - **Still in English:** the tables, fields and example records of the ready-made databases, and a few messages of the older shared screens.
 - In Arabic the window runs from right to left.
 
