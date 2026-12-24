@@ -151,3 +151,14 @@ test('the start page and every template are shown in every language', () => {
   }
   assert.equal(translatorFor('de-DE')('Help desk'), 'Helpdesk');
 });
+
+test('menus, panels and short template lines found by the deeper German check are shown in every language', () => {
+  const shown = ["Save as CSV…"];
+  const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/database-templates.js'), 'utf8');
+  for (const m of source.matchAll(/\babout:\s*'((?:[^'\\]|\\.)*)'/g)) shown.push(m[1].replace(/\\'/g, "'"));
+  assert.ok(shown.length > 5, `only ${shown.length} lines found`);
+  for (const language of translated) {
+    const words = wordsOf(language.code);
+    for (const english of shown) assert.ok(words[english], `${language.code}: no word for ${english}`);
+  }
+});
