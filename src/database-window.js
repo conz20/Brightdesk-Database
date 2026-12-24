@@ -70,10 +70,10 @@
     }
   }
 
-  function importFile() {
+  function importFile(load) {
     if (objects.isOpen()) backToTable();
     showDesign(false);
-    return manyRecords.importFile();
+    return manyRecords.importFile(load);
   }
 
   async function newTable() {
@@ -159,6 +159,7 @@
       const text = group(toolbar, 'Text formatting');
       const font = $('database-font-family');
       if (font) {
+        // The shared font list finds its menus by this name, because their labels change with the language.
         choice(text, {
           caption: 'Font',
           width: 160,
@@ -168,7 +169,7 @@
             window.BrightdeskDatabaseTypography.showFont(font, value);
             font.dispatchEvent(new Event('change'));
           }
-        });
+        }).dataset.fontMenu = 'font';
       }
       const size = $('database-font-size');
       if (size)
@@ -181,7 +182,7 @@
             window.BrightdeskDocumentText.showChoice(size, value);
             size.dispatchEvent(new Event('change'));
           }
-        });
+        }).dataset.fontMenu = 'size';
       window.BrightdeskDictation.addTool(group(toolbar, 'Voice'));
     },
     create(toolbar) {
@@ -333,7 +334,17 @@
         { caption: 'New table', about: 'In this database', picture: 'new-table', pick: newTable },
         { caption: 'Table from a file', about: 'CSV, Excel or Access', picture: 'table-from-file', pick: () => void importFile() }
       ],
-      templates: whole.ready,
+      templates: {
+        ...whole.ready,
+        own: window.brightdesk.templates && {
+          list: () => window.brightdesk.templates.list(),
+          import: () => window.brightdesk.templates.import(),
+          open: id => importFile(() => window.brightdesk.templates.open(id)),
+          preview: id => window.brightdesk.templates.preview(id),
+          remove: id => window.brightdesk.templates.remove(id),
+          findOnline: () => window.brightdesk.templates.findOnline()
+        }
+      },
       exportCaption: 'Save as CSV…',
       exportFile: exportShown,
       read: () => ui().read(),
