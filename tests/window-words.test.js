@@ -151,3 +151,102 @@ test('the start page and every template are shown in every language', () => {
   }
   assert.equal(translatorFor('de-DE')('Help desk'), 'Helpdesk');
 });
+
+test('the Print page and the File pages are shown in every language', () => {
+  const shown = new Set([
+    // Wording that is put together while the program runs.
+    'Print all pages',
+    'Print the page in the preview',
+    'Type the page numbers',
+    'Only print odd pages',
+    'Only print even pages',
+    '{count} page per sheet',
+    '{count} pages per sheet',
+    'of {count}',
+    'Top and bottom {number} cm, sides {number2} cm',
+    'Show the Home page when {name} starts'
+  ]);
+  const settings = /frame\.start\(\{[\s\S]*?\n {2,4}\}\);/.exec(read('database-window.js'))[0];
+  const sources = [
+    settings,
+    ...[
+      ['vendor', 'brightdesk-printing', 'desktop', 'print-page.js'],
+      ['vendor', 'brightdesk-printing', 'desktop', 'print-settings.js'],
+      ['frame', 'file-area.js']
+    ].map(file => read(...file))
+  ];
+  for (const source of sources) {
+    for (const [, literal] of source.matchAll(/(?:\b(?:caption|about|action|note|title|placeholder|label):|\w+: \[|\b(?:say|box|setAttribute\('aria-label',|setAttribute\('title',)\(?)\s*'((?:[^'\\]|\\.)+)'/g)) {
+      const words = literal.replace(/\\'/g, "'");
+      if (/^[A-Z].*[a-z]{2}/.test(words)) shown.add(words);
+    }
+  }
+  // These papers have the same name everywhere.
+  for (const paper of ['Letter', 'Legal', 'Tabloid']) shown.delete(paper);
+  assert.ok(shown.size > 60, `only ${shown.size} phrases found`);
+  for (const { code } of translated) {
+    const words = wordsOf(code);
+    assert.deepEqual(
+      [...shown].filter(english => !Object.hasOwn(words, english)),
+      [],
+      code
+    );
+  }
+  const say = translatorFor('de-DE');
+  assert.equal(say('1 page per sheet'), '1 Seite pro Blatt');
+  assert.equal(say('21 cm x 29.7 cm'), '21 × 29.7 cm');
+  assert.equal(say('Pages per sheet: 4 pages per sheet'), 'Seiten pro Blatt: 4 Seiten pro Blatt');
+  assert.equal(say('Show the Home page when Brightdesk Database starts'), 'Startseite anzeigen, wenn Brightdesk Database gestartet wird');
+});
+
+test('the Fonts window is shown in every language, and names of fonts stay as they are', () => {
+  const ui = ['font-menu.mjs', 'font-preview.mjs', 'font-picker.mjs', 'shared.mjs'].map(file => read('vendor', 'brightdesk-type-preview', 'ui', file)).join('\n');
+  const shown = new Set(['All fonts', 'Online fonts', 'Installed', 'In all programs on this computer', 'All categories', 'Any language', 'Sans Serif', 'Serif', 'Display', 'Handwriting', 'Monospace', 'Other', 'System Fonts', 'No fonts match these choices.']);
+  for (const [, words] of ui.matchAll(/(?:\btext:|placeholder:|'aria-label':|\bbutton\(|\brow\(|title: onDownload \?|label:) '([A-Z][^']+)'/g)) shown.add(words);
+  for (const [, words] of ui.matchAll(/(?:\w{4}|MONO|SOFT|WONK): '([A-Z][a-z]+(?: size)?)'/g)) shown.add(words);
+  assert.ok(shown.size > 40, `only ${shown.size} phrases found`);
+  for (const { code } of translated) {
+    const words = wordsOf(code);
+    assert.deepEqual(
+      [...shown].filter(english => !Object.hasOwn(words, english)),
+      [],
+      code
+    );
+  }
+  const source = read('window-words.js');
+  for (const own of ['.bd-list-name', '.bd-title', '.bd-specimen', '.bd-controls option', '.bd-style-row h3', '.bd-compare-row h3']) assert.ok(source.includes(own), own);
+  const say = translatorFor('de-DE');
+  assert.equal(say('Sans Serif · 18 styles'), 'Serifenlos · 18 Schnitte');
+  assert.equal(say('Online · Handwriting'), 'Online · Handschrift');
+  assert.equal(say('2,153 fonts'), '2,153 Schriftarten');
+  assert.equal(say('Sunrise, Online'), 'Sunrise, online');
+  assert.equal(say('Downloading Inter Tight… 40%'), 'Inter Tight wird heruntergeladen … 40 %');
+});
+
+test('the font list and the size list are found in every language', () => {
+  const [, fonts, sizes] = /data-font-menus="([^"]+)" data-size-menus="([^"]+)"/.exec(read('index.html'));
+  // A label is translated, so a menu that is looked for by its label is only found in English.
+  assert.doesNotMatch(fonts + sizes, /aria-label|title/);
+  assert.match(fonts, /select\[data-font-menu='font'\]/);
+  assert.match(sizes, /select\[data-font-menu='size'\]/);
+  for (const menu of ['font', 'size']) {
+    assert.ok(read('database-window.js').includes(`}).dataset.fontMenu = '${menu}';`), menu);
+    // The menus also show the font and size of the table that is open.
+    assert.ok(read('database-workspace.js').includes(`#toolbar select[data-font-menu="${menu}"]`), menu);
+  }
+});
+
+test('in Arabic, words start next to their icon', () => {
+  assert.match(read('database-window.css'), /\[dir="rtl"\] :is\(\.bd-file-row, \.bd-print-box[^}]*text-align: right/);
+});
+
+test('menus, panels and short template lines found by the deeper German check are shown in every language', () => {
+  const shown = ["Save as CSV…"];
+  const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/database-templates.js'), 'utf8');
+  for (const m of source.matchAll(/\babout:\s*'((?:[^'\\]|\\.)*)'/g)) shown.push(m[1].replace(/\\'/g, "'"));
+  assert.ok(shown.length > 5, `only ${shown.length} lines found`);
+  for (const language of translated) {
+    const words = wordsOf(language.code);
+    for (const english of shown) assert.ok(words[english], `${language.code}: no word for ${english}`);
+  }
+});

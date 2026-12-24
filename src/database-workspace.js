@@ -49,7 +49,10 @@ function makeControl(field,value,editing=false){
 }
 function render(){
  const main=document.querySelector('#database-wrap .database-main');
- window.BrightdeskDocumentText.paint(main,{...database,fontFamily:databaseTypography.getDatabaseFontFamily(database)},{font:'Font',size:'Font size'});
+ window.BrightdeskDocumentText.paint(main,{...database,fontFamily:databaseTypography.getDatabaseFontFamily(database)});
+ // The menus in the ribbon show the same font and size, in every language.
+ window.BrightdeskDocumentText.showChoice(document.querySelector('#toolbar select[data-font-menu="font"]'),databaseTypography.getDatabaseFontFamily(database));
+ window.BrightdeskDocumentText.showChoice(document.querySelector('#toolbar select[data-font-menu="size"]'),database.fontSize);
  window.BrightdeskDocumentText.showChoice($('database-font-size'),database.fontSize);
  const fontSelect=$('database-font-family');
  if(fontSelect)databaseTypography.showFont(fontSelect,database.fontFamily);
