@@ -165,6 +165,7 @@
       const text = group(toolbar, 'Text formatting');
       const font = $('database-font-family');
       if (font) {
+        // The shared font list finds its menus by this name, because their labels change with the language.
         choice(text, {
           caption: 'Font',
           width: 160,
@@ -174,7 +175,7 @@
             window.BrightdeskDatabaseTypography.showFont(font, value);
             font.dispatchEvent(new Event('change'));
           }
-        });
+        }).dataset.fontMenu = 'font';
       }
       const size = $('database-font-size');
       if (size)
@@ -187,7 +188,7 @@
             window.BrightdeskDocumentText.showChoice(size, value);
             size.dispatchEvent(new Event('change'));
           }
-        });
+        }).dataset.fontMenu = 'size';
       window.BrightdeskDictation.addTool(group(toolbar, 'Voice'));
     },
     create(toolbar) {
