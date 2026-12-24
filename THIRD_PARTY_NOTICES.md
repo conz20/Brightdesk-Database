@@ -3695,7 +3695,7 @@ THE SOFTWARE.
 Declared licence: MIT
 The package did not include a recognised standalone licence text file; its declared licence metadata is recorded above.
 
-## docx@9.16.2
+## docx@9.18.0
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -7339,7 +7339,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-## mammoth@1.13.0
+## mammoth@1.13.1
 
 Declared licence: BSD-2-Clause
 Licence file: LICENSE
