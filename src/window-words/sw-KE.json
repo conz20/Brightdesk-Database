@@ -771,5 +771,22 @@
   "Members, the equipment they share and who has booked it": "Wanachama, vifaa wanavyoshiriki na nani amevihifadhi",
   "Who worked on what, for how long and what it costs": "Nani alifanya kazi gani, kwa muda gani na inagharimu kiasi gani",
   "Stays on this computer": "Hubaki kwenye kompyuta hii",
-  "Dictation language": "Lugha ya imla"
+  "Dictation language": "Lugha ya imla",
+  "Your templates": "Violezo vyako",
+  "Import a template…": "Ingiza kiolezo…",
+  "Find templates online": "Tafuta violezo mtandaoni",
+  "Opens template websites in your web browser. Download one there, then import it here.": "Hufungua tovuti za violezo kwenye kivinjari chako. Pakua kimoja huko, kisha ukiingize hapa.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "Violezo unavyoingiza vinaonekana hapa. Vinahifadhiwa kwenye kifaa hiki na hufanya kazi bila intaneti.",
+  "Template imported": "Kiolezo kimeingizwa",
+  "This file was not imported.": "Faili hii haikuingizwa.",
+  "Getting the preview ready…": "Inaandaa onyesho la kukagua…",
+  "Imported from {file}": "Imeingizwa kutoka {file}",
+  "Checked for safety when it was imported, including by {scanner}.": "Imekaguliwa kwa usalama ilipoingizwa, ikiwemo na {scanner}.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "Imekaguliwa kwa usalama ilipoingizwa. Hakuna kichanganuzi cha virusi kwenye kompyuta hii kilichoweza kuikagua pia.",
+  "What Brightdesk changed": "Alichobadilisha Brightdesk",
+  "What may look different": "Kinachoweza kuonekana tofauti",
+  "Remove from your templates": "Ondoa kwenye violezo vyako",
+  "Your templates are kept on this device and work without the internet.": "Violezo vyako vinahifadhiwa kwenye kifaa hiki na hufanya kazi bila intaneti.",
+  "Your template": "Kiolezo chako",
+  "Remove this template? The file you downloaded is not changed.": "Ungependa kuondoa kiolezo hiki? Faili uliyopakua haibadilishwi."
 }
