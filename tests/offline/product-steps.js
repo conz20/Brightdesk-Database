@@ -7,7 +7,12 @@
 const pane = `
     const pane = () => document.querySelector('.bd-pane');
     const button = text => [...document.querySelectorAll('button')].find(b => (b.textContent || '').trim() === text);
-    const submit = text => [...pane().querySelectorAll('button[type=submit]')].find(b => b.textContent.trim() === text);`;
+    const submit = text => [...pane().querySelectorAll('button[type=submit]')].find(b => b.textContent.trim() === text);
+    // A busy computer can take longer than usual to show a form.
+    const appears = async find => {
+      for (let i = 0; i < 150 && !find(); i += 1) await wait(100);
+      return find();
+    };`;
 
 module.exports = {
   // Where Database keeps its tables and records on this device.
@@ -18,8 +23,7 @@ module.exports = {
   // through New record, the way Database asks a person to.
   startNewWork: `{${pane}
     button('New record').click();
-    await wait(500);
-    const fieldName = [...pane().querySelectorAll('input')].find(i => i.getAttribute('aria-label') === 'Field name');
+    const fieldName = await appears(() => [...(pane()?.querySelectorAll('input') || [])].find(i => i.getAttribute('aria-label') === 'Field name'));
     if (!fieldName) throw new Error('Database did not offer to add a field.');
     fieldName.value = 'Note';
     fieldName.dispatchEvent(new Event('input', { bubbles: true }));
@@ -29,8 +33,7 @@ module.exports = {
   // Adds a record whose Note is the words, through New record and Add record.
   typeWords: (words) => `{${pane}
     button('New record').click();
-    await wait(500);
-    const box = [...pane().querySelectorAll('input[type=text], textarea')].find(i => !i.value);
+    const box = await appears(() => pane() && submit('Add record') && [...pane().querySelectorAll('input[type=text], textarea')].find(i => !i.value));
     if (!box) throw new Error('The new record has no empty text field.');
     box.value = ${JSON.stringify(words)};
     box.dispatchEvent(new Event('input', { bubbles: true }));
