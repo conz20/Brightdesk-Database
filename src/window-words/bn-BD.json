@@ -346,7 +346,7 @@
   "No tables are linked yet. Choose New link to say which records belong together, such as orders and their customer.": "এখনও কোনো টেবিল সংযুক্ত করা হয়নি। কোন রেকর্ডগুলো পরস্পর সম্পর্কিত তা জানাতে ‘নতুন সংযোগ’ বেছে নিন, যেমন অর্ডার ও তার গ্রাহক।",
   "Name of this database": "এই ডেটাবেসের নাম",
   "Nothing is broken in this database.": "এই ডেটাবেসে কিছুই ভাঙা নেই।",
-  "Files that no record uses any more are taken out as well. Undo brings the records back as they were.": "যেসব ফাইল আর কোনো রেকর্ড ব্যবহার করে না সেগুলোও সরিয়ে ফেলা হয়। পূর্বাবস্থায় ফেরালে রেকর্ডগুলো আগের মতো ফিরে আসে।",
+  "Files that no record uses any more are taken out as well. Undo brings the records back as they were.": "যেসব ফাইল আর কোনো রেকর্ড ব্যবহার করে না সেগুলোও সরিয়ে ফেলা হয়। আনডু করলে রেকর্ডগুলো আগের মতো ফিরে আসে।",
   "Compact": "সংকুচিত করুন",
   "Set a password for this database": "এই ডেটাবেসের জন্য একটি পাসওয়ার্ড দিন",
   "The records and their files are locked with this password on this computer and in database files you save. Nobody can open them without it, and it cannot be looked up, so keep it somewhere safe.": "রেকর্ড ও সেগুলোর ফাইল এই কম্পিউটারে এবং আপনার সংরক্ষিত ডেটাবেস ফাইলে এই পাসওয়ার্ড দিয়ে তালাবদ্ধ থাকে। এটি ছাড়া কেউ সেগুলো খুলতে পারবে না, আর এটি খুঁজে বের করারও কোনো উপায় নেই, তাই নিরাপদ কোথাও রাখুন।",

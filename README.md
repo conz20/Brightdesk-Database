@@ -56,6 +56,7 @@ The Database window, with its ribbon, menus, panes, pop-up windows, bottom bar a
 - The start page is translated too: every template's name, group, description and list of what is inside. The words inside databases made from a template stay as they are.
 - **Menus in every language:** the Share menu's save items and the short line under each template are translated too.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
+- **Clearer wording:** the label Colour now names a colour to choose in the eight languages where it meant “in colour”, and the start page calls New by its own name in Greek, Tamil and Urdu. The message about unused files calls Undo by its own name in Bengali and Yoruba.
 - The Print page, the other File pages and the Fonts window are translated too. Names of fonts and of their styles stay as they are.
 - The font list, the size list and the Fonts window now open in every language. Before, they appeared only in English.
 - **Still in English:** the tables, fields and example records of the ready-made databases, and a few messages of the older shared screens.

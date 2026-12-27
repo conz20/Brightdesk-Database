@@ -346,7 +346,7 @@
   "No tables are linked yet. Choose New link to say which records belong together, such as orders and their customer.": "Kò tíì sí tábìlì tí a so pọ̀. Yan Ìjápọ̀ tuntun láti sọ àwọn àkọsílẹ̀ tó jọ ara wọn, bíi ọjà tí a béèrè àti oníbàárà wọn.",
   "Name of this database": "Orúkọ ìpamọ́ dátà yìí",
   "Nothing is broken in this database.": "Kò sí ohun tó bàjẹ́ nínú ìpamọ́ dátà yìí.",
-  "Files that no record uses any more are taken out as well. Undo brings the records back as they were.": "A tún ń yọ àwọn fáìlì tí àkọsílẹ̀ kankan kò lò mọ́ kúrò. Ìyípadà sẹ́yìn yóò mú àwọn àkọsílẹ̀ padà bí wọ́n ti rí.",
+  "Files that no record uses any more are taken out as well. Undo brings the records back as they were.": "A tún ń yọ àwọn fáìlì tí àkọsílẹ̀ kankan kò lò mọ́ kúrò. Ṣàìṣe yóò mú àwọn àkọsílẹ̀ padà bí wọ́n ti rí.",
   "Compact": "Súnmọ́ra",
   "Set a password for this database": "Ṣètò ọ̀rọ̀ aṣínà fún ibi ìpamọ́ dátà yìí",
   "The records and their files are locked with this password on this computer and in database files you save. Nobody can open them without it, and it cannot be looked up, so keep it somewhere safe.": "A fi ọ̀rọ̀ aṣínà yìí ti àwọn àkọsílẹ̀ àti fáìlì wọn pa lórí kọ̀ǹpútà yìí àti nínú àwọn fáìlì ibi ìpamọ́ dátà tí o bá fipamọ́. Kò sí ẹni tí ó lè ṣí wọn láìsí rẹ̀, a kò sì lè wá a rí, nítorí náà fi í pamọ́ sí ibi tó ní ààbò.",
