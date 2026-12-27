@@ -393,6 +393,7 @@
   "1 table, 1 record": "1 个表，1 条记录",
   "The update could not be downloaded: {name}": "无法下载更新：{name}",
   "That did not work": "操作失败",
+  "The password is taken away": "密码已删除",
   "Print everything": "全部打印",
   "Print what is on show": "打印当前显示的内容",
   "Print the record you worked in": "打印您刚才处理的记录",
@@ -403,7 +404,6 @@
   "Not taking jobs": "不接受任务",
   "Sent, but the printer is paused. It prints when the printer starts again.": "已发送，但打印机已暂停。恢复后会打印。",
   "Sent, but the printer is offline. It prints when the printer is back.": "已发送，但打印机处于离线状态。重新上线后会打印。",
-  "The password is taken away": "密码已删除",
   "This database was mended while it was opened": "此数据库在打开时已修复",
   "No table is linked to a file yet": "还没有表链接到文件",
   "Saved as {name}": "已另存为 {name}",
@@ -796,5 +796,7 @@
   "Remove from your templates": "从你的模板中移除",
   "Your templates are kept on this device and work without the internet.": "你的模板保存在这台设备上，无需联网即可使用。",
   "Your template": "你的模板",
-  "Remove this template? The file you downloaded is not changed.": "要移除此模板吗？你下载的文件不会改变。"
+  "Remove this template? The file you downloaded is not changed.": "要移除此模板吗？你下载的文件不会改变。",
+  "Stays on this computer": "仅保留在此计算机上",
+  "Dictation language": "听写语言"
 }

@@ -393,6 +393,7 @@
   "1 table, 1 record": "1 個のテーブル、1 件のレコード",
   "The update could not be downloaded: {name}": "更新をダウンロードできませんでした: {name}",
   "That did not work": "うまくいきませんでした",
+  "The password is taken away": "パスワードを解除しました",
   "Print everything": "すべて印刷",
   "Print what is on show": "表示中のものを印刷",
   "Print the record you worked in": "作業していたレコードを印刷",
@@ -403,7 +404,6 @@
   "Not taking jobs": "ジョブを受け付けていません",
   "Sent, but the printer is paused. It prints when the printer starts again.": "送信しましたが、プリンターは一時停止中です。再開すると印刷されます。",
   "Sent, but the printer is offline. It prints when the printer is back.": "送信しましたが、プリンターはオフラインです。戻ると印刷されます。",
-  "The password is taken away": "パスワードを解除しました",
   "This database was mended while it was opened": "このデータベースは開いたときに修復されました",
   "No table is linked to a file yet": "ファイルにリンクされたテーブルはまだありません",
   "Saved as {name}": "{name} として保存しました",
@@ -796,5 +796,7 @@
   "Remove from your templates": "自分のテンプレートから削除",
   "Your templates are kept on this device and work without the internet.": "自分のテンプレートはこのデバイスに保存され、インターネットなしで使えます。",
   "Your template": "自分のテンプレート",
-  "Remove this template? The file you downloaded is not changed.": "このテンプレートを削除しますか？ダウンロードしたファイルは変更されません。"
+  "Remove this template? The file you downloaded is not changed.": "このテンプレートを削除しますか？ダウンロードしたファイルは変更されません。",
+  "Stays on this computer": "このコンピューターから外に出ません",
+  "Dictation language": "音声入力の言語"
 }

@@ -393,6 +393,7 @@
   "1 table, 1 record": "1 таблица, 1 запись",
   "The update could not be downloaded: {name}": "Не удалось скачать обновление: {name}",
   "That did not work": "Не получилось",
+  "The password is taken away": "Пароль снят",
   "Print everything": "Печатать всё",
   "Print what is on show": "Печатать то, что показано",
   "Print the record you worked in": "Печатать запись, с которой вы работали",
@@ -403,7 +404,6 @@
   "Not taking jobs": "Не принимает задания",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Отправлено, но принтер приостановлен. Печать начнётся, когда он возобновит работу.",
   "Sent, but the printer is offline. It prints when the printer is back.": "Отправлено, но принтер не в сети. Печать начнётся, когда он снова появится.",
-  "The password is taken away": "Пароль снят",
   "This database was mended while it was opened": "Эта база данных была исправлена при открытии",
   "No table is linked to a file yet": "Ни одна таблица ещё не связана с файлом",
   "Saved as {name}": "Сохранено как {name}",
@@ -796,5 +796,7 @@
   "Remove from your templates": "Удалить из ваших шаблонов",
   "Your templates are kept on this device and work without the internet.": "Ваши шаблоны хранятся на этом устройстве и работают без интернета.",
   "Your template": "Ваш шаблон",
-  "Remove this template? The file you downloaded is not changed.": "Удалить этот шаблон? Скачанный файл не изменится."
+  "Remove this template? The file you downloaded is not changed.": "Удалить этот шаблон? Скачанный файл не изменится.",
+  "Stays on this computer": "Остаётся на этом компьютере",
+  "Dictation language": "Язык диктовки"
 }

@@ -393,6 +393,7 @@
   "1 table, 1 record": "1 table, 1 enregistrement",
   "The update could not be downloaded: {name}": "La mise à jour n’a pas pu être téléchargée : {name}",
   "That did not work": "Cela n’a pas fonctionné",
+  "The password is taken away": "Le mot de passe a été retiré",
   "Print everything": "Tout imprimer",
   "Print what is on show": "Imprimer ce qui est affiché",
   "Print the record you worked in": "Imprimer la fiche où vous étiez",
@@ -403,7 +404,6 @@
   "Not taking jobs": "N’accepte pas de travaux",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Envoyé, mais l’imprimante est en pause. L’impression se fera à la reprise.",
   "Sent, but the printer is offline. It prints when the printer is back.": "Envoyé, mais l’imprimante est hors ligne. L’impression se fera à son retour.",
-  "The password is taken away": "Le mot de passe a été retiré",
   "This database was mended while it was opened": "Cette base de données a été réparée à l’ouverture",
   "No table is linked to a file yet": "Aucune table n’est encore liée à un fichier",
   "Saved as {name}": "Enregistré sous {name}",
@@ -796,5 +796,7 @@
   "Remove from your templates": "Retirer de vos modèles",
   "Your templates are kept on this device and work without the internet.": "Vos modèles restent sur cet appareil et fonctionnent sans internet.",
   "Your template": "Votre modèle",
-  "Remove this template? The file you downloaded is not changed.": "Retirer ce modèle ? Le fichier que vous avez téléchargé n’est pas modifié."
+  "Remove this template? The file you downloaded is not changed.": "Retirer ce modèle ? Le fichier que vous avez téléchargé n’est pas modifié.",
+  "Stays on this computer": "Reste sur cet ordinateur",
+  "Dictation language": "Langue de la dictée"
 }

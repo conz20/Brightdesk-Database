@@ -393,6 +393,7 @@
   "1 table, 1 record": "테이블 1개, 레코드 1개",
   "The update could not be downloaded: {name}": "업데이트를 다운로드할 수 없습니다: {name}",
   "That did not work": "작업이 되지 않았습니다",
+  "The password is taken away": "암호를 없앴습니다",
   "Print everything": "모두 인쇄",
   "Print what is on show": "표시된 내용 인쇄",
   "Print the record you worked in": "작업하던 레코드 인쇄",
@@ -403,7 +404,6 @@
   "Not taking jobs": "작업을 받지 않음",
   "Sent, but the printer is paused. It prints when the printer starts again.": "보냈지만 프린터가 일시 중지되었습니다. 다시 시작하면 인쇄됩니다.",
   "Sent, but the printer is offline. It prints when the printer is back.": "보냈지만 프린터가 오프라인입니다. 다시 연결되면 인쇄됩니다.",
-  "The password is taken away": "암호를 없앴습니다",
   "This database was mended while it was opened": "이 데이터베이스는 열 때 복구되었습니다",
   "No table is linked to a file yet": "아직 파일에 연결된 테이블이 없습니다",
   "Saved as {name}": "{name}(으)로 저장했습니다",
@@ -796,5 +796,7 @@
   "Remove from your templates": "내 서식 파일에서 제거",
   "Your templates are kept on this device and work without the internet.": "내 서식 파일은 이 기기에 보관되며 인터넷 없이도 작동합니다.",
   "Your template": "내 서식 파일",
-  "Remove this template? The file you downloaded is not changed.": "이 서식 파일을 제거할까요? 내려받은 파일은 바뀌지 않습니다."
+  "Remove this template? The file you downloaded is not changed.": "이 서식 파일을 제거할까요? 내려받은 파일은 바뀌지 않습니다.",
+  "Stays on this computer": "이 컴퓨터에만 남습니다",
+  "Dictation language": "받아쓰기 언어"
 }

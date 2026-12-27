@@ -393,6 +393,7 @@
   "1 table, 1 record": "1 tabel, 1 catatan",
   "The update could not be downloaded: {name}": "Pembaruan tidak dapat diunduh: {name}",
   "That did not work": "Itu tidak berhasil",
+  "The password is taken away": "Kata sandi sudah dihapus",
   "Print everything": "Cetak semuanya",
   "Print what is on show": "Cetak yang ditampilkan",
   "Print the record you worked in": "Cetak rekaman yang terakhir dikerjakan",
@@ -403,7 +404,6 @@
   "Not taking jobs": "Tidak menerima tugas",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Terkirim, tetapi printer dijeda. Pencetakan berjalan saat printer dimulai lagi.",
   "Sent, but the printer is offline. It prints when the printer is back.": "Terkirim, tetapi printer offline. Pencetakan berjalan saat printer kembali.",
-  "The password is taken away": "Kata sandi sudah dihapus",
   "This database was mended while it was opened": "Database ini diperbaiki saat dibuka",
   "No table is linked to a file yet": "Belum ada tabel yang ditautkan ke file",
   "Saved as {name}": "Disimpan sebagai {name}",
@@ -796,5 +796,7 @@
   "Remove from your templates": "Hapus dari templat Anda",
   "Your templates are kept on this device and work without the internet.": "Templat Anda disimpan di perangkat ini dan berfungsi tanpa internet.",
   "Your template": "Templat Anda",
-  "Remove this template? The file you downloaded is not changed.": "Hapus templat ini? File yang Anda unduh tidak berubah."
+  "Remove this template? The file you downloaded is not changed.": "Hapus templat ini? File yang Anda unduh tidak berubah.",
+  "Stays on this computer": "Tetap di komputer ini",
+  "Dictation language": "Bahasa dikte"
 }

@@ -393,6 +393,7 @@
   "1 table, 1 record": "1 tabella, 1 record",
   "The update could not be downloaded: {name}": "Impossibile scaricare l’aggiornamento: {name}",
   "That did not work": "Non ha funzionato",
+  "The password is taken away": "La password è stata tolta",
   "Print everything": "Stampa tutto",
   "Print what is on show": "Stampa ciò che è visibile",
   "Print the record you worked in": "Stampa il record su cui lavoravi",
@@ -403,7 +404,6 @@
   "Not taking jobs": "Non accetta lavori",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Inviato, ma la stampante è in pausa. Stamperà quando riparte.",
   "Sent, but the printer is offline. It prints when the printer is back.": "Inviato, ma la stampante è offline. Stamperà quando torna disponibile.",
-  "The password is taken away": "La password è stata tolta",
   "This database was mended while it was opened": "Questo database è stato riparato all’apertura",
   "No table is linked to a file yet": "Nessuna tabella è ancora collegata a un file",
   "Saved as {name}": "Salvato come {name}",
@@ -796,5 +796,7 @@
   "Remove from your templates": "Rimuovi dai tuoi modelli",
   "Your templates are kept on this device and work without the internet.": "I tuoi modelli restano su questo dispositivo e funzionano senza internet.",
   "Your template": "Il tuo modello",
-  "Remove this template? The file you downloaded is not changed.": "Rimuovere questo modello? Il file scaricato non viene modificato."
+  "Remove this template? The file you downloaded is not changed.": "Rimuovere questo modello? Il file scaricato non viene modificato.",
+  "Stays on this computer": "Resta su questo computer",
+  "Dictation language": "Lingua di dettatura"
 }
