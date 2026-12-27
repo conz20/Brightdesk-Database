@@ -37,10 +37,11 @@ window.BrightdeskDatabaseImportScreen = (() => {
     };
     const labelled = (text, box) => make('label', { className: 'database-bulk-field' }, [text, box]);
 
-    async function importFile() {
+    // `load` gives the rows: the chosen file, or an imported template.
+    async function importFile(load = () => window.brightdesk.readTableFile()) {
       let file;
       try {
-        file = await window.brightdesk.readTableFile();
+        file = await load();
       } catch (error) {
         dialog({
           title: 'The file was not brought in',

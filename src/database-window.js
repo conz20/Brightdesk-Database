@@ -21,18 +21,12 @@
     ui()
       .current()
       .fields.filter(field => !field.system);
+  const cellText = (field, record) =>
+    field.type === 'checkbox' ? (record.values[field.id] ? 'Yes' : 'No') : window.BrightdeskDatabaseQuery.textOf(ui().database(), field, record.values[field.id]);
   const rows = () =>
     ui()
       .current()
-      .rows.map(record =>
-        fields().map(field =>
-          field.type === 'checkbox'
-            ? record.values[field.id]
-              ? 'Yes'
-              : 'No'
-            : window.BrightdeskDatabaseQuery.textOf(ui().database(), field, record.values[field.id])
-        )
-      );
+      .rows.map(record => fields().map(field => cellText(field, record)));
 
   const newRecord = () => {
     if (objects.newRecord()) return undefined;
@@ -76,10 +70,10 @@
     }
   }
 
-  function importFile() {
+  function importFile(load) {
     if (objects.isOpen()) backToTable();
     showDesign(false);
-    return manyRecords.importFile();
+    return manyRecords.importFile(load);
   }
 
   async function newTable() {
@@ -300,6 +294,23 @@
         { id: 'view', caption: 'View name', parts: [view], value: () => view.textContent }
       ]
     });
+    // The record worked in last can be printed on its own.
+    let lastRecord = null;
+    $('database-grid-wrap').addEventListener('focusin', event => {
+      const line = event.target.closest('tbody tr');
+      if (line) lastRecord = ui().shown()[line.sectionRowIndex]?.id || null;
+    });
+    const printing = window.BrightdeskDatabasePrint.create({
+      make,
+      printTable: frame.printTable,
+      current: () => ui().current(),
+      fields,
+      shown: () => ui().shown(),
+      textOf: cellText,
+      last: () => lastRecord,
+      objectOpen: () => objects.isOpen(),
+      drawObject: () => objects.printed() || [make('h1', { text: objects.name() }), frame.printTable(onShow().headings, onShow().rows)]
+    });
     frame.start({
       id: 'database',
       productName: 'Brightdesk Database',
@@ -323,7 +334,17 @@
         { caption: 'New table', about: 'In this database', picture: 'new-table', pick: newTable },
         { caption: 'Table from a file', about: 'CSV, Excel or Access', picture: 'table-from-file', pick: () => void importFile() }
       ],
-      templates: whole.ready,
+      templates: {
+        ...whole.ready,
+        own: window.brightdesk.templates && {
+          list: () => window.brightdesk.templates.list(),
+          import: () => window.brightdesk.templates.import(),
+          open: id => importFile(() => window.brightdesk.templates.open(id)),
+          preview: id => window.brightdesk.templates.preview(id),
+          remove: id => window.brightdesk.templates.remove(id),
+          findOnline: () => window.brightdesk.templates.findOnline()
+        }
+      },
       exportCaption: 'Save as CSV…',
       exportFile: exportShown,
       read: () => ui().read(),
@@ -345,11 +366,9 @@
         frame.showMessage('PDF saved');
         return true;
       },
-      printed: () =>
-        (objects.isOpen() && objects.printed()) || [
-          make('h1', { text: objects.isOpen() ? objects.name() : ui().current().name }),
-          frame.printTable(onShow().headings, onShow().rows)
-        ],
+      scopes: printing.scopes,
+      chooseScope: printing.choose,
+      printed: printing.printed,
       tabs: () => window.BrightdeskProductWindow.tabs,
       currentTab: () => tab,
       openTab: id => {

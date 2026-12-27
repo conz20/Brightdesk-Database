@@ -278,6 +278,16 @@ function initUpdater() {
   } catch (error) { sendUpdateState({ status: 'unavailable', message: 'Update service is not configured in this build.' }); }
 }
 
+// Templates someone imports: checked, cleaned and kept in this product's user-data folder (see template-library.js).
+require('./template-ipc').registerTemplateHandlers({
+  ipcMain, dialog, shell: require('electron').shell,
+  userData: () => app.getPath('userData'),
+  families: ['sheet'],
+  isMainSender: senderIsMain,
+  getWindow: () => mainWindow,
+  open: file => require('./table-file').readTableFile(file).then(table => require('./template-table').withoutTitleLines(table)),
+  preview: file => require('./table-file').readTableFile(file).then(table => require('./template-preview').sheetPreview({ cells: table.sheets[0]?.rows || [] }))
+});
 ipcMain.handle('file:open', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const result = await dialog.showOpenDialog(mainWindow, {
