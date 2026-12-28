@@ -45,7 +45,7 @@ The stylesheet is packaged with the desktop product and does not load from GitHu
 
 ## Languages
 
-The Database window, with its ribbon, menus, panes, pop-up windows, bottom bar and File area, can be shown in 34 languages: English (Australia), Amharic, Arabic, Bengali, Chinese (Simplified and Traditional), Czech, Dutch, Filipino, French, German, Greek, Hausa, Hebrew, Hindi, Indonesian, Italian, Japanese, Korean, Malay, Persian, Polish, Portuguese (Brazil), Russian, Spanish, Swahili, Swedish, Tamil, Thai, Turkish, Ukrainian, Urdu, Vietnamese and Yoruba. Arabic, Hebrew, Persian and Urdu are shown right to left.
+The Database window, with its ribbon, menus, panes, pop-up windows, bottom bar and File area, can be shown in 52 languages: English (Australia), Amharic, Arabic, Bengali, Burmese, Chinese (Simplified and Traditional), Czech, Danish, Dutch, Filipino, Finnish, French, German, Greek, Gujarati, Hausa, Hebrew, Hindi, Hungarian, Igbo, Indonesian, Italian, Japanese, Kannada, Khmer, Korean, Malay, Malayalam, Marathi, Nepali, Norwegian (Bokmål), Persian, Polish, Portuguese (Brazil), Punjabi, Romanian, Russian, Sinhala, Slovak, Spanish, Swahili, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian, Urdu, Vietnamese, Yoruba and Zulu. Arabic, Hebrew, Persian and Urdu are shown right to left.
 
 - The first time it opens, Database uses the language of the computer when it is one of these, and English otherwise. Another language can be chosen under Help, Languages. It works at once and needs no internet.
 - Records, and the names of tables, fields, queries, forms, reports and macros, stay as you typed them, even a field called "Description" or a record that says "Done".
@@ -56,6 +56,7 @@ The Database window, with its ribbon, menus, panes, pop-up windows, bottom bar a
 - The start page is translated too: every template's name, group, description and list of what is inside. The words inside databases made from a template stay as they are.
 - **Menus in every language:** the Share menu's save items and the short line under each template are translated too.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
+- **Clearer wording:** the label Colour now names a colour to choose in the eight languages where it meant “in colour”, and the start page calls New by its own name in Greek, Tamil and Urdu. The message about unused files calls Undo by its own name in Bengali and Yoruba.
 - The Print page, the other File pages and the Fonts window are translated too. Names of fonts and of their styles stay as they are.
 - The font list, the size list and the Fonts window now open in every language. Before, they appeared only in English.
 - **Still in English:** the tables, fields and example records of the ready-made databases, and a few messages of the older shared screens.
