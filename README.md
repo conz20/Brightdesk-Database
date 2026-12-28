@@ -340,3 +340,7 @@ Opening the program while it is already open now shows the open window. Two copi
 ## Customer-controlled updates
 
 Database can check for official Brightdesk updates when an internet connection is available. A detected update is **not** downloaded or installed automatically. Choose **Download update** to start the download, then choose **Restart to install** when you are ready. Update checks and downloads are optional and do not gate normal local work in Database.
+
+## When the Mac checks run
+
+Windows and Linux checks run on every change to Brightdesk Database. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
