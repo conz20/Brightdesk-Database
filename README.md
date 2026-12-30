@@ -227,7 +227,7 @@ Brightdesk is independent and is not affiliated with Microsoft. It uses original
 
 ## CI and installer build cadence
 
-Pull requests and pushes to `main` run the product validation job. Markdown-only changes are excluded from this test workflow because they do not change executable product code; the README freshness check remains responsible for documentation changes.
+Pull requests and pushes to `main` run the product validation job. Markdown-only changes are excluded from this test workflow because they do not change executable product code; the README freshness check remains responsible for documentation changes. Every workflow checks out the code with `actions/checkout` 7.0.1, pinned to its full commit (`3d3c42e5aac5ba805825da76410c181273ba90b1`).
 
 A scheduled maintenance validation runs every **Thursday at 04:53 UTC**. The scheduled run performs product validation on Brightdesk's private macOS ARM64 runner, including release preflight and dependency audit; it does not create desktop installers.
 
