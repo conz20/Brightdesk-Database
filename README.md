@@ -196,7 +196,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ## Run from source
 
-Use Node.js **26.14.0**.
+Use Node.js **26.15.1**.
 
     npm ci
     npm start
@@ -274,11 +274,11 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 ## Current development runtime
 
-The Brightdesk Database development and release-check runtime is **Node.js 26.14.0 LTS**, aligned across package and lock metadata, setup scripts, and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
+The Brightdesk Database development and release-check runtime is **Node.js 26.15.1 LTS**, aligned across package and lock metadata, setup scripts, and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
 
 ## Current desktop runtime
 
-The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.14.0 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
+The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.15.1 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
 
 
 ## Imported Microsoft source code
