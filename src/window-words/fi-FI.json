@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "Kenttä, joka lasketaan muista kentistä",
   "Calculated field": "Laskettu kenttä",
   "All fields": "Kaikki kentät",
+  "Fields to print": "Tulostettavat kentät",
+  "Print chosen fields": "Tulosta valitut kentät",
   "Delete table": "Poista taulukko",
   "Name of the field": "Kentän nimi",
   "Calculation": "Laskenta",

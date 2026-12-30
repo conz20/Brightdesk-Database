@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "ایک فیلڈ جو دوسرے فیلڈز سے حساب ہوتا ہے",
   "Calculated field": "حسابی فیلڈ",
   "All fields": "تمام فیلڈز",
+  "Fields to print": "پرنٹ کرنے کے فیلڈز",
+  "Print chosen fields": "منتخب فیلڈز پرنٹ کریں",
   "Delete table": "ٹیبل حذف کریں",
   "Name of the field": "فیلڈ کا نام",
   "Calculation": "حساب",

@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "மற்ற புலங்களிலிருந்து கணக்கிடப்படும் புலம்",
   "Calculated field": "கணக்கிடப்பட்ட புலம்",
   "All fields": "எல்லாப் புலங்களும்",
+  "Fields to print": "அச்சிட வேண்டிய புலங்கள்",
+  "Print chosen fields": "தேர்ந்தெடுத்த புலங்களை அச்சிடு",
   "Delete table": "அட்டவணையை நீக்கு",
   "Name of the field": "புலத்தின் பெயர்",
   "Calculation": "கணக்கீடு",

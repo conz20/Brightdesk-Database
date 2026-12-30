@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "Ein Feld, das aus den anderen berechnet wird",
   "Calculated field": "Berechnetes Feld",
   "All fields": "Alle Felder",
+  "Fields to print": "Zu druckende Felder",
+  "Print chosen fields": "Ausgewählte Felder drucken",
   "Delete table": "Tabelle löschen",
   "Name of the field": "Name des Felds",
   "Calculation": "Berechnung",

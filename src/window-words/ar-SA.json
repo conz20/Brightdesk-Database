@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "حقل يُحسب من الحقول الأخرى",
   "Calculated field": "حقل محسوب",
   "All fields": "كل الحقول",
+  "Fields to print": "الحقول المراد طباعتها",
+  "Print chosen fields": "طباعة الحقول المحددة",
   "Delete table": "حذف الجدول",
   "Name of the field": "اسم الحقل",
   "Calculation": "الحساب",

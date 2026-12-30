@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "Diğer alanlardan hesaplanan bir alan",
   "Calculated field": "Hesaplanan alan",
   "All fields": "Tüm alanlar",
+  "Fields to print": "Yazdırılacak alanlar",
+  "Print chosen fields": "Seçilen alanları yazdır",
   "Delete table": "Tabloyu sil",
   "Name of the field": "Alanın adı",
   "Calculation": "Hesaplama",

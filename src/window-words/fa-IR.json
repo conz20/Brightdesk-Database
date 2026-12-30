@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "فیلدی که از فیلدهای دیگر محاسبه می‌شود",
   "Calculated field": "فیلد محاسباتی",
   "All fields": "همهٔ فیلدها",
+  "Fields to print": "فیلدهای چاپ",
+  "Print chosen fields": "چاپ فیلدهای انتخاب‌شده",
   "Delete table": "حذف جدول",
   "Name of the field": "نام فیلد",
   "Calculation": "محاسبه",

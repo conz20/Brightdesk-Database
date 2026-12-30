@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "অন্য ফিল্ডগুলো থেকে হিসাব করা একটি ফিল্ড",
   "Calculated field": "হিসাবকৃত ফিল্ড",
   "All fields": "সব ফিল্ড",
+  "Fields to print": "প্রিন্ট করার ফিল্ড",
+  "Print chosen fields": "বেছে নেওয়া ফিল্ড প্রিন্ট করুন",
   "Delete table": "টেবিল মুছুন",
   "Name of the field": "ফিল্ডের নাম",
   "Calculation": "হিসাব",

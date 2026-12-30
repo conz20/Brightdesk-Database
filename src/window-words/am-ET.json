@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "ከሌሎቹ የሚሰላ መስክ",
   "Calculated field": "የሚሰላ መስክ",
   "All fields": "ሁሉም መስኮች",
+  "Fields to print": "የሚታተሙ መስኮች",
+  "Print chosen fields": "የተመረጡትን መስኮች አትም",
   "Delete table": "ሠንጠረዥ ሰርዝ",
   "Name of the field": "የመስኩ ስም",
   "Calculation": "ስሌት",

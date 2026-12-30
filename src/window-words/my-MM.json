@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "အခြားအကွက်များမှ တွက်ချက်ထားသော အကွက်",
   "Calculated field": "တွက်ချက်ထားသော အကွက်",
   "All fields": "အကွက်အားလုံး",
+  "Fields to print": "ပုံနှိပ်မည့် အကွက်များ",
+  "Print chosen fields": "ရွေးထားသော အကွက်များကို ပုံနှိပ်ရန်",
   "Delete table": "ဇယား ဖျက်ရန်",
   "Name of the field": "အကွက်၏ အမည်",
   "Calculation": "တွက်ချက်မှု",

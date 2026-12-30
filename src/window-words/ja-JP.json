@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "ほかのフィールドから計算されるフィールド",
   "Calculated field": "集計フィールド",
   "All fields": "すべてのフィールド",
+  "Fields to print": "印刷するフィールド",
+  "Print chosen fields": "選択したフィールドを印刷",
   "Delete table": "テーブルの削除",
   "Name of the field": "フィールドの名前",
   "Calculation": "計算",

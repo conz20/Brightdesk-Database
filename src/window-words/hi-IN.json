@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "दूसरे फ़ील्ड से निकाला गया फ़ील्ड",
   "Calculated field": "परिकलित फ़ील्ड",
   "All fields": "सभी फ़ील्ड",
+  "Fields to print": "प्रिंट करने के फ़ील्ड",
+  "Print chosen fields": "चुने गए फ़ील्ड प्रिंट करें",
   "Delete table": "तालिका हटाएँ",
   "Name of the field": "फ़ील्ड का नाम",
   "Calculation": "गणना",

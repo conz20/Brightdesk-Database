@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "අනෙක් ඒවායින් ගණනය කරන ක්ෂේත්‍රයක්",
   "Calculated field": "ගණනය කළ ක්ෂේත්‍රය",
   "All fields": "සියලු ක්ෂේත්‍ර",
+  "Fields to print": "මුද්‍රණය කළ යුතු ක්ෂේත්‍ර",
+  "Print chosen fields": "තෝරාගත් ක්ෂේත්‍ර මුද්‍රණය කරන්න",
   "Delete table": "වගුව මකන්න",
   "Name of the field": "ක්ෂේත්‍රයේ නම",
   "Calculation": "ගණනය කිරීම",

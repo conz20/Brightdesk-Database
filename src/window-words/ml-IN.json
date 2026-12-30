@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "മറ്റ് ഫീൽഡുകളിൽ നിന്ന് കണക്കാക്കുന്ന ഒരു ഫീൽഡ്",
   "Calculated field": "കണക്കാക്കിയ ഫീൽഡ്",
   "All fields": "എല്ലാ ഫീൽഡുകളും",
+  "Fields to print": "പ്രിന്റ് ചെയ്യേണ്ട ഫീൽഡുകൾ",
+  "Print chosen fields": "തിരഞ്ഞെടുത്ത ഫീൽഡുകൾ പ്രിന്റ് ചെയ്യുക",
   "Delete table": "പട്ടിക ഇല്ലാതാക്കുക",
   "Name of the field": "ഫീൽഡിന്റെ പേര്",
   "Calculation": "കണക്കുകൂട്ടൽ",

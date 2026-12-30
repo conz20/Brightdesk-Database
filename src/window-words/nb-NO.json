@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "Et felt som beregnes ut fra de andre",
   "Calculated field": "Beregnet felt",
   "All fields": "Alle felt",
+  "Fields to print": "Felt som skal skrives ut",
+  "Print chosen fields": "Skriv ut valgte felt",
   "Delete table": "Slett tabell",
   "Name of the field": "Navn på feltet",
   "Calculation": "Beregning",
