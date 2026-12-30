@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "Un campo que se calcula a partir de los demás",
   "Calculated field": "Campo calculado",
   "All fields": "Todos los campos",
+  "Fields to print": "Campos para imprimir",
+  "Print chosen fields": "Imprimir los campos elegidos",
   "Delete table": "Eliminar tabla",
   "Name of the field": "Nombre del campo",
   "Calculation": "Cálculo",

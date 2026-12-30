@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "שדה המחושב מתוך השדות האחרים",
   "Calculated field": "שדה מחושב",
   "All fields": "כל השדות",
+  "Fields to print": "שדות להדפסה",
+  "Print chosen fields": "הדפסת השדות שנבחרו",
   "Delete table": "מחיקת טבלה",
   "Name of the field": "שם השדה",
   "Calculation": "חישוב",

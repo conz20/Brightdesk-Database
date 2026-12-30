@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "अरू फिल्डबाट हिसाब गरिने फिल्ड",
   "Calculated field": "गणना गरिएको फिल्ड",
   "All fields": "सबै फिल्डहरू",
+  "Fields to print": "प्रिन्ट गर्ने फिल्डहरू",
+  "Print chosen fields": "छानिएका फिल्डहरू प्रिन्ट गर्नुहोस्",
   "Delete table": "तालिका मेटाउनुहोस्",
   "Name of the field": "फिल्डको नाम",
   "Calculation": "गणना",

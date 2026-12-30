@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "វាលដែលគណនាពីវាលផ្សេងទៀត",
   "Calculated field": "វាលគណនា",
   "All fields": "វាលទាំងអស់",
+  "Fields to print": "វាលដែលត្រូវបោះពុម្ព",
+  "Print chosen fields": "បោះពុម្ពវាលដែលបានជ្រើស",
   "Delete table": "លុបតារាង",
   "Name of the field": "ឈ្មោះវាល",
   "Calculation": "ការគណនា",

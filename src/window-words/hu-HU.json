@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "A többi mezőből számított mező",
   "Calculated field": "Számított mező",
   "All fields": "Minden mező",
+  "Fields to print": "Nyomtatandó mezők",
+  "Print chosen fields": "Kiválasztott mezők nyomtatása",
   "Delete table": "Tábla törlése",
   "Name of the field": "A mező neve",
   "Calculation": "Számítás",

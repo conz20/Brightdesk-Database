@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "Pole, ktoré sa vypočíta z ostatných",
   "Calculated field": "Vypočítané pole",
   "All fields": "Všetky polia",
+  "Fields to print": "Polia na tlač",
+  "Print chosen fields": "Tlačiť vybraté polia",
   "Delete table": "Odstrániť tabuľku",
   "Name of the field": "Názov poľa",
   "Calculation": "Výpočet",

@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "Πεδίο που υπολογίζεται από τα υπόλοιπα",
   "Calculated field": "Υπολογιζόμενο πεδίο",
   "All fields": "Όλα τα πεδία",
+  "Fields to print": "Πεδία για εκτύπωση",
+  "Print chosen fields": "Εκτύπωση επιλεγμένων πεδίων",
   "Delete table": "Διαγραφή πίνακα",
   "Name of the field": "Όνομα του πεδίου",
   "Calculation": "Υπολογισμός",

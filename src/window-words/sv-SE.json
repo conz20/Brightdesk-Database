@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "Ett fält som beräknas utifrån de andra",
   "Calculated field": "Beräknat fält",
   "All fields": "Alla fält",
+  "Fields to print": "Fält att skriva ut",
+  "Print chosen fields": "Skriv ut valda fält",
   "Delete table": "Ta bort tabell",
   "Name of the field": "Fältets namn",
   "Calculation": "Beräkning",

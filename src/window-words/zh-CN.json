@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "由其他字段计算得出的字段",
   "Calculated field": "计算字段",
   "All fields": "所有字段",
+  "Fields to print": "要打印的字段",
+  "Print chosen fields": "打印选定的字段",
   "Delete table": "删除表",
   "Name of the field": "字段名称",
   "Calculation": "计算",

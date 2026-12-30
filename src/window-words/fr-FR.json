@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "Un champ calculé à partir des autres",
   "Calculated field": "Champ calculé",
   "All fields": "Tous les champs",
+  "Fields to print": "Champs à imprimer",
+  "Print chosen fields": "Imprimer les champs choisis",
   "Delete table": "Supprimer la table",
   "Name of the field": "Nom du champ",
   "Calculation": "Calcul",

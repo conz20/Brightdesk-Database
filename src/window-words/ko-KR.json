@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "다른 필드로 계산되는 필드",
   "Calculated field": "계산 필드",
   "All fields": "모든 필드",
+  "Fields to print": "인쇄할 필드",
+  "Print chosen fields": "선택한 필드 인쇄",
   "Delete table": "테이블 삭제",
   "Name of the field": "필드 이름",
   "Calculation": "계산",

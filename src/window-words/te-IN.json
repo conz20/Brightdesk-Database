@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "ఇతర ఫీల్డ్‌ల నుండి లెక్కించబడే ఫీల్డ్",
   "Calculated field": "లెక్కించిన ఫీల్డ్",
   "All fields": "అన్ని ఫీల్డ్‌లు",
+  "Fields to print": "ముద్రించాల్సిన ఫీల్డ్‌లు",
+  "Print chosen fields": "ఎంచుకున్న ఫీల్డ్‌లను ముద్రించు",
   "Delete table": "పట్టికను తొలగించు",
   "Name of the field": "ఫీల్డ్ పేరు",
   "Calculation": "లెక్కింపు",

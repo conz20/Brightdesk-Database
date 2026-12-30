@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "Trường được tính từ các trường khác",
   "Calculated field": "Trường tính toán",
   "All fields": "Mọi trường",
+  "Fields to print": "Trường cần in",
+  "Print chosen fields": "In các trường đã chọn",
   "Delete table": "Xóa bảng",
   "Name of the field": "Tên trường",
   "Calculation": "Phép tính",

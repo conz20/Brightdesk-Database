@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "Поле, що обчислюється з інших",
   "Calculated field": "Обчислюване поле",
   "All fields": "Усі поля",
+  "Fields to print": "Поля для друку",
+  "Print chosen fields": "Друкувати вибрані поля",
   "Delete table": "Видалити таблицю",
   "Name of the field": "Назва поля",
   "Calculation": "Обчислення",

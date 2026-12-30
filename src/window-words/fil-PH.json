@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "Field na kinakalkula mula sa iba pa",
   "Calculated field": "Kinakalkulang field",
   "All fields": "Lahat ng field",
+  "Fields to print": "Mga field na ipi-print",
+  "Print chosen fields": "I-print ang mga piniling field",
   "Delete table": "Burahin ang talahanayan",
   "Name of the field": "Pangalan ng field",
   "Calculation": "Kalkulasyon",

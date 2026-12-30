@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "เขตข้อมูลที่คำนวณจากเขตข้อมูลอื่น",
   "Calculated field": "เขตข้อมูลจากการคำนวณ",
   "All fields": "เขตข้อมูลทั้งหมด",
+  "Fields to print": "เขตข้อมูลที่จะพิมพ์",
+  "Print chosen fields": "พิมพ์เขตข้อมูลที่เลือก",
   "Delete table": "ลบตาราง",
   "Name of the field": "ชื่อของเขตข้อมูล",
   "Calculation": "การคำนวณ",
