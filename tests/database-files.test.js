@@ -331,7 +331,7 @@ test('a database file is saved whole and opened again', async () => {
 
 
 function stopDatabaseWriteAt(step) {
-  const stopped = Object.assign(new Error(\`stopped at \${step}\`), { code: 'EIO' });
+  const stopped = Object.assign(new Error(`stopped at ${step}`), { code: 'EIO' });
   return {
     ...fs,
     async open(target, flags, mode) {
@@ -374,10 +374,10 @@ test('saving a .bddb file stopped at any disk step keeps the previous database w
       const broken = desktop(folder, { save: file, io: stopDatabaseWriteAt(step) });
       await assert.rejects(
         broken.call('database:file:save', next, 'Shop'),
-        new RegExp(\`stopped at \${step}\`)
+        new RegExp(`stopped at ${step}`)
       );
-      assert.equal(await fs.readFile(file, 'utf8'), previous, \`the previous database stays complete after \${step}\`);
-      assert.deepEqual(await fs.readdir(folder), ['Shop.bddb'], \`no partial database file remains after \${step}\`);
+      assert.equal(await fs.readFile(file, 'utf8'), previous, `the previous database stays complete after ${step}`);
+      assert.deepEqual(await fs.readdir(folder), ['Shop.bddb'], `no partial database file remains after ${step}`);
 
       const healthy = desktop(folder, { save: file, open: file });
       assert.deepEqual(await healthy.call('database:file:save', next, 'Shop'), { canceled: false, name: 'Shop.bddb' });
