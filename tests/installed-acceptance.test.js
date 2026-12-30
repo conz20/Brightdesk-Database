@@ -10,7 +10,8 @@ const assert = require('node:assert/strict');
 const net = require('node:net');
 
 const { standInInternet } = require('../scripts/verify-offline-work.js');
-const { findWords, readCsv } = require('../scripts/verify-installed-acceptance.js');
+const vm = require('node:vm');
+const { findWords, readCsv, answerSystemWindows, restoreSystemWindows } = require('../scripts/verify-installed-acceptance.js');
 const service = require('../src/database-service.js');
 const care = require('../src/database-care.js');
 const reader = require('../src/table-import.js');
@@ -109,4 +110,57 @@ test('a saved database cut off after a record gives back the records that are wh
   assert.ok(items.includes('Apple, red'));
   assert.ok(items.includes('Pear "green"'));
   assert.ok(!items.includes('Fig\nlate'));
+});
+
+// The check sends these helpers to the program's main process as text, so they must work on their own there.
+// What they make belongs to that other context, so it is compared as plain values.
+const plain = value => JSON.parse(JSON.stringify(value));
+function inFreshMainProcess() {
+  const own = { save: async () => ({ canceled: true, own: 'save' }), open: async () => ({ canceled: true, filePaths: [], own: 'open' }) };
+  const electron = { dialog: { showSaveDialog: own.save, showOpenDialog: own.open } };
+  const context = vm.createContext({});
+  const run = (helper, value) => vm.runInContext(`(${helper})`, context)(electron, value);
+  return { electron, own, run, asked: () => vm.runInContext('globalThis.brightdeskTestWindows.asked', context) };
+}
+
+test('the Save and Open windows are answered in order with the files chosen, and a window nobody expected is cancelled', async () => {
+  const main = inFreshMainProcess();
+  const window = { id: 1 };
+  assert.equal(main.run(answerSystemWindows, { open: ['/work/Prices.csv', '/work/Database.bddb'], save: ['/work/Database.bddb'] }), true);
+  const { dialog } = main.electron;
+  assert.deepEqual(plain(await dialog.showOpenDialog(window, { properties: ['openFile'], filters: [{ name: 'CSV, Excel and Access files', extensions: ['csv', 'xlsx', 'bddb'] }] })), { canceled: false, filePaths: ['/work/Prices.csv'] });
+  assert.deepEqual(plain(await dialog.showSaveDialog(window, { defaultPath: 'My database.bddb', filters: [{ name: 'Brightdesk database', extensions: ['bddb'] }] })), { canceled: false, filePath: '/work/Database.bddb' });
+  assert.deepEqual(plain(await dialog.showOpenDialog(window, { filters: [{ extensions: ['bddb'] }] })), { canceled: false, filePaths: ['/work/Database.bddb'] });
+  assert.deepEqual(plain(await dialog.showSaveDialog(window, { title: 'Unexpected' })), { canceled: true });
+  assert.deepEqual(plain(await dialog.showOpenDialog({ title: 'Link to a file' })), { canceled: true, filePaths: [] });
+  assert.deepEqual(
+    plain(main.asked()).map(item => [item.kind, item.answered, item.extensions.join(',')]),
+    [
+      ['open', '/work/Prices.csv', 'csv,xlsx,bddb'],
+      ['save', '/work/Database.bddb', 'bddb'],
+      ['open', '/work/Database.bddb', 'bddb'],
+      ['save', null, ''],
+      ['open', null, '']
+    ]
+  );
+  assert.equal(main.asked()[1].defaultPath, 'My database.bddb');
+  assert.equal(main.asked()[4].title, 'Link to a file');
+});
+
+test('answering again starts a new list, and the program gets its own windows back afterwards', async () => {
+  const main = inFreshMainProcess();
+  main.run(answerSystemWindows, { save: ['/work/first.bddb'] });
+  await main.electron.dialog.showSaveDialog({}, {});
+  main.run(answerSystemWindows, { open: ['/work/first.bddb'] });
+  assert.deepEqual(plain(main.asked()), []);
+  assert.deepEqual(plain(await main.electron.dialog.showSaveDialog({}, {})), { canceled: true });
+  assert.equal(main.run(restoreSystemWindows), true);
+  assert.equal(main.electron.dialog.showSaveDialog, main.own.save);
+  assert.equal(main.electron.dialog.showOpenDialog, main.own.open);
+});
+
+test('putting the windows back without having answered them changes nothing', () => {
+  const main = inFreshMainProcess();
+  assert.equal(main.run(restoreSystemWindows), false);
+  assert.equal(main.electron.dialog.showSaveDialog, main.own.save);
 });
