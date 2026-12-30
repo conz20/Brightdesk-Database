@@ -31,7 +31,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.equal(manifest.overrides.exceljs.uuid, '11.1.1');
   assert.equal(manifest.overrides['minimatch@^10.2.5'], '11.0.10');
   assert.equal(manifest.overrides['minimatch@^9.0.3'], '11.0.10');
-  assert.equal(manifest.overrides.tar, '8.1.6');
+  assert.equal(manifest.overrides.tar, '8.2.3');
   assert.equal(manifest.overrides.exceljs.unzipper, '0.12.5');
   assert.equal(packages['node_modules/exceljs/node_modules/unzipper'].version, '0.12.5');
   assert.notEqual(packages['node_modules/exceljs/node_modules/unzipper'].version, '0.10.14');
@@ -46,7 +46,7 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.equal(packages['node_modules/fast-xml-parser'].version, '5.12.1');
   assert.equal(packages['node_modules/minimatch'].version, '11.0.10');
   assert.equal(packages['node_modules/uuid'].version, '11.1.1');
-  assert.equal(packages['node_modules/tar'].version, '8.1.6');
+  assert.equal(packages['node_modules/tar'].version, '8.2.3');
   assert.equal(packages['node_modules/mammoth'].version, '1.13.1');
   assert.equal(packages['node_modules/builder-util-runtime'].version, '9.7.1');
   assert.equal(packages['node_modules/electron-updater'].dependencies['builder-util-runtime'], '9.7.1');
