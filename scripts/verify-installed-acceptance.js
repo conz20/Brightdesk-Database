@@ -536,6 +536,57 @@ async function main() {
       }
     });
 
+    await cases.check('OF-004 Excel and Access files', 'Bring in an Excel file and an Access file through External Data > CSV, Excel or Access file and the system\u2019s Open window, each as a new table with its records', async () => {
+      let main;
+      try {
+        main = await Page.open(page.mainPort, /./, 'node');
+      } catch (error) {
+        return { notRun: `The program's main process could not be reached with --inspect (${error.message}), so the system's Open window could not be answered.` };
+      }
+      const folder = path.join(work, `Workbooks ${M}`);
+      fs.mkdirSync(folder, { recursive: true });
+      // An Excel workbook made here with ExcelJS, and an Access file from the repository's own test files.
+      const excel = path.join(folder, `Prices ${M}.xlsx`);
+      const ExcelJS = require('exceljs');
+      const book = new ExcelJS.Workbook();
+      const sheet = book.addWorksheet('Prices');
+      sheet.addRows([['Item', 'Amount'], [`Plum ${M}`, 4], [`Lime ${M}`, 9], [`Kiwi ${M}`, 2]]);
+      await book.xlsx.writeFile(excel);
+      const access = path.join(folder, `Access ${M}.accdb`);
+      fs.copyFileSync(path.join(__dirname, '..', 'tests', 'fixtures', 'access', 'new.accdb'), access);
+      const expected = (await require('../src/table-file').readTableFile(access)).sheets[0];
+      const asked = internet.asked.length;
+      const bringIn = async (file, isNew) => {
+        const before = (await database(page)).tables.map(table => table.name);
+        await main.run(inMain(answerFileWindows), { open: [file] });
+        await openTab(page, 'External Data');
+        await page.click('CSV, Excel or Access file');
+        await until('the "Bring in a file" box', () => page.run("() => [...document.querySelectorAll('dialog[open]')].some(box => box.textContent.includes('Bring in a file'))"), 30);
+        await clickInDialog(page, 'Bring in');
+        const table = await until(`the table from "${path.basename(file)}"`, async () => {
+          const found = (await database(page)).tables.find(item => !before.includes(item.name) && isNew(item));
+          return found && { name: found.name, records: found.rows.length };
+        }, 30);
+        await until(`the table from "${path.basename(file)}" to be kept`, async () => (await kept(page)).includes(table.name), 15);
+        const windows = await main.run('() => globalThis.brightdeskTestFiles.asked');
+        if (windows.length !== 1 || windows[0].kind !== 'open' || windows[0].answered !== file) throw new Error(`For "${path.basename(file)}" Database asked for these windows: ${JSON.stringify(windows)}`);
+        return { ...table, extensions: windows[0].extensions };
+      };
+      try {
+        const fromExcel = await bringIn(excel, item => item.rows.length === 3 && JSON.stringify(item.rows).includes(`Kiwi ${M}`));
+        const fromAccess = await bringIn(access, item => item.rows.length === expected.rows.length - 1);
+        if (!fromExcel.extensions.includes('xlsx') || !fromAccess.extensions.includes('accdb')) throw new Error(`The Open window offered other file types: ${fromExcel.extensions.join(', ')}`);
+        if (internet.asked.length !== asked) throw new Error(`Bringing in the files asked the internet for: ${JSON.stringify(internet.asked.slice(asked))}`);
+        return `in the installed program, External Data > CSV, Excel or Access file opened the system's Open window twice. Answered with "${path.basename(excel)}" (made with ExcelJS), the "Bring in a file" box made the table "${fromExcel.name}" with ${fromExcel.records} records; answered with "${path.basename(access)}" (an Access file from the repository's test files), it made "${fromAccess.name}" with ${fromAccess.records} records, the same number Database's own reader finds in its first table. Database kept both and asked nothing of the internet. The windows were answered inside the program's main process, reached with --inspect, because an unattended test cannot click them.`;
+      } finally {
+        await main.run(inMain(restoreFileWindows)).catch(() => {});
+        main.close();
+        await page.press('Escape').catch(() => {});
+        await openTab(page, 'Home').catch(() => {});
+        await page.click(words.table).catch(() => {});
+      }
+    });
+
     await pause(4000);
     page.close();
     await cutPower(child);
@@ -711,7 +762,7 @@ async function main() {
 
     cases.record('OF-012', 'Not run', 'Brightdesk Database keeps one storage format (brightdesk-database-v1); there is no earlier format to move from, so there is no migration to test.');
     report.notRun = [
-      { id: 'OF-004 Excel and Access files, CSV written', reason: 'Bringing in an Excel or Access file, and writing a CSV file, were not done through their own windows here; a CSV file was brought in ("OF-004 CSV through the Open window") and the whole database file was written and opened again ("OF-004 database file").' },
+      { id: 'OF-004 CSV written', reason: 'Export CSV hands the file to the browser engine\'s own download window, which is not answered here; CSV, Excel and Access files were brought in through the Open window ("OF-004 CSV through the Open window", "OF-004 Excel and Access files") and the whole database file was written and opened again ("OF-004 database file").' },
       { id: 'OF-005 torn write by the product itself', reason: 'Chromium writes each saved value whole; the cut-off save was put in place by the check. Database files (.bddb) are written to a .part file and renamed, but only after the system Save window.' },
       { id: 'OF-007 language-resource download', reason: 'Brightdesk Database offers no online language-resource download; its language packs are bundled.' },
       { id: 'OF-011 spelling', reason: 'No spelling dictionary comes with this build (Gap on Windows and Linux); macOS uses its own checker, which this check cannot read (Not run).' },
