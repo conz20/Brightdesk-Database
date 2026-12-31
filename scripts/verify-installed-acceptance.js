@@ -8,7 +8,8 @@
 // Cases (see docs/architecture/OFFLINE_FIRST_TEST_EXECUTION_MATRIX.md in Brightdesk-suite):
 //   OF-003 a table, fields and records made through the product's own window; a record edited; search, sort,
 //          and a saved SQL query that filters and orders the records; dictation with the bundled speech model
-//   OF-004 a table exported as CSV text by the product and brought back in through its own import steps
+//   OF-004 a table exported as CSV text by the product and brought back in through its own import steps; the whole
+//          database saved as a .bddb file through the system's Save window and opened again through its Open window
 //   OF-005 a saved database cut off part way is found damaged, kept aside, and what is whole in it is opened
 //   OF-007 the update check and an optional font download fail cleanly while new records are still saved
 //   OF-008 after reconnecting, the optional action works again and nothing is repeated by itself
@@ -101,10 +102,48 @@ class Cases {
   }
 }
 
+// Answers the system's Save and Open windows inside the program's main process with the files this check chose,
+// in order; any other window is cancelled. Every window asked for is noted, so the check sees which ones Database opened.
+function answerFileWindows(electron, chosen) {
+  const { dialog } = electron;
+  const store = (globalThis.brightdeskTestFiles ||= { save: dialog.showSaveDialog, open: dialog.showOpenDialog });
+  store.asked = [];
+  const queues = { save: [...(chosen?.save || [])], open: [...(chosen?.open || [])] };
+  const note = (kind, given) => {
+    const options = given.length > 1 ? given[given.length - 1] || {} : given[0] || {};
+    const file = queues[kind].shift() || null;
+    store.asked.push({ kind, suggested: String(options.defaultPath || ''), extensions: (options.filters || []).flatMap(filter => filter.extensions || []), answered: file });
+    return file;
+  };
+  dialog.showSaveDialog = async (...given) => {
+    const file = note('save', given);
+    return file ? { canceled: false, filePath: file } : { canceled: true, filePath: undefined };
+  };
+  dialog.showOpenDialog = async (...given) => {
+    const file = note('open', given);
+    return file ? { canceled: false, filePaths: [file] } : { canceled: true, filePaths: [] };
+  };
+  return true;
+}
+
+// Puts the program's own Save and Open windows back.
+function restoreFileWindows(electron) {
+  const store = globalThis.brightdeskTestFiles;
+  if (!store) return false;
+  electron.dialog.showSaveDialog = store.save;
+  electron.dialog.showOpenDialog = store.open;
+  return true;
+}
+
+// Runs one of the helpers above in the program's main process, with Electron as the main process sees it.
+const inMain = action => `value => (${action})(process.mainModule.require('electron'), value)`;
+
 // Accepts the Terms when the program asks for them (Linux packages do on first launch) and opens the work window.
+// The main process is opened for inspection too, so the check can answer the system's Save and Open windows there.
 async function openProduct(program, profile, internet) {
   const port = await freePort();
-  const child = start(program, profile, port, internet.port);
+  const mainPort = await freePort();
+  const child = start(program, profile, port, internet.port, [`--inspect=127.0.0.1:${mainPort}`]);
   const first = await Page.open(port, /(terms|index)\.html/i);
   if (/terms\.html/i.test(first.url)) {
     await until('the Terms', () =>
@@ -128,6 +167,7 @@ async function openProduct(program, profile, internet) {
     60
   );
   await pause(1500);
+  page.mainPort = mainPort;
   return { child, page };
 }
 
@@ -179,8 +219,33 @@ async function addField(page, name, type) {
 async function addRecord(page, values) {
   await openTab(page, 'Home');
   await page.click('New record');
-  for (const [field, value] of Object.entries(values)) await page.type(`#database-record-fields [aria-label="${field}"]`, String(value));
+  for (const [field, value] of Object.entries(values)) {
+    const selector = `#database-record-fields [aria-label="${field}"]`;
+    await until(`the new-record field \"${field}\" to be visible`, () =>
+      page.run(`selector => {
+        const input = document.querySelector(selector);
+        return Boolean(input && input.getClientRects().length);
+      }`, selector), 20);
+    await page.type(selector, String(value));
+  }
   await page.click('Add record');
+}
+
+async function selectTable(page, name, requiredField) {
+  const selected = await until(`the recovered table \"${name}\" to be active`, () =>
+    page.run(`name => {
+      const button = [...document.querySelectorAll('#database-table-list .database-table-item')]
+        .find(item => item.textContent.trim() === name);
+      if (!button) return false;
+      if (!button.classList.contains('active')) button.click();
+      const table = window.BrightdeskDatabaseUI.current();
+      const fields = (table?.fields || []).filter(field => !field.system).map(field => field.name);
+      return table?.name === name ? { name: table.name, fields } : false;
+    }`, name), 20);
+  if (requiredField && !selected.fields.includes(requiredField)) {
+    throw new Error(`The recovered table \"${name}\" is missing its \"${requiredField}\" field: ${JSON.stringify(selected.fields)}`);
+  }
+  return selected;
 }
 
 async function search(page, words) {
@@ -369,7 +434,63 @@ async function main() {
       await clearSearch(page);
       await until('the imported table to be kept', async () => (await kept(page)).includes(words.imported), 15);
       await page.click(words.table);
-      return `the product's CSV for the table held all three records; read back, it became the table "${made.name}" with ${made.records} records and fields ${JSON.stringify(made.fields)}, and search there found ${JSON.stringify(found)}. Choosing a file to bring in and writing the CSV file both open the system's Open and Save windows, which an unattended test cannot answer, so the file itself was neither read from nor written to disk; the CSV text was read by this check.`;
+      return `the product's CSV for the table held all three records; read back, it became the table "${made.name}" with ${made.records} records and fields ${JSON.stringify(made.fields)}, and search there found ${JSON.stringify(found)}. The whole database is written to and read from a file next, in "OF-004 database file".`;
+    });
+
+    await cases.check('OF-004 database file', 'Save the whole database as a file through External Data > Database file and the system\u2019s Save window, then open the file again through File > Open > This computer and the Open window', async () => {
+      let main;
+      try {
+        main = await Page.open(page.mainPort, /./, 'node');
+      } catch (error) {
+        return { notRun: `The program's main process could not be reached with --inspect (${error.message}), so the system's Save and Open windows could not be answered.` };
+      }
+      const file = path.join(work, `Saved ${M}`, `Database ${M}.bddb`);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const asked = internet.asked.length;
+      try {
+        // Save: the button on the External Data tab, answered with the chosen file.
+        await main.run(inMain(answerFileWindows), { save: [file] });
+        await openTab(page, 'External Data');
+        await page.click('Database file');
+        const saved = await until('the database file on disk', () => fs.existsSync(file) && fs.readFileSync(file, 'utf8'), 30);
+        const content = JSON.parse(saved);
+        const table = content.database?.tables?.find(item => item.name === words.table);
+        const text = JSON.stringify(table?.rows || []);
+        if (content.brightdesk !== 'database' || !table || ![words.apple, words.pear, words.fig].every(word => text.includes(word))) throw new Error(`The saved file was ${saved.slice(0, 300)}`);
+        // The copy on disk gets a name of its own, so the database opened from it can be told from the one on screen.
+        const opened = `Opened ${M}`;
+        fs.writeFileSync(file, JSON.stringify({ ...content, database: { ...content.database, name: opened } }));
+        // Open: File > Open > This computer, answered with the same file.
+        await main.run(inMain(answerFileWindows), { open: [file] });
+        await page.click('File');
+        await until('the Open page', () => page.run(`() => {
+          const button = document.querySelector('button[data-page="open"]');
+          if (!button) return false;
+          button.click();
+          return button.getAttribute('aria-current') === 'page';
+        }`), 15);
+        await until('This computer', () => page.run(`() => {
+          const row = [...document.querySelectorAll('button')].find(item => item.getClientRects().length && item.textContent.includes('This computer'));
+          if (!row) return false;
+          row.click();
+          return true;
+        }`), 15);
+        const shown = await until('the database opened from the file', async () => {
+          const db = await database(page);
+          return db.name === opened && db;
+        }, 30);
+        const back = shown.tables.find(item => item.name === words.table);
+        const backText = JSON.stringify(back?.rows || []);
+        if (!back || ![words.apple, words.pear, words.fig].every(word => backText.includes(word))) throw new Error(`The opened database lost records: ${backText.slice(0, 300)}`);
+        const windows = await main.run('() => globalThis.brightdeskTestFiles.asked');
+        if (windows.length !== 1 || windows[0].kind !== 'open' || !windows[0].extensions.includes('bddb')) throw new Error(`Database asked for these Open windows: ${JSON.stringify(windows)}`);
+        if (internet.asked.length !== asked) throw new Error(`Saving or opening asked the internet for: ${JSON.stringify(internet.asked.slice(asked))}`);
+        return `in the installed program, External Data > Database file wrote "${path.basename(file)}" through the system's Save window (${saved.length} characters, the table "${words.table}" with all three records, read back from disk); with the name in the file changed to "${opened}", File > Open > This computer opened it through the Open window (file types: ${windows[0].extensions.join(', ')}) and the database on screen became "${shown.name}" with ${back.rows.length} records in that table, with nothing asked of the internet. Both windows were answered inside the program's main process, reached with --inspect, because an unattended test cannot click them.`;
+      } finally {
+        await main.run(inMain(restoreFileWindows)).catch(() => {});
+        main.close();
+        await page.press('Escape').catch(() => {});
+      }
     });
 
     await pause(4000);
@@ -520,7 +641,7 @@ async function main() {
       const items = table.rows.map(row => row.values[item]);
       if (!items.includes(words.apple) || !items.includes(words.pear)) throw new Error(`The whole records were not saved: ${JSON.stringify(items)}`);
       // The product goes on working: a new record is added and saved over the damaged one.
-      await page.click(words.table);
+      await selectTable(page, words.table, 'Item');
       await addRecord(page, { Item: words.afterRepair, Amount: 1 });
       await until('the new record to be saved', async () => {
         const text = await kept(page);
@@ -547,7 +668,7 @@ async function main() {
 
     cases.record('OF-012', 'Not run', 'Brightdesk Database keeps one storage format (brightdesk-database-v1); there is no earlier format to move from, so there is no migration to test.');
     report.notRun = [
-      { id: 'OF-004 file read and written', reason: 'Choosing a CSV, Excel or Access file to bring in and writing a CSV or database file both open the system Open or Save window, which an unattended test cannot answer.' },
+      { id: 'OF-004 CSV, Excel and Access files', reason: 'Bringing in a CSV, Excel or Access file and writing a CSV file were not done through their own windows here; only the whole database file was written and opened again ("OF-004 database file").' },
       { id: 'OF-005 torn write by the product itself', reason: 'Chromium writes each saved value whole; the cut-off save was put in place by the check. Database files (.bddb) are written to a .part file and renamed, but only after the system Save window.' },
       { id: 'OF-007 language-resource download', reason: 'Brightdesk Database offers no online language-resource download; its language packs are bundled.' },
       { id: 'OF-011 spelling', reason: 'No spelling dictionary comes with this build (Gap on Windows and Linux); macOS uses its own checker, which this check cannot read (Not run).' },
@@ -577,7 +698,7 @@ async function main() {
   console.log(`No offline acceptance case failed on ${label} (${report.platform}).${open.length ? ` Not passed and recorded as such: ${open.join(', ')}.` : ''}`);
 }
 
-module.exports = { findWords, readCsv, openProduct };
+module.exports = { findWords, readCsv, openProduct, answerFileWindows, restoreFileWindows };
 
 if (require.main === module)
   main().then(
