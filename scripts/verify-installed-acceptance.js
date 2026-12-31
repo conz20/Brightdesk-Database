@@ -219,8 +219,33 @@ async function addField(page, name, type) {
 async function addRecord(page, values) {
   await openTab(page, 'Home');
   await page.click('New record');
-  for (const [field, value] of Object.entries(values)) await page.type(`#database-record-fields [aria-label="${field}"]`, String(value));
+  for (const [field, value] of Object.entries(values)) {
+    const selector = `#database-record-fields [aria-label="${field}"]`;
+    await until(`the new-record field \"${field}\" to be visible`, () =>
+      page.run(`selector => {
+        const input = document.querySelector(selector);
+        return Boolean(input && input.getClientRects().length);
+      }`, selector), 20);
+    await page.type(selector, String(value));
+  }
   await page.click('Add record');
+}
+
+async function selectTable(page, name, requiredField) {
+  const selected = await until(`the recovered table \"${name}\" to be active`, () =>
+    page.run(`name => {
+      const button = [...document.querySelectorAll('#database-table-list .database-table-item')]
+        .find(item => item.textContent.trim() === name);
+      if (!button) return false;
+      if (!button.classList.contains('active')) button.click();
+      const table = window.BrightdeskDatabaseUI.current();
+      const fields = (table?.fields || []).filter(field => !field.system).map(field => field.name);
+      return table?.name === name ? { name: table.name, fields } : false;
+    }`, name), 20);
+  if (requiredField && !selected.fields.includes(requiredField)) {
+    throw new Error(`The recovered table \"${name}\" is missing its \"${requiredField}\" field: ${JSON.stringify(selected.fields)}`);
+  }
+  return selected;
 }
 
 async function search(page, words) {
@@ -616,7 +641,7 @@ async function main() {
       const items = table.rows.map(row => row.values[item]);
       if (!items.includes(words.apple) || !items.includes(words.pear)) throw new Error(`The whole records were not saved: ${JSON.stringify(items)}`);
       // The product goes on working: a new record is added and saved over the damaged one.
-      await page.click(words.table);
+      await selectTable(page, words.table, 'Item');
       await addRecord(page, { Item: words.afterRepair, Amount: 1 });
       await until('the new record to be saved', async () => {
         const text = await kept(page);

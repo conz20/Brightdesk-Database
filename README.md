@@ -359,6 +359,10 @@ Wrong words are underlined in red while somebody types. A right click in a text 
 
 The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
 
+### Installed damaged-database recovery check
+
+The installed-program check deliberately stops a saved database part way through its JSON text, confirms the untouched damaged copy is kept, and checks that complete records can still be opened. Before testing a new record after recovery, the check selects the exact recovered table through the visible table list and verifies that its editable field is active. This makes the recovery check deterministic on supported desktop platforms; it does not change customer data handling or the database format.
+
 ### Saved work after a sudden stop
 
 `src/storage-durability.js` writes saved work to disk every second. Before this, work shown as saved could be lost if the program was forced to stop within a few seconds. Changes from the last second or so can still be lost.
