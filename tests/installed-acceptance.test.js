@@ -242,5 +242,7 @@ test("the installed check saves and opens the database file, and lists only the 
   assert.doesNotMatch(check, /id: 'OF-004 file read and written'/);
   assert.match(check, /cases\.check\('OF-004 CSV through the Open window'/);
   assert.doesNotMatch(check, /id: 'OF-004 CSV, Excel and Access files'/);
-  assert.match(check, /id: 'OF-004 Excel and Access files, CSV written'/);
+  assert.match(check, /cases\.check\('OF-004 Excel and Access files'/);
+  assert.match(check, /id: 'OF-004 CSV written'/);
+  assert.doesNotMatch(check, /id: 'OF-004 Excel and Access files, CSV written'/);
 });
