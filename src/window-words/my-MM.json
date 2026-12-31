@@ -841,5 +841,9 @@
   "Work you have saved is safe.": "သင်သိမ်းဆည်းထားသော အလုပ်များ လုံခြုံပါသည်။",
   "Changes you had not saved may be lost.": "မသိမ်းဆည်းရသေးသော ပြောင်းလဲမှုများ ပျောက်ဆုံးနိုင်သည်။",
   "If it stops again, close {name}, restart your computer and open it again.": "ထပ်မံရပ်သွားပါက {name} ကို ပိတ်ပါ၊ သင့်ကွန်ပျူတာကို ပြန်လည်စတင်ပြီး ၎င်းကို ပြန်ဖွင့်ပါ။",
-  "Restart": "ပြန်လည်စတင်ရန်"
+  "Restart": "ပြန်လည်စတင်ရန်",
+  "Do you want to save your changes?": "သင့်ပြောင်းလဲမှုများကို သိမ်းဆည်းလိုပါသလား။",
+  "Don't save": "မသိမ်းဆည်းပါ",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "အလိုအလျောက် သိမ်းဆည်းခြင်း ပိတ်ထားသည်။ မသိမ်းဆည်းပါက သင့်နောက်ဆုံးပြောင်းလဲမှုများ ပျောက်ဆုံးပါမည်။",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} က သင့်နောက်ဆုံးပြောင်းလဲမှုများကို မသိမ်းဆည်းနိုင်ခဲ့ပါ။ ထပ်မံကြိုးစားရန် “သိမ်းရန်” ကို ရွေးပါ။ မသိမ်းဆည်းပါက ၎င်းတို့ ပျောက်ဆုံးပါမည်။"
 }

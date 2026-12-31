@@ -841,5 +841,9 @@
   "Work you have saved is safe.": "کارهایی که ذخیره کرده‌اید محفوظ است.",
   "Changes you had not saved may be lost.": "تغییراتی که ذخیره نکرده بودید ممکن است از دست بروند.",
   "If it stops again, close {name}, restart your computer and open it again.": "اگر دوباره متوقف شد، {name} را ببندید، رایانه را دوباره راه‌اندازی کنید و آن را دوباره باز کنید.",
-  "Restart": "راه‌اندازی دوباره"
+  "Restart": "راه‌اندازی دوباره",
+  "Do you want to save your changes?": "آیا می‌خواهید تغییرات خود را ذخیره کنید؟",
+  "Don't save": "ذخیره نشود",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "ذخیرهٔ خودکار خاموش است. اگر ذخیره نکنید، آخرین تغییرات شما از دست می‌رود.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} نتوانست آخرین تغییرات شما را ذخیره کند. برای تلاش دوباره «ذخیره» را انتخاب کنید. اگر ذخیره نکنید، از دست می‌روند."
 }
