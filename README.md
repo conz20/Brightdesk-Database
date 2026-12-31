@@ -24,7 +24,7 @@ Brightdesk Database keeps its ordinary database work on the device: creating and
 
 This implementation branch adds a Rust N-API parser for large local CSV and TSV imports (64 KiB and above) in the trusted Electron main process. Smaller files and environments where the native module cannot load continue through the existing JavaScript parser. The native parser performs no file or network access, enforces the existing 50 MB file and 250,000-cell limits, and follows the existing strict quote validation.
 
-The native module is built with the repository-pinned Rust 1.100.1 toolchain and included unpacked in the Database desktop package. Rust/JavaScript parity, benchmark benefit and packaged Windows, macOS and Linux verification remain required before this native path is considered release-verified.
+The native module is built with the repository-pinned Rust 1.100.1 toolchain and included unpacked in the Database desktop package. Rust/JavaScript parity, benchmark benefit and packaged Windows, macOS and Linux verification remain required before this native path is considered release-verified. If the Rust parser loads but fails while reading a file, the JavaScript parser reads that same file instead. The customer sees nothing unless the file itself cannot be read; the reason is written only to the local program log.
 
 
 ## Shared Brightdesk design standard
@@ -99,6 +99,10 @@ These are configured build targets, not confirmation that a package has passed i
 **Terms and first launch:** You agree to the Brightdesk Terms and Conditions once. On Windows and macOS the installer shows them, so the product opens straight away afterwards. On Linux `installer/install-linux.sh` shows them, so the product opens straight away afterwards too. A Linux package installed without that script shows them the first time the product opens. The installer check in `scripts/verify-installer.js` follows the same rule. Accept continues; declining or closing the window exits the product.
 
 **Updates and removal:** The approved product version and feature scope must remain aligned across all operating systems. Update packages must come from the same tested release. Native installation and removal controls can differ by operating system, but the expected outcome is consistent: remove the product without silently deleting local project data. Do not claim update, upgrade or uninstall verification for an operating system until its native workflow has passed.
+
+### Readable text
+
+The hint in an empty box can be read in light and dark mode (a contrast of at least 4.5 to 1). `tests/readable-text.test.js` checks this.
 
 ### Mac microphone permission
 
@@ -238,7 +242,7 @@ The macOS installer is universal: it runs on Apple-chip and Intel Macs. After th
 
 ## Documentation freshness
 
-The root README is maintained alongside the product, not as an end-of-project task. Every pull request that changes application code, tests, UI, design assets, screenshots, icons, configuration, dependencies, packaging, or build/release workflows must also update this README in the same pull request. Keep feature status, screenshots and visual references, application icons, setup/build instructions, platform compatibility, and repository links aligned with the latest verified implementation. Describe planned or untested functionality as planned, never as completed. The **README freshness** GitHub Actions check requires a root `README.md` update whenever a pull request or direct push to `main` changes a non-Markdown file; a passing check confirms inclusion, while reviewers remain responsible for checking factual accuracy and current visuals.
+The root README is maintained alongside the product, not as an end-of-project task. Every pull request that changes application code, tests, UI, design assets, screenshots, icons, configuration, dependencies, packaging, or build/release workflows must also update this README in the same pull request. Keep feature status, screenshots and visual references, application icons, setup/build instructions, platform compatibility, and repository links aligned with the latest verified implementation. Describe planned or untested functionality as planned, never as completed. The **README freshness** GitHub Actions check requires a root `README.md` update whenever a pull request or direct push to `main` changes a non-Markdown file; a passing check confirms inclusion, while reviewers remain responsible for checking factual accuracy and current visuals. Dependabot pull requests that only change dependency and workflow files (`package.json`, `package-lock.json`, `Cargo.toml`, `Cargo.lock` and `.github/workflows`) are let through, because Dependabot cannot edit this README; anything else added to them still needs a README update.
 
 
 ## Customer network policy
@@ -326,7 +330,7 @@ This test runs Database from source.
 - OF-003: a table is made from the Create tab, Item and Amount fields are added, and three records are added through New record; one amount is typed over in the datasheet; search leaves only the matching record; Sort by Amount puts the records in order; an SQL query with `WHERE Amount > 10 ORDER BY Amount DESC` shows only the two larger records, is kept with the database and renamed;
 - dictation: the bundled speech model starts, processes one second of generated sound and stops without any network request. Generated sound is expected to give no words, so speech recognition itself is not verified (the test computers have no microphone);
 - after a sudden stop and a restart, the table, the query (which still gives the same answer) and the imported table are all there, and search finds the records;
-- OF-004: the CSV text the Export CSV button writes holds every record, and brought back in through the steps of the "Bring in a file" window it becomes a new table with the same records. Choosing a file and writing the CSV file both open the system's Open and Save windows, which an unattended test cannot answer, so that part is **not run**;
+- OF-004: the CSV text the Export CSV button writes holds every record, and brought back in through the steps of the "Bring in a file" window it becomes a new table with the same records. "OF-004 database file" then saves the whole database through External Data > Database file and opens the `.bddb` file again through File > Open > This computer, answering the system's Save and Open windows inside the program's main process (reached with `--inspect`, nothing in Database changed for the test) and checking the records on disk and on screen. Bringing in CSV, Excel or Access files and writing a CSV file through their own windows are still **not run**;
 - OF-005: a saved database cut off part way is found damaged when the program opens, the damaged copy is kept unchanged, the records that are whole in it come back, and a new record then saves as a whole database. Chromium writes each saved value whole, so the cut-off save is put in place by the check rather than made by stopping a real write;
 - OF-007 and OF-008: an optional font download and the update check fail cleanly offline while a new record still saves; after reconnecting, nothing is repeated by itself and asking for new fonts works again without a restart;
 - OF-010: the marker words appear in no request, and only the update and Brightdesk-Fonts addresses are asked for;
@@ -355,6 +359,10 @@ Wrong words are underlined in red while somebody types. A right click in a text 
 
 The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
 
+### Installed damaged-database recovery check
+
+The installed-program check deliberately stops a saved database part way through its JSON text, confirms the untouched damaged copy is kept, and checks that complete records can still be opened. Before testing a new record after recovery, the check selects the exact recovered table through the visible table list and verifies that its editable field is active. This makes the recovery check deterministic on supported desktop platforms; it does not change customer data handling or the database format.
+
 ### Saved work after a sudden stop
 
 `src/storage-durability.js` writes saved work to disk every second. Before this, work shown as saved could be lost if the program was forced to stop within a few seconds. Changes from the last second or so can still be lost.
@@ -380,3 +388,11 @@ Database can check for official Brightdesk updates when an internet connection i
 ## When the Mac checks run
 
 Windows and Linux checks run on every change to Brightdesk Database. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
+
+### Dependency security note
+
+The build-time `js-yaml` dependency is locked to patched version `4.3.3` to address GHSA-2xrw-5p2q-h55j. Electron Builder remains pinned at `26.18.1`. This is a dependency and lockfile security update only; it does not change the product UI, customer data formats or application workflows.
+
+### Database-file interrupted-write protection
+
+The desktop `.bddb` file writer uses the same flushed, atomic safe-save helper as the other Brightdesk file exports. Its installed-handler tests inject stops at file creation, partial write, flush and rename, then verify the previous database file remains byte-for-byte intact, no temporary file is left behind, and a subsequent save reopens correctly. Linked-file metadata uses the same local safe-save path. This is a reliability implementation and test change only; the `.bddb` format and customer workflow are unchanged.

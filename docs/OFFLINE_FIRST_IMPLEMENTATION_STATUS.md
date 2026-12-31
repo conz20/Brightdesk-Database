@@ -118,3 +118,13 @@ Branch `feat/computer-language-2026-12-27`, made from main at `6b7892f7251910567
 - **Windows and macOS:** outstanding until the Offline acceptance workflow on this pull request has run there. A test on Linux is not evidence for them.
 - **Not yet done:** menus for the 59 catalogue languages that have no translation yet (marked "none yet" in the catalogue); the 33 translated menu packs are machine-made and marked as not yet checked by a native speaker; spelling for a language without a Brightdesk dictionary on Windows and Linux; dictation in languages without an offline speech model.
 
+## Rust failure while in use, 30 December 2026
+
+Branch `fix/rust-failure-fallback-2026-12-30`, made from main at `45267e1db8ac3450de07f80a1c0514f4a302ac81`.
+
+- **What it does:** If the Rust parser loads but fails while reading a file, the JavaScript parser reads that same file instead. The customer sees nothing unless the file itself cannot be read; the reason is written only to the local program log.
+- **Commands and results (Linux x86_64 container, Node.js 26.14.0):**
+  - `node --test tests/rust-csv-failure.test.js` — 4 of 4 passed. Without the change, every one of them fails.
+  - `npm run rust:check` — passed (format, Clippy, Cargo tests and native build).
+  - `BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test` — 562 tests: 554 passed, 0 failed, 8 skipped.
+- **Windows and macOS:** outstanding until the installer checks on the pull request have run there.
