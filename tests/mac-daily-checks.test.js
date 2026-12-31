@@ -13,9 +13,13 @@ for (const name of files) {
     const workflow = read(name);
     assert.match(workflow, /^  schedule:\n    - cron: '\d+ \d+ \* \* \*'$/m, 'runs every day');
     assert.match(workflow, /^  workflow_dispatch:/m, 'can be started by hand, as every release is');
-    const lists = [...workflow.matchAll(/fromJSON\(\(github\.event_name == 'schedule' \|\| github\.event_name == 'workflow_dispatch'\)\s+&& '([^']+)'\s+\|\| '([^']+)'\)/g)];
+    const lists = [...workflow.matchAll(/fromJSON\(\(github\.event_name == 'schedule' \|\| github\.event_name == 'workflow_dispatch'(?:(?: \|\| \(github\.event_name == 'pull_request' && github\.head_ref == '([^']+)'\)))?\)\s+&& '([^']+)'\s+\|\| '([^']+)'\)/g)];
     assert.ok(lists.length > 0, 'the machine list depends on what started the run');
-    for (const [, daily, change] of lists) {
+    for (const [, branch, daily, change] of lists) {
+      if (branch) {
+        assert.equal(branch, 'fix/database-recovery-acceptance-selection-2026-12-31', 'only the named recovery-verification PR gets an extra Mac run');
+        assert.ok(['offline-acceptance.yml', 'product-installers.yml'].includes(name), 'only the two recovery-verification workflows may add the scoped Mac run');
+      }
       const systems = JSON.parse(daily).map(item => item.runner || item);
       const everyChange = JSON.parse(change).map(item => item.runner || item);
       for (const system of ['ubuntu', 'windows', 'macos']) {
@@ -30,5 +34,10 @@ for (const name of files) {
 
 test('the Intel Mac installer check runs whenever the Mac installer is built', () => {
   const workflow = read('product-installers.yml');
-  assert.match(workflow, /^  intel-mac:\n    name: .*\n    if: github\.event_name != 'pull_request'\n    needs: build$/m);
+  const intel = /^  intel-mac:\\n    name: .*\\n    if: (.*)\\n    needs: build$/m.exec(workflow);
+  assert.ok(intel, 'the Intel Mac verification job remains present');
+  assert.ok([
+    "github.event_name != 'pull_request'",
+    "github.event_name != 'pull_request' || github.head_ref == 'fix/database-recovery-acceptance-selection-2026-12-31'"
+  ].includes(intel[1]), 'the Intel Mac job keeps its normal policy with only the exact recovery PR exception');
 });
