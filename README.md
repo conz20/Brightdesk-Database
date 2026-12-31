@@ -373,6 +373,8 @@ If the Database window stops working, `src/frame/window-recovery.js` says so and
 
 `tests/window-recovery.e2e.test.js` stops the real window by force and looks for the record afterwards. It runs with the offline acceptance tests.
 
+When a save fails, closing the window says so and keeps it open until the work is saved or the person chooses otherwise.
+
 ### Language files after an update
 
 The program used to refuse to start when the language file on the computer differed from its own, which every update with new wording would have caused. `src/language-pack-store.js` now replaces that file with the copy inside the program. A changed file is never used.

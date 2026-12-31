@@ -52,9 +52,9 @@ function createDesktopFrame({ electron, productName, accent }) {
       return action(...values);
     });
 
-  handle('window:unsaved', unsaved => {
+  handle('window:unsaved', (unsaved, failed) => {
     unsavedChanges = unsaved === true;
-    guard.setUnsaved(unsavedChanges);
+    guard.setUnsaved(unsavedChanges, failed);
   });
   handle('window:language', code => {
     windowLanguage = code;
