@@ -100,6 +100,10 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Updates and removal:** The approved product version and feature scope must remain aligned across all operating systems. Update packages must come from the same tested release. Native installation and removal controls can differ by operating system, but the expected outcome is consistent: remove the product without silently deleting local project data. Do not claim update, upgrade or uninstall verification for an operating system until its native workflow has passed.
 
+### Readable text
+
+The hint in an empty box can be read in light and dark mode (a contrast of at least 4.5 to 1). `tests/readable-text.test.js` checks this.
+
 ### Mac microphone permission
 
 A signed Mac build blocks the microphone unless the installer declares it. `installer/entitlements.mac.plist` now does, so dictation and local voice conversion can ask for permission once the installers are signed. This has not been tested in a signed build, because signing credentials are not set up yet.
@@ -354,6 +358,10 @@ On Windows and Linux, Electron's built-in spell checker used to download diction
 Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. Linux does not check other languages. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
 
 The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
+
+### Installed damaged-database recovery check
+
+The installed-program check deliberately stops a saved database part way through its JSON text, confirms the untouched damaged copy is kept, and checks that complete records can still be opened. Before testing a new record after recovery, the check selects the exact recovered table through the visible table list and verifies that its editable field is active. This makes the recovery check deterministic on supported desktop platforms; it does not change customer data handling or the database format.
 
 ### Saved work after a sudden stop
 
