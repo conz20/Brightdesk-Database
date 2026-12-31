@@ -21,6 +21,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = require('./file-service');
+const { writeFileSafely } = require('./safe-save');
 const { BUILTIN_LANGUAGES, validateLanguagePack, validateWindowWords, getBuiltinLanguage } = require('./language-service');
 const { readComputerLanguages, languageCatalogue } = require('./computer-language');
 const { DictionaryService } = require('./dictionary-service');
@@ -346,7 +347,7 @@ ipcMain.handle('file:pdf', async (event, payload) => {
   // Sheets of labels use the whole paper, without margins.
   const whole = ['A4', 'Letter'].includes(payload?.wholePaper) ? payload.wholePaper : null;
   const pdf = await mainWindow.webContents.printToPDF({ printBackground: true, pageSize: whole || 'A4', margins: whole ? { top: 0, bottom: 0, left: 0, right: 0 } : { top: 0.55, bottom: 0.55, left: 0.6, right: 0.6 } });
-  await fs.writeFile(filePath, pdf); desktopFrame?.rememberPdf(filePath); return { canceled: false, filePath };
+  await writeFileSafely(filePath, pdf); desktopFrame?.rememberPdf(filePath); return { canceled: false, filePath };
 });
 ipcMain.handle('updates:check', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); return checkForUpdates({ force: true }); });
 ipcMain.handle('updates:download', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; await autoUpdater.downloadUpdate(); return { ok: true }; });
