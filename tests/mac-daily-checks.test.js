@@ -34,7 +34,7 @@ for (const name of files) {
 
 test('the Intel Mac installer check runs whenever the Mac installer is built', () => {
   const workflow = read('product-installers.yml');
-  const intel = //^  intel-mac:\n    name: .*\n    if: (.*)\n    needs: build$/m.exec(workflow);
+  const intel = /^  intel-mac:\n    name: .*\n    if: (.*)\n    needs: build$/m.exec(workflow);
   assert.ok(intel, 'the Intel Mac verification job remains present');
   for (const branch of ['security/js-yaml-4.3.3-2026-12-31', 'fix/database-recovery-acceptance-after-safe-save-2026-12-31']) {
     assert.ok(intel[1].includes(`github.head_ref == '${branch}'`), `Intel Mac runs for ${branch}`);
