@@ -94,3 +94,6 @@ html.bd-window .bd-dialog .database-print-field input { flex: none; width: 16px;
 /* Arabic: words start next to their icon from the right too, and Back points back. */
 html.bd-window[dir="rtl"] :is(.bd-file-row, .bd-print-box, .bd-print-menu button, .bd-tpl-card) { text-align: right; }
 html.bd-window[dir="rtl"] .bd-file-rail > button[aria-label]:first-child svg { transform: scaleX(-1); }
+
+/* A line between groups of a menu, such as the right-click menu of a record */
+html.bd-database .bd-menu .bd-menu-divider { height: 1px; margin: 4px 2px; background: var(--bd-rule); border: 0; }

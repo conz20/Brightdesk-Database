@@ -835,5 +835,10 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Imla kwa {name} bado haipatikani nje ya mtandao. Imla bado huandika Kiingereza.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fonti za bure za {name} ziko kwenye orodha ya fonti, kwa mfano {name2}. Fonti hupakuliwa tu unapoichagua.",
   "Collapse the ribbon": "Kunja utepe",
-  "Always show the ribbon": "Onyesha utepe kila wakati"
+  "Always show the ribbon": "Onyesha utepe kila wakati",
+  "Smallest to largest": "Ndogo hadi kubwa",
+  "Largest to smallest": "Kubwa hadi ndogo",
+  "Oldest to newest": "Ya zamani hadi mpya",
+  "Newest to oldest": "Mpya hadi ya zamani",
+  "Remove sort": "Ondoa mpangilio"
 }

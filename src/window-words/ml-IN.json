@@ -835,5 +835,10 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} ഭാഷയിൽ പറഞ്ഞെഴുത്ത് ഇതുവരെ ഓഫ്‌ലൈനായി ലഭ്യമല്ല. പറഞ്ഞെഴുത്ത് ഇപ്പോഴും ഇംഗ്ലീഷ് ടൈപ്പ് ചെയ്യുന്നു.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} എന്നതിനുള്ള സൗജന്യ ഫോണ്ടുകൾ ഫോണ്ട് പട്ടികയിലുണ്ട്, ഉദാഹരണത്തിന് {name2}. നിങ്ങൾ തിരഞ്ഞെടുക്കുമ്പോൾ മാത്രമേ ഫോണ്ട് ഡൗൺലോഡ് ചെയ്യൂ.",
   "Collapse the ribbon": "റിബൺ ചുരുക്കുക",
-  "Always show the ribbon": "റിബൺ എപ്പോഴും കാണിക്കുക"
+  "Always show the ribbon": "റിബൺ എപ്പോഴും കാണിക്കുക",
+  "Smallest to largest": "ചെറുതിൽ നിന്ന് വലുതിലേക്ക്",
+  "Largest to smallest": "വലുതിൽ നിന്ന് ചെറുതിലേക്ക്",
+  "Oldest to newest": "പഴയതിൽ നിന്ന് പുതിയതിലേക്ക്",
+  "Newest to oldest": "പുതിയതിൽ നിന്ന് പഴയതിലേക്ക്",
+  "Remove sort": "അടുക്കൽ നീക്കുക"
 }

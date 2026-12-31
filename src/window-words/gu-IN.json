@@ -835,5 +835,10 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name}માં બોલીને લખવું હજી ઑફલાઇન ઉપલબ્ધ નથી. બોલીને લખવું હજી અંગ્રેજી લખે છે.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} માટે મફત ફૉન્ટ ફૉન્ટ સૂચિમાં છે, ઉદાહરણ તરીકે {name2}. ફૉન્ટ ફક્ત ત્યારે જ ડાઉનલોડ થાય છે જ્યારે તમે તેને પસંદ કરો.",
   "Collapse the ribbon": "રિબન સંકુચિત કરો",
-  "Always show the ribbon": "હંમેશા રિબન બતાવો"
+  "Always show the ribbon": "હંમેશા રિબન બતાવો",
+  "Smallest to largest": "નાનાથી મોટું",
+  "Largest to smallest": "મોટાથી નાનું",
+  "Oldest to newest": "જૂનાથી નવું",
+  "Newest to oldest": "નવાથી જૂનું",
+  "Remove sort": "સૉર્ટ દૂર કરો"
 }

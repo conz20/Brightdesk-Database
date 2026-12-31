@@ -835,5 +835,10 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Η υπαγόρευση σε {name} δεν είναι ακόμη διαθέσιμη εκτός σύνδεσης. Η υπαγόρευση εξακολουθεί να γράφει Αγγλικά.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Δωρεάν γραμματοσειρές για {name} υπάρχουν στη λίστα γραμματοσειρών, για παράδειγμα {name2}. Μια γραμματοσειρά λαμβάνεται μόνο όταν την επιλέξετε.",
   "Collapse the ribbon": "Σύμπτυξη της κορδέλας",
-  "Always show the ribbon": "Να εμφανίζεται πάντα η κορδέλα"
+  "Always show the ribbon": "Να εμφανίζεται πάντα η κορδέλα",
+  "Smallest to largest": "Από το μικρότερο στο μεγαλύτερο",
+  "Largest to smallest": "Από το μεγαλύτερο στο μικρότερο",
+  "Oldest to newest": "Από το παλαιότερο στο νεότερο",
+  "Newest to oldest": "Από το νεότερο στο παλαιότερο",
+  "Remove sort": "Κατάργηση ταξινόμησης"
 }

@@ -835,5 +835,10 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Diktering på {name} er ennå ikke tilgjengelig uten nett. Diktering skriver fortsatt engelsk.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Gratis skrifter for {name} finnes i skriftlisten, for eksempel {name2}. En skrift lastes bare ned når du velger den.",
   "Collapse the ribbon": "Skjul båndet",
-  "Always show the ribbon": "Vis alltid båndet"
+  "Always show the ribbon": "Vis alltid båndet",
+  "Smallest to largest": "Minste til største",
+  "Largest to smallest": "Største til minste",
+  "Oldest to newest": "Eldste til nyeste",
+  "Newest to oldest": "Nyeste til eldste",
+  "Remove sort": "Fjern sortering"
 }

@@ -835,5 +835,10 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "በ{name} በድምጽ መጻፍ ገና ከመስመር ውጭ አይገኝም። በድምጽ መጻፍ አሁንም እንግሊዝኛ ይጽፋል።",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "ለ{name} ነፃ ፊደላት በፊደል ዝርዝሩ ውስጥ አሉ፤ ለምሳሌ {name2}። ፊደል የሚወርደው ሲመርጡት ብቻ ነው።",
   "Collapse the ribbon": "ሪባኑን ሰብስብ",
-  "Always show the ribbon": "ሪባኑን ሁልጊዜ አሳይ"
+  "Always show the ribbon": "ሪባኑን ሁልጊዜ አሳይ",
+  "Smallest to largest": "ከትንሹ ወደ ትልቁ",
+  "Largest to smallest": "ከትልቁ ወደ ትንሹ",
+  "Oldest to newest": "ከጥንቱ ወደ አዲሱ",
+  "Newest to oldest": "ከአዲሱ ወደ ጥንቱ",
+  "Remove sort": "ድርደራን አስወግድ"
 }

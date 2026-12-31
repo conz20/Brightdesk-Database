@@ -835,5 +835,10 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name}听写暂不支持离线使用。听写仍然输入英语。",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "字体列表中有适用于{name}的免费字体，例如 {name2}。只有在你选择字体时才会下载。",
   "Collapse the ribbon": "折叠功能区",
-  "Always show the ribbon": "始终显示功能区"
+  "Always show the ribbon": "始终显示功能区",
+  "Smallest to largest": "从小到大",
+  "Largest to smallest": "从大到小",
+  "Oldest to newest": "从旧到新",
+  "Newest to oldest": "从新到旧",
+  "Remove sort": "取消排序"
 }

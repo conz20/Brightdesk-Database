@@ -835,5 +835,10 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Rubutu da murya a {name} bai samu ba tare da intanet ba tukuna. Rubutu da murya yana ci gaba da rubuta Turanci.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Akwai rubutun kyauta na {name} a jerin rubutun, misali {name2}. Ana sauke rubutu ne kawai idan ka zaɓe shi.",
   "Collapse the ribbon": "Naɗe ribbon",
-  "Always show the ribbon": "Koyaushe nuna ribbon"
+  "Always show the ribbon": "Koyaushe nuna ribbon",
+  "Smallest to largest": "Daga ƙarami zuwa babba",
+  "Largest to smallest": "Daga babba zuwa ƙarami",
+  "Oldest to newest": "Daga tsoho zuwa sabo",
+  "Newest to oldest": "Daga sabo zuwa tsoho",
+  "Remove sort": "Cire jerawa"
 }
