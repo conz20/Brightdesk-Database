@@ -1,4 +1,4 @@
-// What Brightdesk Database can print of a table: every record, the records on show, one record, or the details of each record.
+// What Brightdesk Database can print of a table: chosen fields, every record, the records on show, one record, or the details of each record.
 ((root, factory) => {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -14,6 +14,12 @@
   // `last()` is the id of the record worked in last.
   function create({ make, printTable, current, fields, shown, textOf, last, objectOpen, drawObject }) {
     let scope = null;
+    // The fields somebody chose for paper. A field that is gone no longer counts.
+    const chosenFields = () => {
+      const { printFields } = current();
+      const kept = Array.isArray(printFields) ? fields().filter(field => printFields.includes(field.id)) : [];
+      return kept.length < fields().length ? kept : [];
+    };
     const lastRecord = () => current().rows.find(record => record.id === last());
 
     function scopes() {
@@ -21,6 +27,8 @@
       const landscape = fields().length > MOST_UPRIGHT;
       const isSearched = shown().length !== current().rows.length;
       return [
+        // Chosen fields come first, so they are what the Print page starts with.
+        ...(chosenFields().length ? [{ id: 'fields', caption: 'Print chosen fields', landscape: chosenFields().length > MOST_UPRIGHT }] : []),
         { id: 'all', caption: 'Print everything', landscape },
         ...(isSearched ? [{ id: 'shown', caption: 'Print what is on show', landscape }] : []),
         ...(lastRecord() ? [{ id: 'record', caption: 'Print the record you worked in', drawing: 'onePage', landscape: false }] : []),
@@ -48,12 +56,15 @@
             details(record)
           ])
         ];
-      const records = scope === 'shown' ? shown() : current().rows;
+      // Chosen fields are printed of the records on show, so a search counts too.
+      const isChosen = scope === 'fields' && chosenFields().length > 0;
+      const columns = isChosen ? chosenFields() : fields();
+      const records = isChosen || scope === 'shown' ? shown() : current().rows;
       return [
         title,
         printTable(
-          fields().map(field => field.name),
-          records.map(record => fields().map(field => whole(textOf(field, record))))
+          columns.map(field => field.name),
+          records.map(record => columns.map(field => whole(textOf(field, record))))
         )
       ];
     }
