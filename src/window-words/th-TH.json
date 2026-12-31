@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "เขตข้อมูลที่คำนวณจากเขตข้อมูลอื่น",
   "Calculated field": "เขตข้อมูลจากการคำนวณ",
   "All fields": "เขตข้อมูลทั้งหมด",
+  "Fields to print": "เขตข้อมูลที่จะพิมพ์",
+  "Print chosen fields": "พิมพ์เขตข้อมูลที่เลือก",
   "Delete table": "ลบตาราง",
   "Name of the field": "ชื่อของเขตข้อมูล",
   "Calculation": "การคำนวณ",
@@ -497,6 +499,7 @@
   "Printing now": "กำลังพิมพ์",
   "Paused": "หยุดชั่วคราว",
   "Offline": "ออฟไลน์",
+  "Not found": "ไม่พบ",
   "Add a printer…": "เพิ่มเครื่องพิมพ์…",
   "Opens the printer settings of this computer": "เปิดการตั้งค่าเครื่องพิมพ์ของคอมพิวเตอร์เครื่องนี้",
   "Custom margins": "ระยะขอบกำหนดเอง",
@@ -822,5 +825,15 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "ไฟล์นี้ไม่ใช่ไฟล์ {name1} จริง ๆ แม้ว่าชื่อจะลงท้ายด้วย .{name2}",
   "This file is not really a .{name} file.": "ไฟล์นี้ไม่ใช่ไฟล์ .{name} จริง ๆ",
   "{name} found something harmful in this file, so it was not imported.": "{name} พบสิ่งที่เป็นอันตรายในไฟล์นี้ จึงไม่ได้นำเข้า",
-  "This kind of file cannot be a template here. Choose a {name} file.": "ไฟล์ชนิดนี้เป็นเทมเพลตที่นี่ไม่ได้ เลือกไฟล์ {name}"
+  "This kind of file cannot be a template here. Choose a {name} file.": "ไฟล์ชนิดนี้เป็นเทมเพลตที่นี่ไม่ได้ เลือกไฟล์ {name}",
+  "Typing font": "แบบอักษรสำหรับพิมพ์",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "แบบอักษรสำหรับข้อความใหม่ที่คุณพิมพ์ แสดงแบบอักษรที่มีอยู่ในคอมพิวเตอร์เครื่องนี้แล้ว แบบอักษรฟรีอื่นๆ ดาวน์โหลดได้จากรายการแบบอักษรเมื่อคุณเลือก",
+  "Brightdesk’s usual font": "แบบอักษรปกติของ Brightdesk",
+  "Use this computer’s language": "ใช้ภาษาของคอมพิวเตอร์เครื่องนี้",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "เมนู การตรวจตัวสะกด การพิมพ์ด้วยเสียง และแบบอักษรสำหรับพิมพ์ จะตั้งตามภาษาและภูมิภาคของคอมพิวเตอร์เครื่องนี้ หากคุณเปลี่ยนรายการใด ระบบจะเก็บตัวเลือกของคุณไว้",
+  "Menus are shown in English because there is no translation for {name} yet.": "เมนูแสดงเป็นภาษาอังกฤษเพราะยังไม่มีคำแปลสำหรับ{name}",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "การพิมพ์ด้วยเสียงเป็น{name}ยังใช้แบบออฟไลน์ไม่ได้ การพิมพ์ด้วยเสียงยังคงพิมพ์เป็นภาษาอังกฤษ",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "มีแบบอักษรฟรีสำหรับ{name}ในรายการแบบอักษร เช่น {name2} แบบอักษรจะดาวน์โหลดเมื่อคุณเลือกเท่านั้น",
+  "Collapse the ribbon": "ยุบ Ribbon",
+  "Always show the ribbon": "แสดง Ribbon เสมอ"
 }

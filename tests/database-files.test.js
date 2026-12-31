@@ -250,7 +250,7 @@ test('every template makes a database that works and holds no records', () => {
 });
 
 /* ---------- the desktop side ---------- */
-function desktop(folder, { open = null, save = null } = {}) {
+function desktop(folder, { open = null, save = null, io = fs } = {}) {
   const handlers = new Map();
   const window = { webContents: {} };
   const choose = { open, save };
@@ -268,7 +268,8 @@ function desktop(folder, { open = null, save = null } = {}) {
     },
     isMain: event => event.ok === true,
     getWindow: () => window,
-    vault: vaultFor()
+    vault: vaultFor(),
+    io
   });
   return {
     choose,
@@ -325,5 +326,66 @@ test('a database file is saved whole and opened again', async () => {
     assert.equal(await call('database:file:open'), null);
   } finally {
     await fs.rm(folder, { recursive: true, force: true });
+  }
+});
+
+
+function stopDatabaseWriteAt(step) {
+  const stopped = Object.assign(new Error(`stopped at ${step}`), { code: 'EIO' });
+  return {
+    ...fs,
+    async open(target, flags, mode) {
+      if (step === 'open' && flags === 'wx') throw stopped;
+      const handle = await fs.open(target, flags, mode);
+      if (flags !== 'wx') return handle;
+      let written = 0;
+      return {
+        async write(buffer, offset, length, position) {
+          if (step === 'write' && written > 0) throw stopped;
+          const size = step === 'write' ? Math.max(1, Math.floor(length / 2)) : length;
+          const result = await handle.write(buffer, offset, size, position);
+          written += result.bytesWritten;
+          return result;
+        },
+        async sync() {
+          if (step === 'sync') throw stopped;
+          return handle.sync();
+        },
+        close: () => handle.close()
+      };
+    },
+    async rename(from, to) {
+      if (step === 'rename') throw stopped;
+      return fs.rename(from, to);
+    }
+  };
+}
+
+test('saving a .bddb file stopped at any disk step keeps the previous database whole', async () => {
+  for (const step of ['open', 'write', 'sync', 'rename']) {
+    const folder = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-database-interrupted-file-'));
+    try {
+      const file = path.join(folder, 'Shop.bddb');
+      const previous = care.pack({ database: shop(), files: [] });
+      const changed = service.addRecord(shop(), 'people', { name: 'Grace', home: 'perth', age: 33 }, { id: 'grace' });
+      const next = care.pack({ database: changed, files: [] });
+      await fs.writeFile(file, previous, 'utf8');
+
+      const broken = desktop(folder, { save: file, io: stopDatabaseWriteAt(step) });
+      await assert.rejects(
+        broken.call('database:file:save', next, 'Shop'),
+        new RegExp(`stopped at ${step}`)
+      );
+      assert.equal(await fs.readFile(file, 'utf8'), previous, `the previous database stays complete after ${step}`);
+      assert.deepEqual(await fs.readdir(folder), ['Shop.bddb'], `no partial database file remains after ${step}`);
+
+      const healthy = desktop(folder, { save: file, open: file });
+      assert.deepEqual(await healthy.call('database:file:save', next, 'Shop'), { canceled: false, name: 'Shop.bddb' });
+      const reopened = await healthy.call('database:file:open');
+      assert.equal(care.unpack(reopened.text).database.tables[1].rows.length, 2);
+      assert.deepEqual((await fs.readdir(folder)).sort(), ['Shop.bddb']);
+    } finally {
+      await fs.rm(folder, { recursive: true, force: true });
+    }
   }
 });

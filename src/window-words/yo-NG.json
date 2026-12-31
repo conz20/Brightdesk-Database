@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "Ààyè tí a ṣírò láti inú àwọn yòókù",
   "Calculated field": "Ààyè tí a ṣírò",
   "All fields": "Gbogbo ààyè",
+  "Fields to print": "Àwọn ààyè láti tẹ̀ jáde",
+  "Print chosen fields": "Tẹ àwọn ààyè tí a yàn jáde",
   "Delete table": "Pa tábìlì rẹ́",
   "Name of the field": "Orúkọ ààyè náà",
   "Calculation": "Ìṣirò",
@@ -497,6 +499,7 @@
   "Printing now": "Ń tẹ̀ jáde báyìí",
   "Paused": "A dá a dúró fún ìgbà díẹ̀",
   "Offline": "Láìsí íńtánẹ́ẹ̀tì",
+  "Not found": "A kò rí i",
   "Add a printer…": "Ṣàfikún ẹ̀rọ ìtẹ̀wé…",
   "Opens the printer settings of this computer": "Ó ń ṣí ètò ẹ̀rọ ìtẹ̀wé kọ̀ǹpútà yìí",
   "Custom margins": "Etí ojú-ewé tìrẹ",
@@ -822,5 +825,15 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "Fáìlì yìí kì í ṣe fáìlì {name1} ní tòótọ́, bó tilẹ̀ jẹ́ pé orúkọ rẹ̀ parí sí .{name2}.",
   "This file is not really a .{name} file.": "Fáìlì yìí kì í ṣe fáìlì .{name} ní tòótọ́.",
   "{name} found something harmful in this file, so it was not imported.": "{name} rí nǹkan tó lè pani lára nínú fáìlì yìí, nítorí náà a kò kó o wọlé.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Irú fáìlì yìí kò lè jẹ́ àwòṣe níbí. Yan fáìlì {name} kan."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Irú fáìlì yìí kò lè jẹ́ àwòṣe níbí. Yan fáìlì {name} kan.",
+  "Typing font": "Fọ́ǹtì títẹ̀",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Fọ́ǹtì fún ọ̀rọ̀ tuntun tí o tẹ̀. A ṣe àkójọ àwọn fọ́ǹtì tí ó ti wà lórí kọ̀ǹpútà yìí. A lè ṣe ìgbàsílẹ̀ àwọn fọ́ǹtì ọ̀fẹ́ mìíràn láti inú àkójọ fọ́ǹtì nígbà tí o bá yàn wọ́n.",
+  "Brightdesk’s usual font": "Fọ́ǹtì Brightdesk tó wọ́pọ̀",
+  "Use this computer’s language": "Lo èdè kọ̀ǹpútà yìí",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "A ṣètò àwọn àkójọ àṣàyàn, àyẹ̀wò sípẹ́lì, kíkọ pẹ̀lú ohùn àti fọ́ǹtì títẹ̀ láti èdè àti agbègbè kọ̀ǹpútà yìí. Bí o bá yí èyíkéyìí padà, a ó pa àṣàyàn rẹ mọ́.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Àwọn àkójọ àṣàyàn wà ní Gẹ̀ẹ́sì nítorí kò tíì sí ìtumọ̀ fún {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Kíkọ pẹ̀lú ohùn ní {name} kò tíì wà láìsí íntánẹ́ẹ̀tì. Kíkọ pẹ̀lú ohùn ṣì ń kọ Gẹ̀ẹ́sì.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Àwọn fọ́ǹtì ọ̀fẹ́ fún {name} wà nínú àkójọ fọ́ǹtì, fún àpẹẹrẹ {name2}. A máa ń ṣe ìgbàsílẹ̀ fọ́ǹtì nígbà tí o bá yàn án nìkan.",
+  "Collapse the ribbon": "Ká ribbon pọ̀",
+  "Always show the ribbon": "Máa fi ribbon hàn nígbà gbogbo"
 }

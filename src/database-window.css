@@ -1,4 +1,6 @@
 /* Brightdesk Database: list of tables, datasheet and side pane */
+/* Text that has to stay readable in light and dark mode. */
+html.bd-database :is(input, textarea)::placeholder { color: var(--bd-quiet); opacity: 1; }
 html.bd-database :is(.database-new-table, .database-local-note, .database-heading-actions, .database-toolbar, .database-panel, #database-status, #database-table-summary) { display: none; }
 html.bd-database .database-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0; background: var(--bd-desk); overflow: hidden; }
 html.bd-database .database-heading { display: flex; flex: 0 0 34px; align-items: end; height: 34px; margin: 0; padding: 0 8px; background: var(--bd-bar); border: 0; }
@@ -83,6 +85,11 @@ html.bd-window .bd-dialog .database-file { display: flex; flex: 1; align-items: 
 html.bd-window .database-file span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html.bd-window .bd-dialog .database-x { width: 28px; padding: 0; border: 0; }
 html.bd-window .bd-dialog input[type="file"] { height: auto; padding: 7px 9px; }
+
+/* Fields to print: a tick box beside each name. */
+html.bd-window .database-print-fields { max-height: 46vh; overflow: auto; }
+html.bd-window .bd-dialog .database-print-field { display: flex; align-items: center; gap: 9px; min-height: 28px; margin: 0; }
+html.bd-window .bd-dialog .database-print-field input { flex: none; width: 16px; height: 16px; margin: 0; }
 
 /* Arabic: words start next to their icon from the right too, and Back points back. */
 html.bd-window[dir="rtl"] :is(.bd-file-row, .bd-print-box, .bd-print-menu button, .bd-tpl-card) { text-align: right; }
