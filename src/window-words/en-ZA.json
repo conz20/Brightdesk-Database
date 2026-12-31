@@ -843,5 +843,10 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Dictation in {name} is not available offline yet. Dictation still types English.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.",
   "Collapse the ribbon": "Collapse the ribbon",
-  "Always show the ribbon": "Always show the ribbon"
+  "Always show the ribbon": "Always show the ribbon",
+  "Smallest to largest": "Smallest to largest",
+  "Largest to smallest": "Largest to smallest",
+  "Oldest to newest": "Oldest to newest",
+  "Newest to oldest": "Newest to oldest",
+  "Remove sort": "Remove sort"
 }
