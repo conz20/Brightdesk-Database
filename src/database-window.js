@@ -49,6 +49,39 @@
     $('database-field-name').focus();
   };
 
+  // Which fields belong on paper. The choice is kept with the table.
+  function choosePrintFields() {
+    if (objects.isOpen()) backToTable();
+    const kept = ui().current().printFields;
+    const ticks = fields().map(field => {
+      const tick = make('input', { type: 'checkbox', checked: !kept?.length || kept.includes(field.id) });
+      // Names somebody typed are never translated.
+      const name = make('span', { text: field.name });
+      name.dataset.ownWords = '';
+      return { id: field.id, tick, line: make('label', { className: 'database-print-field' }, [tick, name]) };
+    });
+    const chosen = () => ticks.filter(({ tick }) => tick.checked).map(({ id }) => id);
+    const box = frame.dialog({
+      title: 'Fields to print',
+      content: [
+        make(
+          'div',
+          { className: 'database-print-fields' },
+          ticks.map(({ line }) => line)
+        )
+      ],
+      action: 'Save',
+      onAction() {
+        ui().change((api, database, tableId) => api.setPrintFields(database, tableId, chosen()));
+        renderToolbar();
+      }
+    });
+    // At least one field has to be on the paper.
+    const check = () => (box.querySelector('button.is-main').disabled = !chosen().length);
+    box.addEventListener('change', check);
+    check();
+  }
+
   function showDesign(on) {
     if (views.isDesign() === on) return;
     if (on) pane.hide();
@@ -204,6 +237,7 @@
         { hint: 'A field that is worked out from the others' }
       );
       large(fieldTools, 'list', 'All fields', () => pane.show('fields', 'Fields'));
+      if (fields().length) large(group(toolbar, 'Print'), 'paper', 'Fields to print', choosePrintFields, { pressed: Boolean(ui().current().printFields?.length) });
       const tables = group(toolbar, 'Table');
       large(tables, 'rename', 'Rename table', () => $('database-rename-table').click());
       large(tables, 'trash', 'Delete table', () => $('database-delete-table').click());
