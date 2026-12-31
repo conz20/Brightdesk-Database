@@ -8,6 +8,7 @@
 // Cases (see docs/architecture/OFFLINE_FIRST_TEST_EXECUTION_MATRIX.md in Brightdesk-suite):
 //   OF-003 a table, fields and records made through the product's own window; a record edited; search, sort,
 //          and a saved SQL query that filters and orders the records; dictation with the bundled speech model
+//   OF-004 a CSV file brought in through External Data and the system's Open window, as a new table;
 //   OF-004 a table exported as CSV text by the product and brought back in through its own import steps; the whole
 //          database saved as a .bddb file through the system's Save window and opened again through its Open window
 //   OF-005 a saved database cut off part way is found damaged, kept aside, and what is whole in it is opened
@@ -493,6 +494,48 @@ async function main() {
       }
     });
 
+    await cases.check('OF-004 CSV through the Open window', 'Bring in a CSV file through External Data > CSV, Excel or Access file and the system\u2019s Open window, as a new table with all its records', async () => {
+      let main;
+      try {
+        main = await Page.open(page.mainPort, /./, 'node');
+      } catch (error) {
+        return { notRun: `The program's main process could not be reached with --inspect (${error.message}), so the system's Open window could not be answered.` };
+      }
+      const file = path.join(work, `Brought in ${M}`, `Prices ${M}.csv`);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      // A CSV file on this computer, written with the product's own CSV of the table.
+      const csv = await page.run(`name => {
+        const db = window.BrightdeskDatabaseUI.database();
+        return window.BrightdeskDatabaseService.toCSV(db, db.tables.find(table => table.name === name).id);
+      }`, words.table);
+      fs.writeFileSync(file, csv);
+      const before = (await database(page)).tables.map(table => table.name);
+      const asked = internet.asked.length;
+      try {
+        await main.run(inMain(answerFileWindows), { open: [file] });
+        await openTab(page, 'External Data');
+        await page.click('CSV, Excel or Access file');
+        await until('the "Bring in a file" box', () => page.run("() => [...document.querySelectorAll('dialog[open]')].some(box => box.textContent.includes('Bring in a file'))"), 30);
+        await clickInDialog(page, 'Bring in');
+        const brought = await until('the table from the CSV file', async () => {
+          const db = await database(page);
+          const table = db.tables.find(item => !before.includes(item.name) && item.rows.length === 3 && JSON.stringify(item.rows).includes(words.fig));
+          return table && { name: table.name, records: table.rows.length };
+        }, 20);
+        await until('the table from the CSV file to be kept', async () => (await kept(page)).includes(brought.name), 15);
+        const windows = await main.run('() => globalThis.brightdeskTestFiles.asked');
+        if (windows.length !== 1 || windows[0].kind !== 'open' || windows[0].answered !== file || !windows[0].extensions.includes('csv')) throw new Error(`Database asked for these windows: ${JSON.stringify(windows)}`);
+        if (internet.asked.length !== asked) throw new Error(`Bringing in the file asked the internet for: ${JSON.stringify(internet.asked.slice(asked))}`);
+        return `in the installed program, External Data > CSV, Excel or Access file opened the system's Open window (file types include ${windows[0].extensions.slice(0, 5).join(', ')}…); answered with "${path.basename(file)}", the "Bring in a file" box brought it in as the new table "${brought.name}" with ${brought.records} records, which Database kept, with nothing asked of the internet. The window was answered inside the program's main process, reached with --inspect, because an unattended test cannot click it.`;
+      } finally {
+        await main.run(inMain(restoreFileWindows)).catch(() => {});
+        main.close();
+        await page.press('Escape').catch(() => {});
+        await openTab(page, 'Home').catch(() => {});
+        await page.click(words.table).catch(() => {});
+      }
+    });
+
     await pause(4000);
     page.close();
     await cutPower(child);
@@ -668,7 +711,7 @@ async function main() {
 
     cases.record('OF-012', 'Not run', 'Brightdesk Database keeps one storage format (brightdesk-database-v1); there is no earlier format to move from, so there is no migration to test.');
     report.notRun = [
-      { id: 'OF-004 CSV, Excel and Access files', reason: 'Bringing in a CSV, Excel or Access file and writing a CSV file were not done through their own windows here; only the whole database file was written and opened again ("OF-004 database file").' },
+      { id: 'OF-004 Excel and Access files, CSV written', reason: 'Bringing in an Excel or Access file, and writing a CSV file, were not done through their own windows here; a CSV file was brought in ("OF-004 CSV through the Open window") and the whole database file was written and opened again ("OF-004 database file").' },
       { id: 'OF-005 torn write by the product itself', reason: 'Chromium writes each saved value whole; the cut-off save was put in place by the check. Database files (.bddb) are written to a .part file and renamed, but only after the system Save window.' },
       { id: 'OF-007 language-resource download', reason: 'Brightdesk Database offers no online language-resource download; its language packs are bundled.' },
       { id: 'OF-011 spelling', reason: 'No spelling dictionary comes with this build (Gap on Windows and Linux); macOS uses its own checker, which this check cannot read (Not run).' },
