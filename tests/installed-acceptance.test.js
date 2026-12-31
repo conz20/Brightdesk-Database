@@ -10,8 +10,7 @@ const assert = require('node:assert/strict');
 const net = require('node:net');
 
 const { standInInternet } = require('../scripts/verify-offline-work.js');
-const vm = require('node:vm');
-const { findWords, readCsv, answerSystemWindows, restoreSystemWindows } = require('../scripts/verify-installed-acceptance.js');
+const { findWords, readCsv } = require('../scripts/verify-installed-acceptance.js');
 const service = require('../src/database-service.js');
 const care = require('../src/database-care.js');
 const reader = require('../src/table-import.js');
@@ -111,56 +110,137 @@ test('a saved database cut off after a record gives back the records that are wh
   assert.ok(items.includes('Pear "green"'));
   assert.ok(!items.includes('Fig\nlate'));
 });
+// The check answers the system's Save and Open windows inside the program's main process. The helpers are sent
+// there as text, so they must work on their own in a fresh context; what they make is compared as plain values.
+const vm = require("node:vm");
+const {
+  answerFileWindows,
+  restoreFileWindows,
+} = require("../scripts/verify-installed-acceptance.js");
 
-// The check sends these helpers to the program's main process as text, so they must work on their own there.
-// What they make belongs to that other context, so it is compared as plain values.
-const plain = value => JSON.parse(JSON.stringify(value));
-function inFreshMainProcess() {
-  const own = { save: async () => ({ canceled: true, own: 'save' }), open: async () => ({ canceled: true, filePaths: [], own: 'open' }) };
-  const electron = { dialog: { showSaveDialog: own.save, showOpenDialog: own.open } };
+const plain = (value) => JSON.parse(JSON.stringify(value));
+function freshMainWithFileWindows() {
+  const calls = [];
+  const save = async (...given) => {
+    calls.push(["save", given]);
+    return { canceled: true, filePath: undefined };
+  };
+  const open = async (...given) => {
+    calls.push(["open", given]);
+    return { canceled: true, filePaths: [] };
+  };
+  const electron = { dialog: { showSaveDialog: save, showOpenDialog: open } };
   const context = vm.createContext({});
-  const run = (helper, value) => vm.runInContext(`(${helper})`, context)(electron, value);
-  return { electron, own, run, asked: () => vm.runInContext('globalThis.brightdeskTestWindows.asked', context) };
+  const run = (helper, value) =>
+    vm.runInContext(`(${helper})`, context)(electron, value);
+  return {
+    electron,
+    save,
+    open,
+    calls,
+    run,
+    asked: () =>
+      plain(vm.runInContext("globalThis.brightdeskTestFiles.asked", context)),
+  };
 }
 
-test('the Save and Open windows are answered in order with the files chosen, and a window nobody expected is cancelled', async () => {
-  const main = inFreshMainProcess();
-  const window = { id: 1 };
-  assert.equal(main.run(answerSystemWindows, { open: ['/work/Prices.csv', '/work/Database.bddb'], save: ['/work/Database.bddb'] }), true);
-  const { dialog } = main.electron;
-  assert.deepEqual(plain(await dialog.showOpenDialog(window, { properties: ['openFile'], filters: [{ name: 'CSV, Excel and Access files', extensions: ['csv', 'xlsx', 'bddb'] }] })), { canceled: false, filePaths: ['/work/Prices.csv'] });
-  assert.deepEqual(plain(await dialog.showSaveDialog(window, { defaultPath: 'My database.bddb', filters: [{ name: 'Brightdesk database', extensions: ['bddb'] }] })), { canceled: false, filePath: '/work/Database.bddb' });
-  assert.deepEqual(plain(await dialog.showOpenDialog(window, { filters: [{ extensions: ['bddb'] }] })), { canceled: false, filePaths: ['/work/Database.bddb'] });
-  assert.deepEqual(plain(await dialog.showSaveDialog(window, { title: 'Unexpected' })), { canceled: true });
-  assert.deepEqual(plain(await dialog.showOpenDialog({ title: 'Link to a file' })), { canceled: true, filePaths: [] });
-  assert.deepEqual(
-    plain(main.asked()).map(item => [item.kind, item.answered, item.extensions.join(',')]),
-    [
-      ['open', '/work/Prices.csv', 'csv,xlsx,bddb'],
-      ['save', '/work/Database.bddb', 'bddb'],
-      ['open', '/work/Database.bddb', 'bddb'],
-      ['save', null, ''],
-      ['open', null, '']
-    ]
+test("the Save window is answered with the chosen file, and what Database asked for is noted", async () => {
+  const main = freshMainWithFileWindows();
+  assert.equal(
+    main.run(answerFileWindows, { save: ["/work/Shop.bddb"] }),
+    true,
   );
-  assert.equal(main.asked()[1].defaultPath, 'My database.bddb');
-  assert.equal(main.asked()[4].title, 'Link to a file');
+  const answer = await main.electron.dialog.showSaveDialog(
+    { id: 1 },
+    {
+      defaultPath: "Shop.bddb",
+      filters: [{ name: "Brightdesk database", extensions: ["bddb"] }],
+    },
+  );
+  assert.deepEqual(plain(answer), {
+    canceled: false,
+    filePath: "/work/Shop.bddb",
+  });
+  assert.deepEqual(main.asked(), [
+    {
+      kind: "save",
+      suggested: "Shop.bddb",
+      extensions: ["bddb"],
+      answered: "/work/Shop.bddb",
+    },
+  ]);
+  assert.equal(main.calls.length, 0, "the real Save window never opened");
 });
 
-test('answering again starts a new list, and the program gets its own windows back afterwards', async () => {
-  const main = inFreshMainProcess();
-  main.run(answerSystemWindows, { save: ['/work/first.bddb'] });
-  await main.electron.dialog.showSaveDialog({}, {});
-  main.run(answerSystemWindows, { open: ['/work/first.bddb'] });
-  assert.deepEqual(plain(main.asked()), []);
-  assert.deepEqual(plain(await main.electron.dialog.showSaveDialog({}, {})), { canceled: true });
-  assert.equal(main.run(restoreSystemWindows), true);
-  assert.equal(main.electron.dialog.showSaveDialog, main.own.save);
-  assert.equal(main.electron.dialog.showOpenDialog, main.own.open);
+test("the Open window is answered from its own list, and a window nobody expected is cancelled", async () => {
+  const main = freshMainWithFileWindows();
+  main.run(answerFileWindows, { open: ["/work/Shop.bddb"] });
+  const opened = await main.electron.dialog.showOpenDialog(
+    { id: 1 },
+    {
+      properties: ["openFile"],
+      filters: [{ name: "Brightdesk database", extensions: ["bddb"] }],
+    },
+  );
+  const saved = await main.electron.dialog.showSaveDialog({
+    defaultPath: "Unexpected",
+  });
+  const again = await main.electron.dialog.showOpenDialog({
+    properties: ["openFile"],
+  });
+  assert.deepEqual(plain(opened), {
+    canceled: false,
+    filePaths: ["/work/Shop.bddb"],
+  });
+  assert.equal(
+    plain(saved).canceled,
+    true,
+    "a Save window is not answered with a file chosen for opening",
+  );
+  assert.deepEqual(plain(again), { canceled: true, filePaths: [] });
+  assert.deepEqual(
+    main.asked().map((item) => [item.kind, item.answered]),
+    [
+      ["open", "/work/Shop.bddb"],
+      ["save", null],
+      ["open", null],
+    ],
+  );
 });
 
-test('putting the windows back without having answered them changes nothing', () => {
-  const main = inFreshMainProcess();
-  assert.equal(main.run(restoreSystemWindows), false);
-  assert.equal(main.electron.dialog.showSaveDialog, main.own.save);
+test("the program's own windows come back afterwards, and putting them back without answering changes nothing", () => {
+  const main = freshMainWithFileWindows();
+  assert.equal(main.run(restoreFileWindows), false);
+  main.run(answerFileWindows, {});
+  main.run(answerFileWindows, {});
+  assert.notEqual(main.electron.dialog.showSaveDialog, main.save);
+  assert.equal(main.run(restoreFileWindows), true);
+  assert.equal(
+    main.electron.dialog.showSaveDialog,
+    main.save,
+    "answering twice still restores the real Save window",
+  );
+  assert.equal(
+    main.electron.dialog.showOpenDialog,
+    main.open,
+    "answering twice still restores the real Open window",
+  );
+});
+
+test("the installed check saves and opens the database file, and lists only the file kinds it does not do as not run", () => {
+  const check = require("node:fs").readFileSync(
+    require("node:path").join(
+      __dirname,
+      "..",
+      "scripts",
+      "verify-installed-acceptance.js",
+    ),
+    "utf8",
+  );
+  assert.match(check, /cases\.check\('OF-004 database file'/);
+  assert.match(check, /--inspect=127\.0\.0\.1:\$\{mainPort\}/);
+  assert.doesNotMatch(check, /id: 'OF-004 file read and written'/);
+  assert.match(check, /cases\.check\('OF-004 CSV through the Open window'/);
+  assert.doesNotMatch(check, /id: 'OF-004 CSV, Excel and Access files'/);
+  assert.match(check, /id: 'OF-004 Excel and Access files, CSV written'/);
 });

@@ -84,6 +84,11 @@ html.bd-window .database-file span { flex: 1; overflow: hidden; text-overflow: e
 html.bd-window .bd-dialog .database-x { width: 28px; padding: 0; border: 0; }
 html.bd-window .bd-dialog input[type="file"] { height: auto; padding: 7px 9px; }
 
+/* Fields to print: a tick box beside each name. */
+html.bd-window .database-print-fields { max-height: 46vh; overflow: auto; }
+html.bd-window .bd-dialog .database-print-field { display: flex; align-items: center; gap: 9px; min-height: 28px; margin: 0; }
+html.bd-window .bd-dialog .database-print-field input { flex: none; width: 16px; height: 16px; margin: 0; }
+
 /* Arabic: words start next to their icon from the right too, and Back points back. */
 html.bd-window[dir="rtl"] :is(.bd-file-row, .bd-print-box, .bd-print-menu button, .bd-tpl-card) { text-align: right; }
 html.bd-window[dir="rtl"] .bd-file-rail > button[aria-label]:first-child svg { transform: scaleX(-1); }

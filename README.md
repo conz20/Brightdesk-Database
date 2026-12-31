@@ -24,7 +24,7 @@ Brightdesk Database keeps its ordinary database work on the device: creating and
 
 This implementation branch adds a Rust N-API parser for large local CSV and TSV imports (64 KiB and above) in the trusted Electron main process. Smaller files and environments where the native module cannot load continue through the existing JavaScript parser. The native parser performs no file or network access, enforces the existing 50 MB file and 250,000-cell limits, and follows the existing strict quote validation.
 
-The native module is built with the repository-pinned Rust 1.100.1 toolchain and included unpacked in the Database desktop package. Rust/JavaScript parity, benchmark benefit and packaged Windows, macOS and Linux verification remain required before this native path is considered release-verified.
+The native module is built with the repository-pinned Rust 1.100.1 toolchain and included unpacked in the Database desktop package. Rust/JavaScript parity, benchmark benefit and packaged Windows, macOS and Linux verification remain required before this native path is considered release-verified. If the Rust parser loads but fails while reading a file, the JavaScript parser reads that same file instead. The customer sees nothing unless the file itself cannot be read; the reason is written only to the local program log.
 
 
 ## Shared Brightdesk design standard
@@ -52,6 +52,7 @@ The Database window, with its ribbon, menus, panes, pop-up windows, bottom bar a
 - The typing font is chosen only from fonts already on this computer, such as Noto Sans Thai, Noto Sans Arabic or Noto Sans JP. A free font that needs a download is only suggested by name; it is downloaded from the Brightdesk-Fonts catalogue only if the person chooses it.
 - `src/language-catalogue.json` lists 102 languages: the ones offered by [Microsoft 365 Apps](https://learn.microsoft.com/en-us/microsoft-365-apps/deploy/overview-deploying-languages-microsoft-365-apps) (all 95) and by [Google](https://support.google.com/accounts/answer/32047?hl=en) ([Docs](https://support.google.com/docs/answer/187189?hl=en)), plus Burmese and Khmer, which Brightdesk already had, with the writing systems a font needs for each. Menus are shown in 59 of them so far (56 translated, such as Portuguese (Portugal) using the Brazilian wording, and 3 kinds of English); the other 43 show English menus until their translations are added. The catalogue marks each translated menu as machine-made and not yet checked by a native speaker. `src/language-detection.js` makes the choices and is tested in `tests/language-detection.test.js` and, in the real window, `tests/language-detection.e2e.test.js`.
 - The ribbon always fits the window: when it is narrow, small buttons keep only their icons (their names stay as tips), then whole groups fold into one button that opens them.
+- The ribbon can be collapsed to its tabs and shown again, with the button at the end of the tab row, Ctrl+F1, or by double-clicking a tab. While collapsed, clicking a tab opens its commands over the page until one is used. The choice is remembered.
 - Records, and the names of tables, fields, queries, forms, reports and macros, stay as you typed them, even a field called "Description" or a record that says "Done".
 - Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
 - **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
@@ -121,6 +122,7 @@ The installer build compiles the pinned `vocal-fast-rs` CPU runtime and the matc
 - Use File for New, Info, Save, Print, Share, Export and Options.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
 - The Print page starts with the default printer of the computer and says when a printer is paused or offline. It leaves out colour or two-sided printing when the printer has said it cannot do them, takes margins of your own in centimetres, and opens the printer settings of the computer to add a printer. What comes out of the printer is the same paper as the preview.
+- Choose which fields belong on paper with **Fields to print** (Fields tab). The choice is kept with the table, and a search counts too.
 - Print a whole table, the records a search found, the record you worked in, or the details of every record. Wide tables start sideways. The preview can also fit its width. A printer that refuses jobs is named, nothing is said to be sent to it, and a job for a paused or offline printer is said to wait. The state under the printer's name follows the printer after each job, and a printer that is gone says "Not found".
 - **Link tables** so that each order belongs to a customer. Choose the record from a list, and choose what happens when it is deleted: do not allow it, empty the box, or delete the linked records too. Database Tools shows every table and link on a map that you can arrange.
 - **Queries** find the records you want. Choose fields from a table and the tables it is linked to, set rules, sort, work out a column such as `[Price] * [Amount]`, group with totals, show only the first few, or ask a question each time. Results are for reading; change records in the table or a form.
@@ -196,7 +198,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ## Run from source
 
-Use Node.js **26.14.0**.
+Use Node.js **26.15.1**.
 
     npm ci
     npm start
@@ -226,7 +228,7 @@ Brightdesk is independent and is not affiliated with Microsoft. It uses original
 
 ## CI and installer build cadence
 
-Pull requests and pushes to `main` run the product validation job. Markdown-only changes are excluded from this test workflow because they do not change executable product code; the README freshness check remains responsible for documentation changes.
+Pull requests and pushes to `main` run the product validation job. Markdown-only changes are excluded from this test workflow because they do not change executable product code; the README freshness check remains responsible for documentation changes. Every workflow checks out the code with `actions/checkout` 7.0.1, pinned to its full commit (`3d3c42e5aac5ba805825da76410c181273ba90b1`).
 
 A scheduled maintenance validation runs every **Thursday at 04:53 UTC**. The scheduled run performs product validation on Brightdesk's private macOS ARM64 runner, including release preflight and dependency audit; it does not create desktop installers.
 
@@ -236,7 +238,7 @@ The macOS installer is universal: it runs on Apple-chip and Intel Macs. After th
 
 ## Documentation freshness
 
-The root README is maintained alongside the product, not as an end-of-project task. Every pull request that changes application code, tests, UI, design assets, screenshots, icons, configuration, dependencies, packaging, or build/release workflows must also update this README in the same pull request. Keep feature status, screenshots and visual references, application icons, setup/build instructions, platform compatibility, and repository links aligned with the latest verified implementation. Describe planned or untested functionality as planned, never as completed. The **README freshness** GitHub Actions check requires a root `README.md` update whenever a pull request or direct push to `main` changes a non-Markdown file; a passing check confirms inclusion, while reviewers remain responsible for checking factual accuracy and current visuals.
+The root README is maintained alongside the product, not as an end-of-project task. Every pull request that changes application code, tests, UI, design assets, screenshots, icons, configuration, dependencies, packaging, or build/release workflows must also update this README in the same pull request. Keep feature status, screenshots and visual references, application icons, setup/build instructions, platform compatibility, and repository links aligned with the latest verified implementation. Describe planned or untested functionality as planned, never as completed. The **README freshness** GitHub Actions check requires a root `README.md` update whenever a pull request or direct push to `main` changes a non-Markdown file; a passing check confirms inclusion, while reviewers remain responsible for checking factual accuracy and current visuals. Dependabot pull requests that only change dependency and workflow files (`package.json`, `package-lock.json`, `Cargo.toml`, `Cargo.lock` and `.github/workflows`) are let through, because Dependabot cannot edit this README; anything else added to them still needs a README update.
 
 
 ## Customer network policy
@@ -274,11 +276,11 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 ## Current development runtime
 
-The Brightdesk Database development and release-check runtime is **Node.js 26.14.0 LTS**, aligned across package and lock metadata, setup scripts, and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
+The Brightdesk Database development and release-check runtime is **Node.js 26.15.1 LTS**, aligned across package and lock metadata, setup scripts, and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
 
 ## Current desktop runtime
 
-The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.14.0 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
+The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.15.1 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
 
 
 ## Imported Microsoft source code
@@ -300,7 +302,9 @@ The standalone installer uses the native identifiers expected by Brightdesk Suit
 
 `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary rather than `npx` through a shell, so installer builds on Windows also work from folders whose paths contain spaces or shell characters. `tests/build-app-invocation.test.js` covers this.
 
-The installer builder uses `tar` 8.1.6, the first version with fixes for the high-severity `tar` notices of December 2026. `tar` is a build tool only and is not part of the installed app.
+The installer builder uses `tar` 8.2.3, which fixes the high-severity `tar` notices of December 2026, including those published late in the month. `tar` is a build tool only and is not part of the installed app.
+
+Saving and exporting never write into the old file. `src/safe-save.js` writes a complete new file beside it, flushes it to the disk and only then gives it the old file's name, so a save that stops half-way leaves the last saved file whole.
 
 ## Offline acceptance
 
@@ -322,7 +326,7 @@ This test runs Database from source.
 - OF-003: a table is made from the Create tab, Item and Amount fields are added, and three records are added through New record; one amount is typed over in the datasheet; search leaves only the matching record; Sort by Amount puts the records in order; an SQL query with `WHERE Amount > 10 ORDER BY Amount DESC` shows only the two larger records, is kept with the database and renamed;
 - dictation: the bundled speech model starts, processes one second of generated sound and stops without any network request. Generated sound is expected to give no words, so speech recognition itself is not verified (the test computers have no microphone);
 - after a sudden stop and a restart, the table, the query (which still gives the same answer) and the imported table are all there, and search finds the records;
-- OF-004: the CSV text the Export CSV button writes holds every record, and brought back in through the steps of the "Bring in a file" window it becomes a new table with the same records. External Data > CSV, Excel or Access file brings a CSV file in through the system's Open window, External Data > Database file saves the whole database through the system's Save window, and on another customer's Database File > Open > This computer opens that file again with every table and record. The check answers those windows with files it chose, inside the program's main process (reached with `--inspect`), because an unattended test cannot click them; nothing in Database is changed for it. Writing a CSV file is still **not run**: Export CSV hands the file to the browser engine's own download window, which this method does not answer;
+- OF-004: the CSV text the Export CSV button writes holds every record, and brought back in through the steps of the "Bring in a file" window it becomes a new table with the same records. "OF-004 database file" then saves the whole database through External Data > Database file and opens the `.bddb` file again through File > Open > This computer, answering the system's Save and Open windows inside the program's main process (reached with `--inspect`, nothing in Database changed for the test) and checking the records on disk and on screen. "OF-004 CSV through the Open window" writes that CSV to a file on the computer and brings it in through External Data > CSV, Excel or Access file and the system's Open window, checking that a new table with all three records is made and kept. Bringing in Excel or Access files, and writing a CSV file, through their own windows are still **not run**;
 - OF-005: a saved database cut off part way is found damaged when the program opens, the damaged copy is kept unchanged, the records that are whole in it come back, and a new record then saves as a whole database. Chromium writes each saved value whole, so the cut-off save is put in place by the check rather than made by stopping a real write;
 - OF-007 and OF-008: an optional font download and the update check fail cleanly offline while a new record still saves; after reconnecting, nothing is repeated by itself and asking for new fonts works again without a restart;
 - OF-010: the marker words appear in no request, and only the update and Brightdesk-Fonts addresses are asked for;
@@ -376,3 +380,11 @@ Database can check for official Brightdesk updates when an internet connection i
 ## When the Mac checks run
 
 Windows and Linux checks run on every change to Brightdesk Database. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
+
+### Dependency security note
+
+The build-time `js-yaml` dependency is locked to patched version `4.3.3` to address GHSA-2xrw-5p2q-h55j. Electron Builder remains pinned at `26.18.1`. This is a dependency and lockfile security update only; it does not change the product UI, customer data formats or application workflows.
+
+### Database-file interrupted-write protection
+
+The desktop `.bddb` file writer uses the same flushed, atomic safe-save helper as the other Brightdesk file exports. Its installed-handler tests inject stops at file creation, partial write, flush and rename, then verify the previous database file remains byte-for-byte intact, no temporary file is left behind, and a subsequent save reopens correctly. Linked-file metadata uses the same local safe-save path. This is a reliability implementation and test change only; the `.bddb` format and customer workflow are unchanged.

@@ -327,6 +327,8 @@
   "A field that is worked out from the others": "เขตข้อมูลที่คำนวณจากเขตข้อมูลอื่น",
   "Calculated field": "เขตข้อมูลจากการคำนวณ",
   "All fields": "เขตข้อมูลทั้งหมด",
+  "Fields to print": "เขตข้อมูลที่จะพิมพ์",
+  "Print chosen fields": "พิมพ์เขตข้อมูลที่เลือก",
   "Delete table": "ลบตาราง",
   "Name of the field": "ชื่อของเขตข้อมูล",
   "Calculation": "การคำนวณ",
@@ -831,5 +833,7 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "เมนู การตรวจตัวสะกด การพิมพ์ด้วยเสียง และแบบอักษรสำหรับพิมพ์ จะตั้งตามภาษาและภูมิภาคของคอมพิวเตอร์เครื่องนี้ หากคุณเปลี่ยนรายการใด ระบบจะเก็บตัวเลือกของคุณไว้",
   "Menus are shown in English because there is no translation for {name} yet.": "เมนูแสดงเป็นภาษาอังกฤษเพราะยังไม่มีคำแปลสำหรับ{name}",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "การพิมพ์ด้วยเสียงเป็น{name}ยังใช้แบบออฟไลน์ไม่ได้ การพิมพ์ด้วยเสียงยังคงพิมพ์เป็นภาษาอังกฤษ",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "มีแบบอักษรฟรีสำหรับ{name}ในรายการแบบอักษร เช่น {name2} แบบอักษรจะดาวน์โหลดเมื่อคุณเลือกเท่านั้น"
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "มีแบบอักษรฟรีสำหรับ{name}ในรายการแบบอักษร เช่น {name2} แบบอักษรจะดาวน์โหลดเมื่อคุณเลือกเท่านั้น",
+  "Collapse the ribbon": "ยุบ Ribbon",
+  "Always show the ribbon": "แสดง Ribbon เสมอ"
 }
