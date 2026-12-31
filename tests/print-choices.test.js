@@ -65,3 +65,58 @@ test('all records, found records, one record and details are different papers', 
   every.choose('details');
   assert.deepEqual(texts(every.printed()), ['People', 'Ann', 'Record 2']);
 });
+
+test('chosen fields come first, follow a search, and never leave an empty paper', () => {
+  const people = printFields => ({ name: 'People', rows, printFields });
+  const with_ = (printFields, found = rows) =>
+    create({
+      make,
+      printTable,
+      current: () => people(printFields),
+      fields: () => [
+        { id: 'a', name: 'Name' },
+        { id: 'b', name: 'Born' }
+      ],
+      shown: () => found,
+      textOf: (field, record) => record.values[field.id],
+      last: () => null,
+      objectOpen: () => false,
+      drawObject: () => []
+    });
+  assert.deepEqual(ids(with_(['b'])), ['fields', 'all', 'details']);
+  const printing = with_(['b'], [rows[0]]);
+  printing.choose('fields');
+  assert.deepEqual(printing.printed().at(-1).headings, ['Born']);
+  assert.deepEqual(printing.printed().at(-1).rows, [['2026\u201112\u201124']]);
+  printing.choose('all');
+  assert.deepEqual(printing.printed().at(-1).headings, ['Name', 'Born']);
+  assert.equal(printing.printed().at(-1).rows.length, 2);
+  // Every field, no field, or a field that is gone: nothing was chosen.
+  for (const nothing of [undefined, [], ['a', 'b'], ['gone']]) assert.deepEqual(ids(with_(nothing)), ['all', 'details']);
+});
+
+test('the fields for paper are kept with the table, in saved files too', () => {
+  const service = require('../src/database-service.js');
+  const care = require('../src/database-care.js');
+  let db = service.createDatabase({ name: 'Shop' });
+  const { id } = db.tables[0];
+  for (const name of ['First', 'Second', 'Third']) db = service.addField(db, id, { name, type: 'text' });
+  const own = () => db.tables[0].fields.filter(field => !field.system).map(field => field.id);
+  const all = own();
+  db = service.setPrintFields(db, id, [all[2], all[0], 'unknown']);
+  assert.deepEqual(db.tables[0].printFields, [all[0], all[2]]);
+  assert.deepEqual(care.repair(JSON.parse(JSON.stringify(db))).database.tables[0].printFields, [all[0], all[2]]);
+  db = service.deleteField(db, id, all[0]);
+  assert.deepEqual(db.tables[0].printFields, [all[2]]);
+  db = service.deleteField(db, id, all[2]);
+  assert.equal(Object.hasOwn(db.tables[0], 'printFields'), false);
+  assert.equal(Object.hasOwn(service.setPrintFields(db, id, own()).tables[0], 'printFields'), false);
+});
+
+test('the words of the button and its window are known in every language', () => {
+  const folder = path.join(__dirname, '../src/window-words');
+  for (const file of fs.readdirSync(folder)) {
+    const words = JSON.parse(fs.readFileSync(path.join(folder, file), 'utf8'));
+    for (const english of ['Fields to print', 'Print', 'Save']) assert.ok(words[english], `${file}: ${english}`);
+  }
+});

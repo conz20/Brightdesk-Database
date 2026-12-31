@@ -3,7 +3,7 @@
 // The desktop side of Brightdesk Database: database files, the password, and the files of linked tables.
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { randomUUID } = require('node:crypto');
+const { writeFileSafely } = require('./safe-save');
 
 const LARGEST = 200 * 1024 * 1024;
 const KIND = 'bddb';
@@ -15,19 +15,12 @@ const TABLES = [
   }
 ];
 
-// The file is complete before it takes the place of an older one.
-async function writeWhole(file, text) {
-  const part = `${file}.${randomUUID()}.part`;
-  try {
-    await fs.writeFile(part, text, 'utf8');
-    await fs.rename(part, file);
-  } catch (error) {
-    await fs.rm(part, { force: true });
-    throw error;
-  }
+// Database files and linked-file lists use the shared flushed, atomic save path.
+async function writeWhole(file, text, io = fs) {
+  await writeFileSafely(file, text, io);
 }
 
-function connectDatabaseDesktop({ electron, isMain, getWindow, vault, readTable = file => require('./table-file').readTableFile(file) }) {
+function connectDatabaseDesktop({ electron, isMain, getWindow, vault, readTable = file => require('./table-file').readTableFile(file), io = fs }) {
   const { app, dialog, ipcMain } = electron;
   const handle = (name, action) =>
     ipcMain.handle(name, async (event, ...values) => {
@@ -48,7 +41,7 @@ function connectDatabaseDesktop({ electron, isMain, getWindow, vault, readTable 
     });
     if (canceled || !filePath) return { canceled: true };
     const file = filePath.toLowerCase().endsWith(`.${KIND}`) ? filePath : `${filePath}.${KIND}`;
-    await writeWhole(file, text);
+    await writeWhole(file, text, io);
     return { canceled: false, name: path.basename(file) };
   });
   handle('database:file:open', async () => {
@@ -103,7 +96,7 @@ function connectDatabaseDesktop({ electron, isMain, getWindow, vault, readTable 
     const file = path.resolve(filePaths[0]);
     const found = await readTable(file);
     const before = (await chosen()).filter(other => other !== file);
-    await writeWhole(list(), JSON.stringify({ files: [...before, file].slice(-200) }));
+    await writeWhole(list(), JSON.stringify({ files: [...before, file].slice(-200) }), io);
     return { path: file, ...found };
   });
   handle('database:link:read', async file => {

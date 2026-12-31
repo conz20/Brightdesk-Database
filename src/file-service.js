@@ -1,5 +1,6 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { writeFileSafely } = require('./safe-save');
 const { TextDecoder } = require('node:util');
 const appCatalog = require('./app-catalog');
 const rustEngine = require('./rust-engine');
@@ -184,7 +185,12 @@ function parseDelimitedJavaScript(text, delimiter) {
 }
 function parseDelimited(text, delimiter) {
   if (rustEngine.available && Buffer.byteLength(text, 'utf8') >= RUST_CSV_THRESHOLD_BYTES) {
-    return rustEngine.parseDelimited(text, delimiter);
+    try {
+      return rustEngine.parseDelimited(text, delimiter);
+    } catch (error) {
+      // JavaScript reads the same file, and reports the same limits in the same words.
+      console.warn('The Rust CSV import was not used.', error.message);
+    }
   }
   return parseDelimitedJavaScript(text, delimiter);
 }
@@ -286,7 +292,7 @@ async function exportOfficeFile(payload, filePath) {
   const ext = path.extname(filePath).toLowerCase();
   if (ext === '.bdesk') {
     const project = validateProject(payload.project);
-    await fs.writeFile(filePath, JSON.stringify(project, null, 2));
+    await writeFileSafely(filePath, JSON.stringify(project, null, 2));
     return;
   }
   if (kind === 'pages' && ext === '.docx') {
@@ -298,7 +304,7 @@ async function exportOfficeFile(payload, filePath) {
       children: [new TextRun({ text: block.text || '', bold: !!block.bold, italics: !!block.italic, underline: block.underline ? {} : undefined })]
     }));
     const doc = new Document({ sections: [{ children }] });
-    await fs.writeFile(filePath, await Packer.toBuffer(doc)); return;
+    await writeFileSafely(filePath, await Packer.toBuffer(doc)); return;
   }
   if (kind === 'sheets' && (ext === '.xlsx' || ext === '.xlsm')) {
     const ExcelJS = require('exceljs');
@@ -310,11 +316,11 @@ async function exportOfficeFile(payload, filePath) {
     }));
     sheet.views = [{ state: 'frozen', ySplit: 1, xSplit: 1 }];
     sheet.columns.forEach(col => { col.width = 16; });
-    await workbook.xlsx.writeFile(filePath); return;
+    await writeFileSafely(filePath, Buffer.from(await workbook.xlsx.writeBuffer())); return;
   }
   if (kind === 'sheets' && ext === '.csv') {
     const csv = (payload.rows || []).map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
-    await fs.writeFile(filePath, '\uFEFF' + csv, 'utf8'); return;
+    await writeFileSafely(filePath, '\uFEFF' + csv); return;
   }
   if (kind === 'slides' && ext === '.pptx') {
     const PptxGenJS = require('pptxgenjs');
@@ -324,10 +330,10 @@ async function exportOfficeFile(payload, filePath) {
       slide.addText(data.title || '', { x: 0.8, y: 1.1, w: 11, h: 1.2, fontFace: 'Aptos Display', fontSize: 30, bold: true, color: '38356F' });
       slide.addText(data.body || '', { x: 0.85, y: 2.65, w: 10.8, h: 3.7, fontFace: 'Aptos', fontSize: 20, color: '55566B', breakLine: false, valign: 'top' });
     }
-    await pptx.writeFile({ fileName: filePath }); return;
+    await writeFileSafely(filePath, await pptx.write({ outputType: 'nodebuffer' })); return;
   }
-  if (kind === 'pages' && ext === '.html') { await fs.writeFile(filePath, payload.html || '', 'utf8'); return; }
-  if (kind === 'notes' && (ext === '.md' || ext === '.txt')) { await fs.writeFile(filePath, payload.text || '', 'utf8'); return; }
+  if (kind === 'pages' && ext === '.html') { await writeFileSafely(filePath, payload.html || ''); return; }
+  if (kind === 'notes' && (ext === '.md' || ext === '.txt')) { await writeFileSafely(filePath, payload.text || ''); return; }
   throw new Error(`This export format is not available for ${kind}.`);
 }
 module.exports = {
