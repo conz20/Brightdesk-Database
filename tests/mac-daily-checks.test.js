@@ -34,7 +34,7 @@ for (const name of files) {
 
 test('the Intel Mac installer check runs whenever the Mac installer is built', () => {
   const workflow = read('product-installers.yml');
-  const intel = /^  intel-mac:\\n    name: .*\\n    if: (.*)\\n    needs: build$/m.exec(workflow);
+  const intel = /^  intel-mac:\n    name: .*\n    if: (.*)\n    needs: build$/m.exec(workflow);
   assert.ok(intel, 'the Intel Mac verification job remains present');
   assert.ok([
     "github.event_name != 'pull_request'",
