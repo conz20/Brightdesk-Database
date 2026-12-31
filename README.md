@@ -407,3 +407,7 @@ The build-time `js-yaml` dependency is locked to patched version `4.3.3` to addr
 ### Database-file interrupted-write protection
 
 The desktop `.bddb` file writer uses the same flushed, atomic safe-save helper as the other Brightdesk file exports. Its installed-handler tests inject stops at file creation, partial write, flush and rename, then verify the previous database file remains byte-for-byte intact, no temporary file is left behind, and a subsequent save reopens correctly. Linked-file metadata uses the same local safe-save path. This is a reliability implementation and test change only; the `.bddb` format and customer workflow are unchanged.
+
+## Ready to type in straight away
+
+Brightdesk Database shows your work before the computer has finished listing its fonts, which can take many seconds. What you type meanwhile stays when the fonts arrive. `tests/slow-start.e2e.test.js` covers it in the real product.
