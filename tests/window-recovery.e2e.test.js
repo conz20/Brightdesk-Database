@@ -54,6 +54,7 @@ test(
       "Brightdesk Database stopped and needs to restart",
     );
     assert.match(result.messages[0].detail, /^Work you have saved is safe\./);
-    assert.equal(result.foundAfter, 1);
+    assert.equal(result.savedAfter, true);
+  assert.equal(result.foundAfter, 1);
   },
 );

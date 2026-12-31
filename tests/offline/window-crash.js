@@ -51,7 +51,7 @@ async function crashAndReturn() {
     `
     for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight) { e.scrollTop = e.scrollHeight; e.dispatchEvent(new Event('scroll')); }
     const tick = document.querySelector('input[type=checkbox]'); if (tick && !tick.checked) tick.click();
-    await wait(300); document.getElementById('accept').click();`,
+    await wait(300); setTimeout(() => document.getElementById('accept').click(), 100);`,
   );
   const product = await until(
     () => showing("index.html"),
@@ -65,7 +65,15 @@ async function crashAndReturn() {
   product.webContents.forcefullyCrashRenderer();
   await until(() => result.messages.length, "the restart message");
   await until(() => showing("index.html"), "the window to start again");
-  result.foundAfter = await run(product, `${ready} ${steps.search(WORDS)}`);
+  result.savedAfter = await run(
+    product,
+    `return (localStorage.getItem('${steps.storageKey}') || '').includes('${WORDS}');`,
+  );
+  await run(product, ready);
+  for (let i = 0; i < 10 && !result.foundAfter; i += 1) {
+    result.foundAfter = await run(product, steps.search(WORDS));
+    if (!result.foundAfter) await sleep(1000);
+  }
 }
 
 app.whenReady().then(async () => {
