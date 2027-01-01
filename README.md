@@ -397,6 +397,8 @@ The word lists are the files Electron publishes with version 45.8.2 (`src/spelli
 
 The lists for French, Italian, Russian, Dutch, Swedish, Persian and Romanian are also the files Electron publishes. Those for German, Spanish, Turkish, Greek, Hebrew and Danish are made from the makers' own files with Chromium's converter, and so are those for Czech, Indonesian, Korean, Norwegian, Polish, Brazilian Portuguese, Slovak, Ukrainian and Vietnamese, from the packages of Ubuntu 24.04. `src/spelling/more-languages.json` has their SHA-256 and licences, `README-more-languages.txt` has the notes of their makers, and the source files are in Brightdesk-Localization. `src/more-spelling.js` puts a list where the checker looks when its language is chosen.
 
+Arabic, Hungarian and Filipino are checked by `src/own-spelling.js` on Windows and Linux, because the built-in checker has no good list for them. It runs Hunspell, the engine LibreOffice and Firefox use, in a thread of its own on this computer. `src/own-spelling/` has the engine, the lists and their licences, and each file's SHA-256 is checked before use. With these, 34 of the 60 languages have spelling.
+
 ### Installed damaged-database recovery check
 
 The installed-program check deliberately stops a saved database part way through its JSON text, confirms the untouched damaged copy is kept, and checks that complete records can still be opened. Before testing a new record after recovery, the check selects the exact recovered table through the visible table list and verifies that its editable field is active. This makes the recovery check deterministic on supported desktop platforms; it does not change customer data handling or the database format.
