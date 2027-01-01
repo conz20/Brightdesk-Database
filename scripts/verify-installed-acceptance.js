@@ -136,6 +136,37 @@ function restoreFileWindows(electron) {
   return true;
 }
 
+// Export CSV hands its file to the browser engine's own download step, which asks where to save it. This answers
+// that step inside the program's main process with the file this check chose, for every session a window uses, and
+// notes what Database offered to save and how the download ended.
+function answerDownloads(electron, file) {
+  const sessions = new Set([electron.session.defaultSession, ...electron.webContents.getAllWebContents().map(contents => contents.session)]);
+  const store = (globalThis.brightdeskTestDownloads ||= { listeners: [] });
+  store.asked = [];
+  for (const { session, listener } of store.listeners) session.removeListener('will-download', listener);
+  store.listeners = [];
+  for (const session of sessions) {
+    const listener = (event, item) => {
+      const note = { suggested: item.getFilename(), type: item.getMimeType(), answered: file, state: 'progressing' };
+      store.asked.push(note);
+      item.setSavePath(file);
+      item.once('done', (done, state) => { note.state = state; });
+    };
+    session.on('will-download', listener);
+    store.listeners.push({ session, listener });
+  }
+  return store.listeners.length;
+}
+
+// Puts the browser engine's own download step back.
+function restoreDownloads() {
+  const store = globalThis.brightdeskTestDownloads;
+  if (!store) return false;
+  for (const { session, listener } of store.listeners) session.removeListener('will-download', listener);
+  store.listeners = [];
+  return true;
+}
+
 // Runs one of the helpers above in the program's main process, with Electron as the main process sees it.
 const inMain = action => `value => (${action})(process.mainModule.require('electron'), value)`;
 
@@ -536,6 +567,40 @@ async function main() {
       }
     });
 
+    await cases.check('OF-004 CSV written', "Save a table as a CSV file through External Data > CSV file and the browser engine's own download step", async () => {
+      let main;
+      try {
+        main = await Page.open(page.mainPort, /./, 'node');
+      } catch (error) {
+        return { notRun: `The program's main process could not be reached with --inspect (${error.message}), so the download step could not be answered.` };
+      }
+      const file = path.join(work, `Exported ${M}`, `Prices ${M}.csv`);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const asked = internet.asked.length;
+      try {
+        const sessions = await main.run(inMain(answerDownloads), file);
+        if (!sessions) throw new Error('No session was found to answer the download step in.');
+        await page.click(words.table);
+        await openTab(page, 'External Data');
+        await page.click('CSV file');
+        const note = await until('the CSV download to finish', async () => {
+          const notes = await main.run('() => globalThis.brightdeskTestDownloads.asked');
+          return notes.length && notes[0].state !== 'progressing' && notes[0];
+        }, 30);
+        if (note.state !== 'completed') throw new Error(`The download ended as "${note.state}": ${JSON.stringify(note)}`);
+        const csv = fs.readFileSync(file, 'utf8');
+        const rows = readCsv(csv);
+        if (rows.length !== 4 || ![words.apple, words.pear, words.fig].every(word => csv.includes(word))) throw new Error(`The written CSV was ${csv.slice(0, 300)}`);
+        if (internet.asked.length !== asked) throw new Error(`Exporting asked the internet for: ${JSON.stringify(internet.asked.slice(asked))}`);
+        return `in the installed program, External Data > CSV file offered "${note.suggested}" (${note.type}) to the browser engine's download step; answered with "${path.basename(file)}", the download completed and the file on disk held a header and ${rows.length - 1} records, among them "${words.fig}", with nothing asked of the internet. The step was answered inside the program's main process, reached with --inspect, because an unattended test cannot click it.`;
+      } finally {
+        await main.run(inMain(restoreDownloads)).catch(() => {});
+        main.close();
+        await openTab(page, 'Home').catch(() => {});
+        await page.click(words.table).catch(() => {});
+      }
+    });
+
     await cases.check('OF-004 Excel and Access files', 'Bring in an Excel file and an Access file through External Data > CSV, Excel or Access file and the system\u2019s Open window, each as a new table with its records', async () => {
       let main;
       try {
@@ -762,7 +827,6 @@ async function main() {
 
     cases.record('OF-012', 'Not run', 'Brightdesk Database keeps one storage format (brightdesk-database-v1); there is no earlier format to move from, so there is no migration to test.');
     report.notRun = [
-      { id: 'OF-004 CSV written', reason: 'Export CSV hands the file to the browser engine\'s own download window, which is not answered here; CSV, Excel and Access files were brought in through the Open window ("OF-004 CSV through the Open window", "OF-004 Excel and Access files") and the whole database file was written and opened again ("OF-004 database file").' },
       { id: 'OF-005 torn write by the product itself', reason: 'Chromium writes each saved value whole; the cut-off save was put in place by the check. Database files (.bddb) are written to a .part file and renamed, but only after the system Save window.' },
       { id: 'OF-007 language-resource download', reason: 'Brightdesk Database offers no online language-resource download; its language packs are bundled.' },
       { id: 'OF-011 spelling', reason: 'No spelling dictionary comes with this build (Gap on Windows and Linux); macOS uses its own checker, which this check cannot read (Not run).' },
@@ -792,7 +856,7 @@ async function main() {
   console.log(`No offline acceptance case failed on ${label} (${report.platform}).${open.length ? ` Not passed and recorded as such: ${open.join(', ')}.` : ''}`);
 }
 
-module.exports = { findWords, readCsv, openProduct, answerFileWindows, restoreFileWindows };
+module.exports = { findWords, readCsv, openProduct, answerFileWindows, restoreFileWindows, answerDownloads, restoreDownloads };
 
 if (require.main === module)
   main().then(
