@@ -204,6 +204,64 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 
 If Database's own speech files cannot start, Brightdesk Voice takes over for English. It runs the Moonshine model in its own native host, which the installer carries in `native-host/dictation`, and hears the microphone itself, on this computer. `src/frame/speech-backup.js` decides when Voice may help: only for English, and not when the microphone is missing or not allowed. Copies without that folder, such as Intel Macs, keep Database's own dictation only. Voice dictation was checked in Brightdesk Voice's own CI on Linux, Windows x64 and Apple Silicon macOS with synthetic speech; it has not been tried inside an installed Database yet.
 
+## Keyboard shortcuts
+
+Press F1 (Fn+F1 on a Mac) to see this list while you work.
+
+| What it does | Mac | Windows | Linux |
+| --- | --- | --- | --- |
+| **Records** |  |  |  |
+| New record | Cmd++ or Cmd+Shift+= | Ctrl++ or Ctrl+Shift+= | Ctrl++ or Ctrl+Shift+= |
+| Delete this record | Cmd+- | Ctrl+- | Ctrl+- |
+| Today's date | Cmd+; | Ctrl+; | Ctrl+; |
+| The time now | Cmd+Shift+; | Ctrl+Shift+; | Ctrl+Shift+; |
+| Copy from the record above | Cmd+' | Ctrl+' | Ctrl+' |
+| Choose all the words in a box | Fn+F2 | F2 | F2 |
+| Next record | Down | Down | Down |
+| Previous record | Up | Up | Up |
+| First record | Cmd+Fn+Left or Cmd+Up | Ctrl+Home or Ctrl+Up | Ctrl+Home or Ctrl+Up |
+| Last record | Cmd+Fn+Right or Cmd+Down | Ctrl+End or Ctrl+Down | Ctrl+End or Ctrl+Down |
+| **Tables and fields** |  |  |  |
+| New table | Cmd+N | Ctrl+N | Ctrl+N |
+| New field | Cmd+Shift+N | Ctrl+Shift+N | Ctrl+Shift+N |
+| Design or records | Cmd+Option+D \* | Ctrl+Alt+D | Ctrl+Alt+D |
+| Totals | Cmd+Shift+T | Ctrl+Shift+T | Ctrl+Shift+T |
+| Change many records | Cmd+Shift+H | Ctrl+Shift+H | Ctrl+Shift+H |
+| **Queries, forms and reports** |  |  |  |
+| New query | Cmd+Option+Q | Ctrl+Alt+Q | Ctrl+Alt+Q |
+| New SQL query | Cmd+Option+S | Ctrl+Alt+S | Ctrl+Alt+S |
+| New macro | Cmd+Option+M | Ctrl+Alt+M | Ctrl+Alt+M |
+| New form | Cmd+Option+F | Ctrl+Alt+F | Ctrl+Alt+F |
+| New report | Cmd+Option+R | Ctrl+Alt+R | Ctrl+Alt+R |
+| Relationships | Cmd+Option+L | Ctrl+Alt+L | Ctrl+Alt+L |
+| Run the query again | Fn+F5 | F5 | F5 |
+| **Find and view** |  |  |  |
+| Find | Cmd+F | Ctrl+F | Ctrl+F |
+| Email as text | Cmd+Shift+E | Ctrl+Shift+E | Ctrl+Shift+E |
+| Show or hide the list of tables | Fn+F11 \* | F11 | F11 |
+| **Everywhere** |  |  |  |
+| Save | Cmd+S | Ctrl+S | Ctrl+S |
+| Open a file | Cmd+O | Ctrl+O | Ctrl+O |
+| Print | Cmd+P | Ctrl+P | Ctrl+P |
+| Undo | Cmd+Z | Ctrl+Z | Ctrl+Z |
+| Redo | Cmd+Y | Ctrl+Y | Ctrl+Y |
+| Cut | Cmd+X | Ctrl+X | Ctrl+X |
+| Copy | Cmd+C | Ctrl+C | Ctrl+C |
+| Paste | Cmd+V | Ctrl+V | Ctrl+V |
+| Search for a command | Option+Q | Alt+Q | Alt+Q |
+| Show or hide the ribbon | Cmd+Fn+F1 | Ctrl+F1 | Ctrl+F1 |
+| Move to the next part of the window | Fn+F6 | F6 | F6 |
+| Move to the previous part of the window | Shift+Fn+F6 | Shift+F6 | Shift+F6 |
+| Save as, or export | Fn+F12 | F12 | F12 |
+| Close the window | Cmd+W | Ctrl+W | Ctrl+W |
+| Start or stop dictation | Option+\` | Alt+\` | Alt+\` |
+| Show this list | Fn+F1 | F1 | F1 |
+| Open a tab | No shortcut | Alt and the letter of the tab | Alt and the letter of the tab |
+
+\* macOS normally uses these keys itself. To use them here, turn off the macOS one in System Settings > Keyboard > Keyboard Shortcuts.
+
+Some Linux desktops also keep a few Alt and Ctrl+Alt keys for themselves. You can change those in the settings of the desktop.
+
 ## Current first-use workflows
 
 - Create, rename and delete local tables.
