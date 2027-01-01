@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Das ergäbe mehr als 250.000 Zellen.",
   "This file has more than 256 sheets.": "Diese Datei hat mehr als 256 Blätter.",
   "This file could not be imported.": "Diese Datei konnte nicht importiert werden.",
-  "Always show the ribbon": "Menüband immer anzeigen"
+  "Always show the ribbon": "Menüband immer anzeigen",
+  "Smallest to largest": "Vom kleinsten zum größten",
+  "Largest to smallest": "Vom größten zum kleinsten",
+  "Oldest to newest": "Vom ältesten zum neuesten",
+  "Newest to oldest": "Vom neuesten zum ältesten",
+  "Remove sort": "Sortierung entfernen"
 }

@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Получится более 250 000 ячеек.",
   "This file has more than 256 sheets.": "В этом файле больше 256 листов.",
   "This file could not be imported.": "Не удалось импортировать этот файл.",
-  "Always show the ribbon": "Всегда показывать ленту"
+  "Always show the ribbon": "Всегда показывать ленту",
+  "Smallest to largest": "По возрастанию",
+  "Largest to smallest": "По убыванию",
+  "Oldest to newest": "От старых к новым",
+  "Newest to oldest": "От новых к старым",
+  "Remove sort": "Убрать сортировку"
 }

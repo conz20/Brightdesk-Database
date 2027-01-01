@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Lalampas ito sa 250,000 cell.",
   "This file has more than 256 sheets.": "Mahigit 256 ang sheet ng file na ito.",
   "This file could not be imported.": "Hindi na-import ang file na ito.",
-  "Always show the ribbon": "Palaging ipakita ang ribbon"
+  "Always show the ribbon": "Palaging ipakita ang ribbon",
+  "Smallest to largest": "Pinakamaliit hanggang pinakamalaki",
+  "Largest to smallest": "Pinakamalaki hanggang pinakamaliit",
+  "Oldest to newest": "Pinakaluma hanggang pinakabago",
+  "Newest to oldest": "Pinakabago hanggang pinakaluma",
+  "Remove sort": "Alisin ang pag-sort"
 }
