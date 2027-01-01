@@ -3,6 +3,7 @@
 // The desktop side of the shared Brightdesk window: its title bar, the question before closing, email and dictation.
 const path = require('node:path');
 const { guardUnsavedClose } = require('./unsaved-close-guard');
+const { recoverStoppedWindow, readWords } = require('./window-recovery');
 const { buildEmailLink } = require('./email-link');
 const { createPrintService } = require('../vendor/brightdesk-printing/desktop/print-service');
 const { createSpeechService } = require('./speech-service');
@@ -19,6 +20,8 @@ function createDesktopFrame({ electron, productName, accent }) {
   let guard = null;
   let closeReady = null;
   let quitting = false;
+  let unsavedChanges = false;
+  let windowLanguage = 'en-AU';
   let microphoneUntil = 0;
   let lastPdfPath = null;
 
@@ -49,7 +52,13 @@ function createDesktopFrame({ electron, productName, accent }) {
       return action(...values);
     });
 
-  handle('window:unsaved', unsaved => guard.setUnsaved(unsaved === true));
+  handle('window:unsaved', (unsaved, failed) => {
+    unsavedChanges = unsaved === true;
+    guard.setUnsaved(unsavedChanges, failed);
+  });
+  handle('window:language', code => {
+    windowLanguage = code;
+  });
   handle('window:close-ready', ready => closeReady?.(ready === true));
   handle('window:title-bar-dark', dark => {
     if (process.platform !== 'darwin')
@@ -144,6 +153,7 @@ function createDesktopFrame({ electron, productName, accent }) {
         productName,
         showMessageBox: options => dialog.showMessageBox(window, options),
         finish,
+        words: () => readWords(path.join(__dirname, '..', 'window-words'), windowLanguage),
         onCancelled: () => {
           quitting = false;
         },
@@ -151,7 +161,17 @@ function createDesktopFrame({ electron, productName, accent }) {
           if (quitting) app.quit();
         }
       });
-      window.webContents.on('render-process-gone', () => guard.setUnsaved(false));
+      recoverStoppedWindow({
+        window,
+        productName,
+        showMessageBox: options => dialog.showMessageBox(window, options),
+        hadUnsavedChanges: () => unsavedChanges,
+        words: () => readWords(path.join(__dirname, '..', 'window-words'), windowLanguage)
+      });
+      window.webContents.on('render-process-gone', () => {
+        unsavedChanges = false;
+        guard.setUnsaved(false);
+      });
       window.on('closed', () => {
         microphoneUntil = 0;
         speech.stop();

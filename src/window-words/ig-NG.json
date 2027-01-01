@@ -877,5 +877,15 @@
   "Find a shortcut": "Chọọ ụzọ mkpirikpi",
   "Open a tab": "Mepee taabụ",
   "The time now": "Oge ugbu a",
-  "New form": "Fọm ọhụrụ"
+  "New form": "Fọm ọhụrụ",
+  "{name} stopped and needs to restart": "{name} akwụsịla ma kwesị ịmalitegharị",
+  "{name} keeps stopping": "{name} na-akwụsị ugboro ugboro",
+  "Work you have saved is safe.": "Ọrụ ị chekwara dị nchebe.",
+  "Changes you had not saved may be lost.": "Mgbanwe ndị ị na-echekwabeghị nwere ike ịla n'iyi.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Ọ bụrụ na ọ kwụsị ọzọ, mechie {name}, malitegharịa kọmputa gị ma meghee ya ọzọ.",
+  "Restart": "Malitegharịa",
+  "Do you want to save your changes?": "Ị chọrọ ịchekwa mgbanwe gị?",
+  "Don't save": "Echekwala",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Nchekwa akpaaka agbanyụọla. Ọ bụrụ na ị chekwaghị, mgbanwe gị ndị kacha ọhụrụ ga-efu.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} enweghị ike ịchekwa mgbanwe gị ndị kacha ọhụrụ. Họrọ \"Chekwaa\" ka ị nwaa ọzọ. Ọ bụrụ na ị chekwaghị, ha ga-efu."
 }

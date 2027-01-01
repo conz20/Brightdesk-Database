@@ -877,5 +877,15 @@
   "Find a shortcut": "Nemo gajeriyar hanya",
   "Open a tab": "Buɗe shafin menu",
   "The time now": "Lokacin yanzu",
-  "New form": "Sabon fom"
+  "New form": "Sabon fom",
+  "{name} stopped and needs to restart": "{name} ya tsaya kuma yana buƙatar sake farawa",
+  "{name} keeps stopping": "{name} yana ta tsayawa",
+  "Work you have saved is safe.": "Aikin da ka ajiye yana nan lafiya.",
+  "Changes you had not saved may be lost.": "Canje-canjen da ba ka ajiye ba za su iya ɓacewa.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Idan ya sake tsayawa, rufe {name}, sake kunna kwamfutarka sannan ka sake buɗe shi.",
+  "Restart": "Sake farawa",
+  "Do you want to save your changes?": "Kana so ka ajiye canje-canjenka?",
+  "Don't save": "Kada a ajiye",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Adanawa ta atomatik a kashe yake. Idan ba ka ajiye ba, za ka rasa sabbin canje-canjenka.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} bai iya ajiye sabbin canje-canjenka ba. Zaɓi \"Ajiye\" don sake gwadawa. Idan ba ka ajiye ba, za su ɓace."
 }

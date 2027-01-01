@@ -877,5 +877,15 @@
   "Find a shortcut": "Etsi pikanäppäintä",
   "Open a tab": "Avaa välilehti",
   "The time now": "Nykyinen aika",
-  "New form": "Uusi lomake"
+  "New form": "Uusi lomake",
+  "{name} stopped and needs to restart": "{name} lakkasi toimimasta ja se on käynnistettävä uudelleen",
+  "{name} keeps stopping": "{name} lakkaa toimimasta toistuvasti",
+  "Work you have saved is safe.": "Tallentamasi työ on turvassa.",
+  "Changes you had not saved may be lost.": "Tallentamattomat muutokset voivat kadota.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Jos näin käy uudelleen, sulje {name}, käynnistä tietokone uudelleen ja avaa se sitten taas.",
+  "Restart": "Käynnistä uudelleen",
+  "Do you want to save your changes?": "Haluatko tallentaa muutokset?",
+  "Don't save": "Älä tallenna",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Automaattinen tallennus ei ole käytössä. Jos et tallenna, viimeisimmät muutoksesi menetetään.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} ei voinut tallentaa viimeisimpiä muutoksiasi. Yritä uudelleen valitsemalla ”Tallenna”. Jos et tallenna, ne menetetään."
 }

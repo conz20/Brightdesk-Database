@@ -877,5 +877,15 @@
   "Find a shortcut": "Tìm phím tắt",
   "Open a tab": "Mở tab",
   "The time now": "Giờ hiện tại",
-  "New form": "Biểu mẫu mới"
+  "New form": "Biểu mẫu mới",
+  "{name} stopped and needs to restart": "{name} đã dừng và cần khởi động lại",
+  "{name} keeps stopping": "{name} liên tục bị dừng",
+  "Work you have saved is safe.": "Công việc bạn đã lưu vẫn an toàn.",
+  "Changes you had not saved may be lost.": "Những thay đổi bạn chưa lưu có thể bị mất.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Nếu lại bị dừng, hãy đóng {name}, khởi động lại máy tính rồi mở lại.",
+  "Restart": "Khởi động lại",
+  "Do you want to save your changes?": "Bạn có muốn lưu các thay đổi không?",
+  "Don't save": "Không lưu",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Tự động lưu đang tắt. Nếu không lưu, những thay đổi mới nhất của bạn sẽ bị mất.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} không thể lưu những thay đổi mới nhất của bạn. Chọn \"Lưu\" để thử lại. Nếu không lưu, chúng sẽ bị mất."
 }

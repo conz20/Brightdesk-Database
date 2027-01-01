@@ -877,5 +877,15 @@
   "Find a shortcut": "Kısayol bul",
   "Open a tab": "Sekme aç",
   "The time now": "Şu anki saat",
-  "New form": "Yeni form"
+  "New form": "Yeni form",
+  "{name} stopped and needs to restart": "{name} durdu ve yeniden başlatılması gerekiyor",
+  "{name} keeps stopping": "{name} sürekli duruyor",
+  "Work you have saved is safe.": "Kaydettiğiniz çalışmalar güvende.",
+  "Changes you had not saved may be lost.": "Kaydetmediğiniz değişiklikler kaybolabilir.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Yeniden durursa {name} uygulamasını kapatın, bilgisayarınızı yeniden başlatın ve tekrar açın.",
+  "Restart": "Yeniden başlat",
+  "Do you want to save your changes?": "Değişikliklerinizi kaydetmek istiyor musunuz?",
+  "Don't save": "Kaydetme",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Otomatik kaydetme kapalı. Kaydetmezseniz son değişiklikleriniz kaybolur.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} son değişikliklerinizi kaydedemedi. Yeniden denemek için \"Kaydet\" seçeneğini belirleyin. Kaydetmezseniz kaybolurlar."
 }

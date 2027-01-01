@@ -877,5 +877,15 @@
   "Find a shortcut": "குறுக்குவழியைக் கண்டுபிடி",
   "Open a tab": "தாவலைத் திற",
   "The time now": "இப்போதைய நேரம்",
-  "New form": "புதிய படிவம்"
+  "New form": "புதிய படிவம்",
+  "{name} stopped and needs to restart": "{name} நின்றுவிட்டது, மீண்டும் தொடங்க வேண்டும்",
+  "{name} keeps stopping": "{name} திரும்பத் திரும்ப நின்றுவிடுகிறது",
+  "Work you have saved is safe.": "நீங்கள் சேமித்த வேலை பாதுகாப்பாக உள்ளது.",
+  "Changes you had not saved may be lost.": "நீங்கள் சேமிக்காத மாற்றங்கள் இழக்கப்படலாம்.",
+  "If it stops again, close {name}, restart your computer and open it again.": "இது மீண்டும் நின்றால், {name} ஐ மூடி, உங்கள் கணினியை மீண்டும் தொடங்கி, அதை மீண்டும் திறக்கவும்.",
+  "Restart": "மீண்டும் தொடங்கு",
+  "Do you want to save your changes?": "உங்கள் மாற்றங்களைச் சேமிக்க விரும்புகிறீர்களா?",
+  "Don't save": "சேமிக்க வேண்டாம்",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "தானியங்கு சேமிப்பு முடக்கப்பட்டுள்ளது. சேமிக்கவில்லை என்றால், உங்கள் சமீபத்திய மாற்றங்கள் இழக்கப்படும்.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} ஆல் உங்கள் சமீபத்திய மாற்றங்களைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்க “சேமி” என்பதைத் தேர்ந்தெடுக்கவும். சேமிக்கவில்லை என்றால், அவை இழக்கப்படும்."
 }
