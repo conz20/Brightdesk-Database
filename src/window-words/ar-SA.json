@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "سيُنشئ هذا أكثر من 250,000 خلية.",
   "This file has more than 256 sheets.": "يحتوي هذا الملف على أكثر من 256 ورقة.",
   "This file could not be imported.": "تعذر استيراد هذا الملف.",
-  "Always show the ribbon": "إظهار الشريط دائماً"
+  "Always show the ribbon": "إظهار الشريط دائماً",
+  "Smallest to largest": "من الأصغر إلى الأكبر",
+  "Largest to smallest": "من الأكبر إلى الأصغر",
+  "Oldest to newest": "من الأقدم إلى الأحدث",
+  "Newest to oldest": "من الأحدث إلى الأقدم",
+  "Remove sort": "إزالة الفرز"
 }

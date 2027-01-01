@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Det skulle bli fler än 250 000 celler.",
   "This file has more than 256 sheets.": "Filen har fler än 256 blad.",
   "This file could not be imported.": "Filen kunde inte importeras.",
-  "Always show the ribbon": "Visa alltid menyfliksområdet"
+  "Always show the ribbon": "Visa alltid menyfliksområdet",
+  "Smallest to largest": "Minsta till största",
+  "Largest to smallest": "Största till minsta",
+  "Oldest to newest": "Äldsta till nyaste",
+  "Newest to oldest": "Nyaste till äldsta",
+  "Remove sort": "Ta bort sortering"
 }

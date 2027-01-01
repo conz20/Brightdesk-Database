@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "셀이 250,000개를 넘게 됩니다.",
   "This file has more than 256 sheets.": "이 파일에는 시트가 256개보다 많습니다.",
   "This file could not be imported.": "이 파일을 가져올 수 없습니다.",
-  "Always show the ribbon": "항상 리본 표시"
+  "Always show the ribbon": "항상 리본 표시",
+  "Smallest to largest": "오름차순",
+  "Largest to smallest": "내림차순",
+  "Oldest to newest": "오래된 날짜순",
+  "Newest to oldest": "최근 날짜순",
+  "Remove sort": "정렬 제거"
 }
