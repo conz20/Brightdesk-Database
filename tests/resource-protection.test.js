@@ -43,7 +43,8 @@ test('fresh suite installs activate only implemented apps; standalone installs l
   assert.match(app, /installableCatalog\.map\(item => item\.id\)/);
   assert.match(app, /state\.setupComplete = state\.installedApps\.length > 0/);
   assert.match(app, /if \(launchAppId\) \{ state\.app = launchAppId; state\.view = 'workspace'; \}/);
-  assert.match(app, /launchAppId && app !== launchAppId/);
+  // There is no way to change to another product.
+  assert.doesNotMatch(app, /function setApp/);
 });
 
 test('Windows installer displays the Brightdesk licence and offers a normal setup flow', () => {

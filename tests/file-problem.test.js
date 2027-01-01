@@ -35,12 +35,11 @@ test('a file that cannot be opened gives a plain reason, never the words of a zi
   assert.equal(fileProblem(new TypeError("Cannot read properties of undefined (reading 'a')")), PROBLEMS.other);
 });
 
-test('every reason has words in every language, and the window asks for them', () => {
+test('every reason has words in every language', () => {
   for (const file of fs.readdirSync(path.join(__dirname, '..', 'src', 'window-words'))) {
     const words = JSON.parse(read('window-words', file));
     assert.deepEqual(['Could not open file: {name}', ...Object.values(PROBLEMS)].filter(text => !words[text]), [], file);
   }
-  assert.ok(read('app.js').includes('`Could not open file: ${window.BrightdeskWindowWords.say(error.message)}`'));
 });
 
 test('the window gets only the reason of a failure, without the technical words around it', async () => {

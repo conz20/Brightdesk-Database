@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What Linux software centres show about Brightdesk Database. Check changes with: appstreamcli validate -->
+<component type="desktop-application">
+  <id>org.brightdesk.database</id>
+  <name>Brightdesk Database</name>
+  <summary>Build and search databases offline</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="org.brightdesk">
+    <name>Brightdesk</name>
+  </developer>
+  <description>
+    <p>Brightdesk Database keeps tables, fields and records on your own computer. It works without the internet and without an account.</p>
+    <ul>
+      <li>Create tables, fields and records</li>
+      <li>Search, sort, filter and query your data</li>
+      <li>Dictate with speech recognition that stays on your computer</li>
+    </ul>
+    <p>Your files stay on your computer. There are no advertisements and nothing is recorded about how you use it.</p>
+  </description>
+  <launchable type="desktop-id">org.brightdesk.database.desktop</launchable>
+  <categories>
+    <category>Office</category>
+    <category>Database</category>
+  </categories>
+  <url type="homepage">https://github.com/conz20/Brightdesk-Database</url>
+  <url type="bugtracker">https://github.com/conz20/Brightdesk-Database/issues</url>
+  <url type="vcs-browser">https://github.com/conz20/Brightdesk-Database</url>
+  <branding>
+    <color type="primary" scheme_preference="light">#ac6fe2</color>
+    <color type="primary" scheme_preference="dark">#7433a8</color>
+  </branding>
+  <content_rating type="oars-1.1"/>
+</component>
