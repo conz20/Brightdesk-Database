@@ -45,16 +45,40 @@ The stylesheet is packaged with the desktop product and does not load from GitHu
 
 ## Languages
 
-The Database window, with its ribbon, menus, panes, pop-up windows, bottom bar and File area, can be shown in 59 languages: English (Australia), English for the United States, the United Kingdom, Canada, New Zealand, Ireland, South Africa and India (the same words, with each country's spelling, such as color and organize in American English), Amharic, Arabic, Bengali, Burmese, Chinese (Simplified and Traditional), Czech, Danish, Dutch, Filipino, Finnish, French, German, Greek, Gujarati, Hausa, Hebrew, Hindi, Hungarian, Igbo, Indonesian, Italian, Japanese, Kannada, Khmer, Korean, Malay, Malayalam, Marathi, Nepali, Norwegian (Bokmål), Persian, Polish, Portuguese (Brazil), Punjabi, Romanian, Russian, Sinhala, Slovak, Spanish, Swahili, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian, Urdu, Vietnamese, Yoruba and Zulu. Arabic, Hebrew, Persian and Urdu are shown right to left.
+The Database window, with its ribbon, menus, panes, pop-up windows, bottom bar and File area, can be shown in 60 languages. The nine kinds of English differ only in spelling. Arabic, Hebrew, Persian and Urdu are shown right to left.
+
+| No. | Language | No. | Language | No. | Language |
+| ---: | --- | ---: | --- | ---: | --- |
+| 1 | English (Australia) | 21 | French (France): Français (France) | 41 | Persian: فارسی |
+| 2 | English (United States) | 22 | German (Germany): Deutsch (Deutschland) | 42 | Polish: Polski |
+| 3 | English (United Kingdom) | 23 | Greek: Ελληνικά | 43 | Portuguese (Brazil): Português (Brasil) |
+| 4 | English (Canada) | 24 | Gujarati: ગુજરાતી | 44 | Punjabi: ਪੰਜਾਬੀ |
+| 5 | English (New Zealand) | 25 | Hausa | 45 | Romanian: Română |
+| 6 | English (Ireland) | 26 | Hebrew: עברית | 46 | Russian: Русский |
+| 7 | English (South Africa) | 27 | Hindi: हिन्दी | 47 | Sinhala: සිංහල |
+| 8 | English (India) | 28 | Hungarian: Magyar | 48 | Slovak: Slovenčina |
+| 9 | English (Singapore) | 29 | Igbo: Asụsụ Igbo | 49 | Spanish (Spain): Español (España) |
+| 10 | Amharic: አማርኛ | 30 | Indonesian: Bahasa Indonesia | 50 | Swahili: Kiswahili |
+| 11 | Arabic: العربية | 31 | Italian: Italiano | 51 | Swedish: Svenska |
+| 12 | Bengali: বাংলা | 32 | Japanese: 日本語 | 52 | Tamil: தமிழ் |
+| 13 | Burmese: မြန်မာ | 33 | Kannada: ಕನ್ನಡ | 53 | Telugu: తెలుగు |
+| 14 | Chinese (Simplified): 简体中文 | 34 | Khmer: ខ្មែរ | 54 | Thai: ไทย |
+| 15 | Chinese (Traditional): 繁體中文 | 35 | Korean: 한국어 | 55 | Turkish: Türkçe |
+| 16 | Czech: Čeština | 36 | Malay: Bahasa Melayu | 56 | Ukrainian: Українська |
+| 17 | Danish: Dansk | 37 | Malayalam: മലയാളം | 57 | Urdu: اردو |
+| 18 | Dutch: Nederlands | 38 | Marathi: मराठी | 58 | Vietnamese: Tiếng Việt |
+| 19 | Filipino | 39 | Nepali: नेपाली | 59 | Yoruba: Yorùbá |
+| 20 | Finnish: Suomi | 40 | Norwegian: Norsk bokmål | 60 | Zulu: isiZulu |
 
 - **Follows this computer the first time it opens.** Database reads the computer's own language and region (never the internet, an address or any online service) and sets four things: the menu language, the spelling language, the dictation language and a typing font for that language's writing system. Each can be changed under Help, Languages, and a choice the person makes is kept: detection never changes it again. **Use this computer's language** on the same page follows the computer once more. Somebody who already used Database before keeps their settings.
 - When the computer's language has no menus yet, the menus are in English and the language page says so. Spelling, dictation and the font are still set where this copy has them. Dictate in this product has offline speech files for 19 languages (English, Bahasa Indonesia, Bahasa Melayu, Deutsch, Español, Français, Italiano, Nederlands, Polski, Português, Svenska, Tiếng Việt, Türkçe, Русский, Українська, ไทย, 中文, 日本語, 한국어). For any other language, dictation types English and the language page says dictation in that language is not available offline yet.
 - The typing font is chosen only from fonts already on this computer, such as Noto Sans Thai, Noto Sans Arabic or Noto Sans JP. A free font that needs a download is only suggested by name; it is downloaded from the Brightdesk-Fonts catalogue only if the person chooses it.
-- `src/language-catalogue.json` lists 102 languages: the ones offered by [Microsoft 365 Apps](https://learn.microsoft.com/en-us/microsoft-365-apps/deploy/overview-deploying-languages-microsoft-365-apps) (all 95) and by [Google](https://support.google.com/accounts/answer/32047?hl=en) ([Docs](https://support.google.com/docs/answer/187189?hl=en)), plus Burmese and Khmer, which Brightdesk already had, with the writing systems a font needs for each. Menus are shown in 59 of them so far (56 translated, such as Portuguese (Portugal) using the Brazilian wording, and 3 kinds of English); the other 43 show English menus until their translations are added. The catalogue marks each translated menu as machine-made and not yet checked by a native speaker. `src/language-detection.js` makes the choices and is tested in `tests/language-detection.test.js` and, in the real window, `tests/language-detection.e2e.test.js`.
+- `src/language-catalogue.json` lists 108 languages: the ones offered by [Microsoft 365 Apps](https://learn.microsoft.com/en-us/microsoft-365-apps/deploy/overview-deploying-languages-microsoft-365-apps) (all 95) and by [Google](https://support.google.com/accounts/answer/32047?hl=en) ([Docs](https://support.google.com/docs/answer/187189?hl=en)), plus Amharic, Burmese, Khmer and seven more kinds of English, which Brightdesk added, with the writing systems a font needs for each. Menus are shown in 65 of them so far (56 translated, such as Portuguese (Portugal) using the Brazilian wording, and 9 kinds of English); the other 43 show English menus until their translations are added. The catalogue marks each translated menu as machine-made and not yet checked by a native speaker. `src/language-detection.js` makes the choices and is tested in `tests/language-detection.test.js` and, in the real window, `tests/language-detection.e2e.test.js`.
 - The ribbon always fits the window: when it is narrow, small buttons keep only their icons (their names stay as tips), then whole groups fold into one button that opens them.
 - The ribbon can be collapsed to its tabs and shown again, with the button at the end of the tab row, Ctrl+F1, or by double-clicking a tab. While collapsed, clicking a tab opens its commands over the page until one is used. The choice is remembered.
 - Records, and the names of tables, fields, queries, forms, reports and macros, stay as you typed them, even a field called "Description" or a record that says "Done".
 - Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
+- When a file cannot be opened, a plain reason is shown in the chosen language, such as that the file is damaged or incomplete.
 - **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
 - Messages are translated too: the notes at the bottom of the window, update messages and the questions and notes Database shows in a small window, such as "Delete this record?". A name inside a message, such as a table, a field or an error from the computer, stays as it was written.
 - Hover tips are translated too, including the longer button tips and the tips inside pop-up windows. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+F).
@@ -163,9 +187,11 @@ The installer build compiles the pinned `vocal-fast-rs` CPU runtime and the matc
 - **Open Access files** (External Data): bring in the tables of an .accdb or .mdb file, one or all at once, with the kind of each column. Forms, reports, links between tables, pictures and files inside it are not brought in, and the Access file is not changed.
 - **Change many records at once**: set one field to the same value, replace some words, or make it empty, in every record on show. If one record would break a rule, none is changed. Undo takes it back.
 - **Keyboard shortcuts** to move between records, copy from the record above, add today's date or the time, and make tables and fields, with the whole list under F1.
+- **Letters for every ribbon button** on Windows and Linux: press Alt to see a letter over each tab, then press the letters shown to use a button without the mouse. Esc goes back a step and Alt puts them away.
 - **More keyboard shortcuts**: Alt and a letter opens a tab, Ctrl+Up and Ctrl+Down for the first and last record and email the table, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Email your work as text, or save a PDF to attach. Database opens your own email program; you choose who it goes to and press Send.
 - Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux. The font boxes change with the rest of the window.
+- Right-click a record in the datasheet for Cut, Copy and Paste, sorting by that field (A to Z, Smallest to largest or Oldest to newest, the other way round, or Remove sort), New record and Delete record. Delete record asks first, as the row's own Delete does.
 - Right-click the bottom bar to choose what it shows. Tick or untick the number of records, Caps Lock, Num Lock and the view name. The choice is remembered on this device.
 - Switch to Design view on the Home tab to add fields, change their names, data types and descriptions, put them in order and set their properties. A change that does not suit the records already there is refused with a reason.
 - Choose Totals on the Home tab for a total row. Number fields can show a sum, average, count, minimum or maximum, and other fields can show a count.
@@ -341,7 +367,7 @@ This test runs Database from source.
 - OF-003: a table is made from the Create tab, Item and Amount fields are added, and three records are added through New record; one amount is typed over in the datasheet; search leaves only the matching record; Sort by Amount puts the records in order; an SQL query with `WHERE Amount > 10 ORDER BY Amount DESC` shows only the two larger records, is kept with the database and renamed;
 - dictation: the bundled speech model starts, processes one second of generated sound and stops without any network request. Generated sound is expected to give no words, so speech recognition itself is not verified (the test computers have no microphone);
 - after a sudden stop and a restart, the table, the query (which still gives the same answer) and the imported table are all there, and search finds the records;
-- OF-004: the CSV text the Export CSV button writes holds every record, and brought back in through the steps of the "Bring in a file" window it becomes a new table with the same records. "OF-004 database file" then saves the whole database through External Data > Database file and opens the `.bddb` file again through File > Open > This computer, answering the system's Save and Open windows inside the program's main process (reached with `--inspect`, nothing in Database changed for the test) and checking the records on disk and on screen. "OF-004 CSV through the Open window" writes that CSV to a file on the computer and brings it in through External Data > CSV, Excel or Access file and the system's Open window, checking that a new table with all three records is made and kept. Bringing in Excel or Access files, and writing a CSV file, through their own windows are still **not run**;
+- OF-004: the CSV text the Export CSV button writes holds every record, and brought back in through the steps of the "Bring in a file" window it becomes a new table with the same records. "OF-004 database file" then saves the whole database through External Data > Database file and opens the `.bddb` file again through File > Open > This computer, answering the system's Save and Open windows inside the program's main process (reached with `--inspect`, nothing in Database changed for the test) and checking the records on disk and on screen. "OF-004 CSV through the Open window" writes that CSV to a file on the computer and brings it in through External Data > CSV, Excel or Access file and the system's Open window, checking that a new table with all three records is made and kept. "OF-004 Excel and Access files" does the same with an Excel workbook and an Access file from the repository's test files. "OF-004 CSV written" saves the table through External Data > CSV file, answers the browser engine's own download step with a file the check chose, in the same main process, and reads that file back from disk to see the header and all three records;
 - OF-005: a saved database cut off part way is found damaged when the program opens, the damaged copy is kept unchanged, the records that are whole in it come back, and a new record then saves as a whole database. Chromium writes each saved value whole, so the cut-off save is put in place by the check rather than made by stopping a real write;
 - OF-007 and OF-008: an optional font download and the update check fail cleanly offline while a new record still saves; after reconnecting, nothing is repeated by itself and asking for new fonts works again without a restart;
 - OF-010: the marker words appear in no request, and only the update and Brightdesk-Fonts addresses are asked for;
@@ -366,9 +392,11 @@ The `.gitignore` file keeps the locally installed `node_modules/` folder out of 
 
 On Windows and Linux, Electron's built-in spell checker used to download dictionaries from a Google server when the program opened. `src/spellcheck-network.js` stops that. English word lists (Australia, Canada, United Kingdom and United States) come with Brightdesk Database in `src/spelling/` instead, and `src/bundled-spelling.js` puts them where the checker looks. Spelling follows the English of the computer. Windows uses its own list where it has one. macOS uses its own spell checker.
 
-Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. Linux does not check other languages. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
+Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. There are also lists for French, German, Spanish, Italian, Russian, Turkish, Dutch, Swedish, Greek, Persian, Hebrew, Romanian and Danish. Windows checks other languages where it has them. Linux does not. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
 
-The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
+The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). The English ones are made from SCOWL. Their licences are beside them.
+
+The lists for French, Italian, Russian, Dutch, Swedish, Persian and Romanian are also the files Electron publishes. Those for German, Spanish, Turkish, Greek, Hebrew and Danish are made from the makers' own files with Chromium's converter. `src/spelling/more-languages.json` has their SHA-256 and licences, `README-more-languages.txt` has the notes of their makers, and the source files are in Brightdesk-Localization. `src/more-spelling.js` puts a list where the checker looks when its language is chosen.
 
 ### Installed damaged-database recovery check
 
@@ -390,7 +418,7 @@ The `.dmg` opens a window in the colours of the Brightdesk Database icon, with t
 
 ### Installer icon
 
-The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `src/branding/icons/database.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer. The small Brightdesk logo, `src/branding/mark.svg`, matches the new Brightdesk Office Suite icon: the same four panels on a deep ink tile.
+The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `src/branding/icons/database.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer. The small Brightdesk logo, `src/branding/mark.svg`, matches the new Brightdesk Office Suite icon: the same four panels on a deep ink tile. The 16 and 32 pixel Mac icons are stored in macOS's classic colour and mask form, because macOS can misread PNG pictures at those sizes. `tests/installer-icon.test.js` checks this, and the daily Mac job asks macOS itself to open every size.
 
 ### Recent work
 
@@ -402,9 +430,13 @@ Opening the program while it is already open now shows the open window. Two copi
 
 Database can check for official Brightdesk updates when an internet connection is available. A detected update is **not** downloaded or installed automatically. Choose **Download update** to start the download, then choose **Restart to install** when you are ready. Update checks and downloads are optional and do not gate normal local work in Database.
 
+## While the window opens
+
+Nothing is drawn until the Brightdesk Database window has started. Before this, the page the window is built from showed for a moment each time the window opened.
+
 ## When the Mac checks run
 
-Windows and Linux checks run on every change to Brightdesk Database. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
+The tests run on every change to Brightdesk Database, on Linux and, for the window and font tests, on Windows too. The Windows and Linux installers and voice parts are built once a day, early in the morning Sydney time, and in runs started by hand. A release always builds its own installers first, and checks them and their voice parts. Building them on every change held all work up for hours, so a fault in an installer can take up to a day to show. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
 
 ### Dependency security note
 
@@ -413,3 +445,7 @@ The build-time `js-yaml` dependency is locked to patched version `4.3.3` to addr
 ### Database-file interrupted-write protection
 
 The desktop `.bddb` file writer uses the same flushed, atomic safe-save helper as the other Brightdesk file exports. Its installed-handler tests inject stops at file creation, partial write, flush and rename, then verify the previous database file remains byte-for-byte intact, no temporary file is left behind, and a subsequent save reopens correctly. Linked-file metadata uses the same local safe-save path. This is a reliability implementation and test change only; the `.bddb` format and customer workflow are unchanged.
+
+## Ready to type in straight away
+
+Brightdesk Database shows your work before the computer has finished listing its fonts, which can take many seconds. What you type meanwhile stays when the fonts arrive. `tests/slow-start.e2e.test.js` covers it in the real product.

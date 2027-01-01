@@ -21,6 +21,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = require('./file-service');
+const { openWithReason } = require('./file-problem');
 const { writeFileSafely } = require('./safe-save');
 const { BUILTIN_LANGUAGES, validateLanguagePack, validateWindowWords, getBuiltinLanguage } = require('./language-service');
 const { readComputerLanguages, languageCatalogue } = require('./computer-language');
@@ -220,7 +221,7 @@ ipcMain.handle('languages:set-proofing', async (event, code) => {
   const pack = packs.find(item => item.code === code || (item.proofingCode && item.proofingCode === code));
   if (!pack) throw new Error('Install this language pack before selecting it for proofing.');
   if (process.platform === 'darwin') return { ok: true, usesNativeMacSpellChecker: true, supported: true };
-  const language = chooseSpellingLanguage({ session: mainWindow.webContents.session, proofingCode: pack.proofingCode || pack.code, computerLanguages: app.getPreferredSystemLanguages() });
+  const language = chooseSpellingLanguage({ userData: app.getPath('userData'), session: mainWindow.webContents.session, proofingCode: pack.proofingCode || pack.code, computerLanguages: app.getPreferredSystemLanguages() });
   if (!language) return { ok: false, supported: false, available: [...SPELLING_LANGUAGES] };
   return { ok: true, supported: true, code: language };
 });
@@ -300,7 +301,7 @@ ipcMain.handle('file:open', async event => {
     filters: [{ name: 'Office files', extensions: ['docx','xlsx','xlsm','csv','tsv','pptx','txt','md','html','bdesk'] }, { name: 'All files', extensions: ['*'] }]
   });
   if (result.canceled || !result.filePaths[0]) return null;
-  return openOfficeFile(result.filePaths[0]);
+  return openWithReason(openOfficeFile, result.filePaths[0]);
 });
 ipcMain.handle('file:read-table', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
@@ -337,7 +338,7 @@ ipcMain.handle('project:open', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const result = await dialog.showOpenDialog(mainWindow, { properties: ['openFile'], filters: [{ name: 'Brightdesk project', extensions: ['bdesk'] }] });
   if (result.canceled || !result.filePaths[0]) return null;
-  return openOfficeFile(result.filePaths[0]);
+  return openWithReason(openOfficeFile, result.filePaths[0]);
 });
 ipcMain.handle('file:pdf', async (event, payload) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');

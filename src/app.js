@@ -733,7 +733,7 @@ async function useSpellingLanguage(code) {
     localStorage.setItem('brightdesk-selected-dictionary', code);
   }
 }
-async function followComputerLanguage({ again = false } = {}) {
+async function followComputerLanguage({ again = false, fonts = true } = {}) {
   if (launchAppId !== 'database') return;
   const detection = languageDetection();
   if (again) { detection.followComputerAgain(localStorage); localStorage.removeItem(DICTATION_LANGUAGE_KEY); localStorage.removeItem(TYPING_FONT_KEY); state.typingFont = ''; }
@@ -757,6 +757,8 @@ async function followComputerLanguage({ again = false } = {}) {
   const textLanguage = changes.spelling || (!chosen.spelling && !result.menu.fallback ? result.menu.code : null);
   if (textLanguage) await useSpellingLanguage(textLanguage);
   if (changes.dictation) localStorage.setItem(DICTATION_LANGUAGE_KEY, changes.dictation);
+  // Before the fonts are listed there is no font to choose yet. The next call finishes the job.
+  if (!fonts) return;
   if (changes.font) changeTypingFont(changes.font, false);
   detection.markDetected(localStorage, result);
 }
@@ -1085,7 +1087,7 @@ function importProject(data){
   state.app=kind; state.ribbonTab='home';
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-async function openFile(){try{const data=await window.brightdesk.openFile();if(!data)return;importProject(data);persist();render();setStatus('File opened');}catch(error){alert(`Could not open file: ${error.message}`);}}
+async function openFile(){try{const data=await window.brightdesk.openFile();if(!data)return;importProject(data);persist();render();setStatus('File opened');}catch(error){alert(`Could not open file: ${window.BrightdeskWindowWords.say(error.message)}`);}}
 async function saveProject(){try{const result=await window.brightdesk.saveProject({title:$('doc-title').value,docs:state.docs});if(!result?.canceled)setStatus('Project saved');}catch(error){alert(`Could not save project: ${error.message}`);}}
 function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();}
 
@@ -1196,8 +1198,13 @@ $('platform').textContent=`Brightdesk desktop · ${window.brightdesk.platform}`;
   } catch (error) { console.warn('The desktop version could not be read.', error); }
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
+  try { await followComputerLanguage({ fonts: false }); } catch (error) { console.warn('The language of this computer could not be used.', error); }
+  // Draw the work before waiting for the fonts. Listing them can take many seconds, and until the work is drawn
+  // there is nothing to type in.
+  render();
   state.fontFamilies = await readFontFamilies();
   applyTypingFont();
   try { await followComputerLanguage(); } catch (error) { console.warn('The language of this computer could not be used.', error); }
-  render();
+  // The work is already on screen, and drawing it again would interrupt someone who is typing.
+  if (state.view !== 'workspace') render();
 })();

@@ -116,6 +116,8 @@ const vm = require("node:vm");
 const {
   answerFileWindows,
   restoreFileWindows,
+  answerDownloads,
+  restoreDownloads,
 } = require("../scripts/verify-installed-acceptance.js");
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -242,5 +244,66 @@ test("the installed check saves and opens the database file, and lists only the 
   assert.doesNotMatch(check, /id: 'OF-004 file read and written'/);
   assert.match(check, /cases\.check\('OF-004 CSV through the Open window'/);
   assert.doesNotMatch(check, /id: 'OF-004 CSV, Excel and Access files'/);
-  assert.match(check, /id: 'OF-004 Excel and Access files, CSV written'/);
+  assert.match(check, /cases\.check\('OF-004 Excel and Access files'/);
+  assert.match(check, /cases\.check\('OF-004 CSV written'/);
+  assert.doesNotMatch(check, /id: 'OF-004 CSV written'/);
+  assert.doesNotMatch(check, /id: 'OF-004 Excel and Access files, CSV written'/);
+});
+
+// Export CSV saves through the browser engine's download step. The check answers that step in the main process
+// with the helpers below, sent there as text, so they must work on their own in a fresh context.
+const { EventEmitter } = require("node:events");
+function freshMainWithDownloads() {
+  const defaultSession = new EventEmitter();
+  const windowSession = new EventEmitter();
+  const electron = {
+    session: { defaultSession },
+    webContents: {
+      getAllWebContents: () => [{ session: windowSession }, { session: defaultSession }],
+    },
+  };
+  const context = vm.createContext({});
+  const run = (helper, value) => vm.runInContext(`(${helper})`, context)(electron, value);
+  const download = (session, name) => {
+    const item = new EventEmitter();
+    item.getFilename = () => name;
+    item.getMimeType = () => "text/csv";
+    item.setSavePath = (file) => {
+      item.savedTo = file;
+    };
+    session.emit("will-download", {}, item);
+    return item;
+  };
+  return {
+    defaultSession,
+    windowSession,
+    run,
+    download,
+    asked: () => plain(vm.runInContext("globalThis.brightdeskTestDownloads.asked", context)),
+  };
+}
+
+test("the download step is answered with the chosen file in every session, and how it ended is noted", () => {
+  const main = freshMainWithDownloads();
+  assert.equal(main.run(answerDownloads, "/work/Prices.csv"), 2);
+  const item = main.download(main.windowSession, "prices.csv");
+  assert.equal(item.savedTo, "/work/Prices.csv");
+  assert.deepEqual(main.asked(), [
+    { suggested: "prices.csv", type: "text/csv", answered: "/work/Prices.csv", state: "progressing" },
+  ]);
+  item.emit("done", {}, "completed");
+  assert.equal(main.asked()[0].state, "completed");
+});
+
+test("answering the download step again does not answer it twice, and restoring removes the answer", () => {
+  const main = freshMainWithDownloads();
+  main.run(answerDownloads, "/work/First.csv");
+  main.run(answerDownloads, "/work/Second.csv");
+  assert.equal(main.windowSession.listenerCount("will-download"), 1);
+  assert.equal(main.defaultSession.listenerCount("will-download"), 1);
+  assert.equal(main.download(main.defaultSession, "a.csv").savedTo, "/work/Second.csv");
+  assert.equal(main.run(restoreDownloads), true);
+  assert.equal(main.windowSession.listenerCount("will-download"), 0);
+  assert.equal(main.defaultSession.listenerCount("will-download"), 0);
+  assert.equal(main.download(main.windowSession, "b.csv").savedTo, undefined);
 });
