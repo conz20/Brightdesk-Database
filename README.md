@@ -152,6 +152,7 @@ The installer build compiles the pinned `vocal-fast-rs` CPU runtime and the matc
 
 - Work in the Database window: Home, Create, External Data, Table Fields, View and Help tabs, the list of tables, a datasheet you can type in, and a side pane for new records and fields.
 - Rename a table from a proper question box.
+- **Settings in one place**: **File, Options** shows every setting as groups of pages with a picture, and **Search settings** finds any of them by its name in your language or in English.
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
 - Undo and Redo take back any change, one step at a time.
 - Dictate in 19 languages into any text box, and choose the language in the dictation bar. Speech becomes text on this computer, with no internet, and no sound is kept. Accuracy differs between languages. If unclear sound makes the speech files repeat themselves, the repeat is typed once.
