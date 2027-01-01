@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "આનાથી 2,50,000 કરતાં વધુ કોષો થઈ જશે.",
   "This file has more than 256 sheets.": "આ ફાઇલમાં 256 કરતાં વધુ શીટ છે.",
   "This file could not be imported.": "આ ફાઇલ આયાત થઈ શકી નહીં.",
-  "Always show the ribbon": "હંમેશા રિબન બતાવો"
+  "Always show the ribbon": "હંમેશા રિબન બતાવો",
+  "Smallest to largest": "નાનાથી મોટું",
+  "Largest to smallest": "મોટાથી નાનું",
+  "Oldest to newest": "જૂનાથી નવું",
+  "Newest to oldest": "નવાથી જૂનું",
+  "Remove sort": "સૉર્ટ દૂર કરો"
 }
