@@ -1100,4 +1100,8 @@ if (launchAppId === 'database') window.BrightdeskProductWindow.start();
   try { await followComputerLanguage(); } catch (error) { console.warn('The language of this computer could not be used.', error); }
   // The work is already on screen, and drawing it again would interrupt someone who is typing.
   if (state.view !== 'workspace') render();
+  if (launchAppId === 'database') {
+    window.brightdesk.onFileWaiting(() => void window.BrightdeskFrame.openWaitingFile());
+    await window.BrightdeskFrame.openWaitingFile();
+  }
 })();

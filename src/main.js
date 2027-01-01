@@ -9,12 +9,14 @@ const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
 const { getUpdaterPreferences } = require('./update-policy');
 const { keepRecentWork, openOnlyOnce } = require('./recent-work');
+const { connectWaitingFile, createWaitingFile } = require('./open-from-computer');
 
 blockSpellCheckDownloads(app);
 if (process.platform !== 'darwin') placeDictionaries(app.getPath('userData'));
 keepSavedWorkOnDisk(app);
 const packageConfig = require('../package.json');
-openOnlyOnce(app, BrowserWindow);
+const waitingFile = createWaitingFile();
+openOnlyOnce(app, BrowserWindow, waitingFile);
 keepRecentWork(app, ipcMain, packageConfig.brightdeskAppId);
 const { APP_SLUGS } = require('./standalone-downloads');
 const path = require('node:path');
@@ -66,7 +68,8 @@ function createWindow() {
   mainWindow.on('focus', () => { if (autoUpdater) checkForUpdates({ quiet: true }); });
 }
 function senderIsMain(event) { return mainWindow && event.sender === mainWindow.webContents; }
-connectDatabaseDesktop({ electron, isMain: senderIsMain, getWindow: () => mainWindow, vault: createDatabaseVault() });
+const { openDatabaseFile } = connectDatabaseDesktop({ electron, isMain: senderIsMain, getWindow: () => mainWindow, vault: createDatabaseVault() });
+connectWaitingFile({ ipcMain, isMain: senderIsMain, waitingFile, open: openDatabaseFile });
 
 function termsFilePath() { return path.join(app.getAppPath(), 'TERMS_AND_CONDITIONS.txt'); }
 async function readTerms() { return fs.readFile(termsFilePath(), 'utf8'); }
