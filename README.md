@@ -124,6 +124,10 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Updates and removal:** The approved product version and feature scope must remain aligned across all operating systems. Update packages must come from the same tested release. Native installation and removal controls can differ by operating system, but the expected outcome is consistent: remove the product without silently deleting local project data. Do not claim update, upgrade or uninstall verification for an operating system until its native workflow has passed.
 
+### Words in every language
+
+The messages about saving, the keyboard shortcuts and dictation are shown in every menu language. They were written by an AI assistant and have not been checked by native speakers. `tests/shared-phrases.test.js` checks that no language lacks one.
+
 ### Readable text
 
 The hint in an empty box can be read in light and dark mode (a contrast of at least 4.5 to 1). `tests/readable-text.test.js` checks this.
@@ -187,6 +191,7 @@ The installer build compiles the pinned `vocal-fast-rs` CPU runtime and the matc
 - **Open Access files** (External Data): bring in the tables of an .accdb or .mdb file, one or all at once, with the kind of each column. Forms, reports, links between tables, pictures and files inside it are not brought in, and the Access file is not changed.
 - **Change many records at once**: set one field to the same value, replace some words, or make it empty, in every record on show. If one record would break a rule, none is changed. Undo takes it back.
 - **Keyboard shortcuts** to move between records, copy from the record above, add today's date or the time, and make tables and fields, with the whole list under F1.
+- **Letters for every ribbon button** on Windows and Linux: press Alt to see a letter over each tab, then press the letters shown to use a button without the mouse. Esc goes back a step and Alt puts them away.
 - **More keyboard shortcuts**: Alt and a letter opens a tab, Ctrl+Up and Ctrl+Down for the first and last record and email the table, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Email your work as text, or save a PDF to attach. Database opens your own email program; you choose who it goes to and press Send.
 - Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux. The font boxes change with the rest of the window.
@@ -202,6 +207,64 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 `src/frame/` holds the window shared by the Brightdesk products, and `src/database-window.js` holds the parts that belong to Database. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, a Thai Zipformer model for Thai, and the multilingual Whisper base model for 17 other languages, which `scripts/prepare-speech-model.js` fetches and checks when Database is packaged; Database itself never downloads them. On the three real Thai recordings supplied with the Thai model, it got 14% of characters wrong and Whisper base got 78% wrong. That is a small test, and those recordings may favour the Thai model. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
 
 If Database's own speech files cannot start, Brightdesk Voice takes over for English. It runs the Moonshine model in its own native host, which the installer carries in `native-host/dictation`, and hears the microphone itself, on this computer. `src/frame/speech-backup.js` decides when Voice may help: only for English, and not when the microphone is missing or not allowed. Copies without that folder, such as Intel Macs, keep Database's own dictation only. Voice dictation was checked in Brightdesk Voice's own CI on Linux, Windows x64 and Apple Silicon macOS with synthetic speech; it has not been tried inside an installed Database yet.
+
+## Keyboard shortcuts
+
+Press F1 (Fn+F1 on a Mac) to see this list while you work.
+
+| What it does | Mac | Windows | Linux |
+| --- | --- | --- | --- |
+| **Records** |  |  |  |
+| New record | Cmd++ or Cmd+Shift+= | Ctrl++ or Ctrl+Shift+= | Ctrl++ or Ctrl+Shift+= |
+| Delete this record | Cmd+- | Ctrl+- | Ctrl+- |
+| Today's date | Cmd+; | Ctrl+; | Ctrl+; |
+| The time now | Cmd+Shift+; | Ctrl+Shift+; | Ctrl+Shift+; |
+| Copy from the record above | Cmd+' | Ctrl+' | Ctrl+' |
+| Choose all the words in a box | Fn+F2 | F2 | F2 |
+| Next record | Down | Down | Down |
+| Previous record | Up | Up | Up |
+| First record | Cmd+Fn+Left or Cmd+Up | Ctrl+Home or Ctrl+Up | Ctrl+Home or Ctrl+Up |
+| Last record | Cmd+Fn+Right or Cmd+Down | Ctrl+End or Ctrl+Down | Ctrl+End or Ctrl+Down |
+| **Tables and fields** |  |  |  |
+| New table | Cmd+N | Ctrl+N | Ctrl+N |
+| New field | Cmd+Shift+N | Ctrl+Shift+N | Ctrl+Shift+N |
+| Design or records | Cmd+Option+D \* | Ctrl+Alt+D | Ctrl+Alt+D |
+| Totals | Cmd+Shift+T | Ctrl+Shift+T | Ctrl+Shift+T |
+| Change many records | Cmd+Shift+H | Ctrl+Shift+H | Ctrl+Shift+H |
+| **Queries, forms and reports** |  |  |  |
+| New query | Cmd+Option+Q | Ctrl+Alt+Q | Ctrl+Alt+Q |
+| New SQL query | Cmd+Option+S | Ctrl+Alt+S | Ctrl+Alt+S |
+| New macro | Cmd+Option+M | Ctrl+Alt+M | Ctrl+Alt+M |
+| New form | Cmd+Option+F | Ctrl+Alt+F | Ctrl+Alt+F |
+| New report | Cmd+Option+R | Ctrl+Alt+R | Ctrl+Alt+R |
+| Relationships | Cmd+Option+L | Ctrl+Alt+L | Ctrl+Alt+L |
+| Run the query again | Fn+F5 | F5 | F5 |
+| **Find and view** |  |  |  |
+| Find | Cmd+F | Ctrl+F | Ctrl+F |
+| Email as text | Cmd+Shift+E | Ctrl+Shift+E | Ctrl+Shift+E |
+| Show or hide the list of tables | Fn+F11 \* | F11 | F11 |
+| **Everywhere** |  |  |  |
+| Save | Cmd+S | Ctrl+S | Ctrl+S |
+| Open a file | Cmd+O | Ctrl+O | Ctrl+O |
+| Print | Cmd+P | Ctrl+P | Ctrl+P |
+| Undo | Cmd+Z | Ctrl+Z | Ctrl+Z |
+| Redo | Cmd+Y | Ctrl+Y | Ctrl+Y |
+| Cut | Cmd+X | Ctrl+X | Ctrl+X |
+| Copy | Cmd+C | Ctrl+C | Ctrl+C |
+| Paste | Cmd+V | Ctrl+V | Ctrl+V |
+| Search for a command | Option+Q | Alt+Q | Alt+Q |
+| Show or hide the ribbon | Cmd+Fn+F1 | Ctrl+F1 | Ctrl+F1 |
+| Move to the next part of the window | Fn+F6 | F6 | F6 |
+| Move to the previous part of the window | Shift+Fn+F6 | Shift+F6 | Shift+F6 |
+| Save as, or export | Fn+F12 | F12 | F12 |
+| Close the window | Cmd+W | Ctrl+W | Ctrl+W |
+| Start or stop dictation | Option+\` | Alt+\` | Alt+\` |
+| Show this list | Fn+F1 | F1 | F1 |
+| Open a tab | No shortcut | Alt and the letter of the tab | Alt and the letter of the tab |
+
+\* macOS normally uses these keys itself. To use them here, turn off the macOS one in System Settings > Keyboard > Keyboard Shortcuts.
+
+Some Linux desktops also keep a few Alt and Ctrl+Alt keys for themselves. You can change those in the settings of the desktop.
 
 ## Current first-use workflows
 
@@ -226,15 +289,11 @@ Installers are built and verified by this repository's release workflow. Publish
 
 The complete ten-product desktop suite remains available from [Brightdesk-suite](https://github.com/conz20/Brightdesk-suite).
 
-### Opening Brightdesk Database on a Mac for the first time
+### Brightdesk Database on a Mac
 
-The Mac installers are not yet signed by Apple, so the first time you open Brightdesk Database, macOS stops it and says it cannot check it for harmful software. Brightdesk works the same once it is open, including dictation. To open it the first time:
+The Mac installers are offered to customers once Apple has approved them and one has opened with no warning on a real Mac. Nobody is asked to change a security setting. macOS asks once for the microphone the first time you dictate. The last screen of the Mac installer appears in the language your Mac uses; any language Brightdesk Database does not offer shows English.
 
-1. Open **System Settings** and click **Privacy & Security**.
-2. Scroll down to **Security**, find the message about Brightdesk Database and click **Open Anyway**.
-3. Click **Open Anyway** again and enter your Mac password.
-
-After that, Brightdesk Database opens normally every time. macOS asks once for the microphone the first time you dictate. Since macOS Sequoia, Control-clicking the product and choosing Open no longer gets past this check, so use the steps above. The same steps appear on the last screen of the Mac installer, in the language your Mac uses: each of the display languages Brightdesk Database offers has its own translation, and any other language shows English.
+A check for updates sends nothing about you, your work or your computer: `tests/update-privacy.test.js` checks this.
 
 ## Run from source
 
@@ -366,7 +425,7 @@ This test runs Database from source.
 - OF-003: a table is made from the Create tab, Item and Amount fields are added, and three records are added through New record; one amount is typed over in the datasheet; search leaves only the matching record; Sort by Amount puts the records in order; an SQL query with `WHERE Amount > 10 ORDER BY Amount DESC` shows only the two larger records, is kept with the database and renamed;
 - dictation: the bundled speech model starts, processes one second of generated sound and stops without any network request. Generated sound is expected to give no words, so speech recognition itself is not verified (the test computers have no microphone);
 - after a sudden stop and a restart, the table, the query (which still gives the same answer) and the imported table are all there, and search finds the records;
-- OF-004: the CSV text the Export CSV button writes holds every record, and brought back in through the steps of the "Bring in a file" window it becomes a new table with the same records. "OF-004 database file" then saves the whole database through External Data > Database file and opens the `.bddb` file again through File > Open > This computer, answering the system's Save and Open windows inside the program's main process (reached with `--inspect`, nothing in Database changed for the test) and checking the records on disk and on screen. "OF-004 CSV through the Open window" writes that CSV to a file on the computer and brings it in through External Data > CSV, Excel or Access file and the system's Open window, checking that a new table with all three records is made and kept. "OF-004 Excel and Access files" does the same with an Excel workbook and an Access file from the repository's test files. Writing a CSV file through its own window is still **not run**;
+- OF-004: the CSV text the Export CSV button writes holds every record, and brought back in through the steps of the "Bring in a file" window it becomes a new table with the same records. "OF-004 database file" then saves the whole database through External Data > Database file and opens the `.bddb` file again through File > Open > This computer, answering the system's Save and Open windows inside the program's main process (reached with `--inspect`, nothing in Database changed for the test) and checking the records on disk and on screen. "OF-004 CSV through the Open window" writes that CSV to a file on the computer and brings it in through External Data > CSV, Excel or Access file and the system's Open window, checking that a new table with all three records is made and kept. "OF-004 Excel and Access files" does the same with an Excel workbook and an Access file from the repository's test files. "OF-004 CSV written" saves the table through External Data > CSV file, answers the browser engine's own download step with a file the check chose, in the same main process, and reads that file back from disk to see the header and all three records;
 - OF-005: a saved database cut off part way is found damaged when the program opens, the damaged copy is kept unchanged, the records that are whole in it come back, and a new record then saves as a whole database. Chromium writes each saved value whole, so the cut-off save is put in place by the check rather than made by stopping a real write;
 - OF-007 and OF-008: an optional font download and the update check fail cleanly offline while a new record still saves; after reconnecting, nothing is repeated by itself and asking for new fonts works again without a restart;
 - OF-010: the marker words appear in no request, and only the update and Brightdesk-Fonts addresses are asked for;
@@ -409,6 +468,12 @@ The installed-program check deliberately stops a saved database part way through
 
 The program used to refuse to start when the language file on the computer differed from its own, which every update with new wording would have caused. `src/language-pack-store.js` now replaces that file with the copy inside the program. A changed file is never used.
 
+### Mac install window and Linux software centres
+
+The `.dmg` opens a window in the colours of the Brightdesk Database icon. `scripts/make-mac-window.js` draws only the background, from `installer/mac-window/layout.js`; the icon in the window is the product's own. The window still needs to be looked at on a real Mac.
+
+`installer/linux/org.brightdesk.database.metainfo.xml` is what Linux software centres show about Brightdesk Database. The `.deb` puts it in place. Screenshots and the release date are added when the first version is published.
+
 ### Installer icon
 
 The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `src/branding/icons/database.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer. The small Brightdesk logo, `src/branding/mark.svg`, matches the new Brightdesk Office Suite icon: the same four panels on a deep ink tile. The 16 and 32 pixel Mac icons are stored in macOS's classic colour and mask form, because macOS can misread PNG pictures at those sizes. `tests/installer-icon.test.js` checks this, and the daily Mac job asks macOS itself to open every size.
@@ -422,6 +487,10 @@ Opening the program while it is already open now shows the open window. Two copi
 ## Customer-controlled updates
 
 Database can check for official Brightdesk updates when an internet connection is available. A detected update is **not** downloaded or installed automatically. Choose **Download update** to start the download, then choose **Restart to install** when you are ready. Update checks and downloads are optional and do not gate normal local work in Database.
+
+## The former Suite
+
+Brightdesk Database is a product of its own. The former Suite's welcome page, product list and product centre have been removed. If saved settings cannot be read, Database still opens.
 
 ## While the window opens
 
