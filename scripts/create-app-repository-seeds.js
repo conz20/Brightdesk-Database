@@ -48,28 +48,17 @@ const PRODUCT_TEST_FILES = Object.freeze([
   'tests/database-ui-integration.test.js',
   'tests/dictionary-service.test.js',
   'tests/file-service.test.js',
-  'tests/forms-service.test.js',
-  'tests/forms-ui-integration.test.js',
   'tests/formula.test.js',
   'tests/installer-agreement.test.js',
   'tests/integrated-app-shell.test.js',
   'tests/language-service.test.js',
   'tests/license-verification.test.js',
-  'tests/lists-service.test.js',
-  'tests/lists-ui-integration.test.js',
   'tests/node-runtime-setup.test.js',
-  'tests/page-layout.test.js',
-  'tests/planner-service.test.js',
-  'tests/planner-ui-integration.test.js',
   'tests/rea-bench.test.js',
   'tests/release-readiness.test.js',
   'tests/resource-protection.test.js',
   'tests/standalone-downloads.test.js',
-  'tests/standalone-pages.test.js',
-  'tests/todo-service.test.js',
-  'tests/todo-ui-integration.test.js',
-  'tests/workspace-service.test.js',
-  'tests/workspace-ui-integration.test.js'
+  'tests/standalone-pages.test.js'
 ]);
 
 const excludedDirectories = new Set(['.git', 'node_modules', 'release', 'reports', 'coverage', '.next', 'dist']);

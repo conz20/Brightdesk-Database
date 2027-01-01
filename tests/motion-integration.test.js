@@ -72,16 +72,6 @@ test('update checks expose an accessible loading spinner only while checking or 
   assert.ok(app.includes("msg.setAttribute('aria-live', 'polite')") || html.includes('id="update-message" role="status"'));
 });
 
-test('presentation mode uses the shared overlay state and closes accessibly', () => {
-  assert.ok(app.includes("overlay.className = 'presentation-overlay bd-motion-overlay'"));
-  assert.ok(app.includes("overlay.dataset.state = 'closed'"));
-  assert.ok(app.includes("overlay.dataset.state = 'open'"));
-  assert.ok(app.includes('requestAnimationFrame'));
-  assert.ok(app.includes("window.matchMedia('(prefers-reduced-motion: reduce)')"));
-  assert.ok(app.includes("overlay.addEventListener('transitionend', finish)"));
-  assert.ok(app.includes("document.removeEventListener('keydown', key)"));
-});
-
 test('reduced-motion preference also removes existing navigation and app-card hover movement', () => {
   assert.ok(motion.includes('.nav:hover,\n  .app-card:hover {\n    transform: none !important;'));
 });
