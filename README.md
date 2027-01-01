@@ -124,6 +124,10 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Updates and removal:** The approved product version and feature scope must remain aligned across all operating systems. Update packages must come from the same tested release. Native installation and removal controls can differ by operating system, but the expected outcome is consistent: remove the product without silently deleting local project data. Do not claim update, upgrade or uninstall verification for an operating system until its native workflow has passed.
 
+### Tabs in a narrow window
+
+Tab names are longer in many languages. In a narrow window the tabs sit closer together and a name may use two lines, so every tab stays in view. `tests/tabs-stay-in-view.test.js` checks this.
+
 ### Readable text
 
 The hint in an empty box can be read in light and dark mode (a contrast of at least 4.5 to 1). `tests/readable-text.test.js` checks this.
