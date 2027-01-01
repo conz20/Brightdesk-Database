@@ -858,5 +858,9 @@
   "Work you have saved is safe.": "আপনার সংরক্ষিত কাজ নিরাপদ আছে।",
   "Changes you had not saved may be lost.": "যেসব পরিবর্তন সংরক্ষণ করেননি, সেগুলো হারিয়ে যেতে পারে।",
   "If it stops again, close {name}, restart your computer and open it again.": "আবার বন্ধ হলে {name} বন্ধ করুন, কম্পিউটার আবার চালু করুন এবং এটি আবার খুলুন।",
-  "Restart": "আবার চালু করুন"
+  "Restart": "আবার চালু করুন",
+  "Do you want to save your changes?": "আপনি কি আপনার পরিবর্তনগুলো সংরক্ষণ করতে চান?",
+  "Don't save": "সংরক্ষণ করবেন না",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "অটোসেভ বন্ধ আছে। সংরক্ষণ না করলে আপনার সর্বশেষ পরিবর্তনগুলো হারিয়ে যাবে।",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} আপনার সর্বশেষ পরিবর্তনগুলো সংরক্ষণ করতে পারেনি। আবার চেষ্টা করতে “সংরক্ষণ করুন” বেছে নিন। সংরক্ষণ না করলে সেগুলো হারিয়ে যাবে।"
 }

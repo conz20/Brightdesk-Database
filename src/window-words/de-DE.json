@@ -858,5 +858,9 @@
   "Work you have saved is safe.": "Ihre gespeicherte Arbeit ist sicher.",
   "Changes you had not saved may be lost.": "Nicht gespeicherte Änderungen können verloren gehen.",
   "If it stops again, close {name}, restart your computer and open it again.": "Falls dies erneut geschieht, schließen Sie {name}, starten Sie den Computer neu und öffnen Sie es wieder.",
-  "Restart": "Neu starten"
+  "Restart": "Neu starten",
+  "Do you want to save your changes?": "Möchten Sie Ihre Änderungen speichern?",
+  "Don't save": "Nicht speichern",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Automatisch speichern ist ausgeschaltet. Wenn Sie nicht speichern, gehen Ihre letzten Änderungen verloren.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} konnte Ihre letzten Änderungen nicht speichern. Wählen Sie „Speichern“, um es erneut zu versuchen. Wenn Sie nicht speichern, gehen sie verloren."
 }

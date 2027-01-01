@@ -412,7 +412,7 @@ If the Database window stops working, `src/frame/window-recovery.js` says so and
 
 `tests/window-recovery.e2e.test.js` stops the real window by force and looks for the record afterwards. It runs with the offline acceptance tests.
 
-When a save fails, closing the window says so and keeps it open until the work is saved or the person chooses otherwise.
+When a save fails, closing the window says so and keeps it open until the work is saved or the person chooses otherwise. The question is in the language chosen for the menus.
 
 ### Language files after an update
 

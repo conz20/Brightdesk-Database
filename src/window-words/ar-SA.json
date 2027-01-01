@@ -858,5 +858,9 @@
   "Work you have saved is safe.": "عملك المحفوظ في أمان.",
   "Changes you had not saved may be lost.": "قد تُفقد التغييرات التي لم تحفظها.",
   "If it stops again, close {name}, restart your computer and open it again.": "إذا توقف مرة أخرى، فأغلق {name} وأعد تشغيل الكمبيوتر ثم افتحه من جديد.",
-  "Restart": "إعادة التشغيل"
+  "Restart": "إعادة التشغيل",
+  "Do you want to save your changes?": "هل تريد حفظ التغييرات؟",
+  "Don't save": "عدم الحفظ",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "حفظ تلقائي متوقف. إذا لم تحفظ، فستفقد أحدث التغييرات.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "تعذّر على {name} حفظ أحدث التغييرات. اختر «حفظ» للمحاولة مرة أخرى. إذا لم تحفظ، فستُفقد."
 }
