@@ -421,6 +421,10 @@ Opening the program while it is already open now shows the open window. Two copi
 
 Database can check for official Brightdesk updates when an internet connection is available. A detected update is **not** downloaded or installed automatically. Choose **Download update** to start the download, then choose **Restart to install** when you are ready. Update checks and downloads are optional and do not gate normal local work in Database.
 
+## While the window opens
+
+Nothing is drawn until the Brightdesk Database window has started. Before this, the page the window is built from showed for a moment each time the window opened.
+
 ## When the Mac checks run
 
 The tests run on every change to Brightdesk Database, on Linux and, for the window and font tests, on Windows too. The Windows and Linux installers and voice parts are built once a day, early in the morning Sydney time, and in runs started by hand. A release always builds its own installers first, and checks them and their voice parts. Building them on every change held all work up for hours, so a fault in an installer can take up to a day to show. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
