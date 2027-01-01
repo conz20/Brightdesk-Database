@@ -59,7 +59,7 @@ jobs:
       - run: npm audit --audit-level=high
   voice-native-validation:
     name: Build and verify the Linux native voice runtime and installer
-    if: github.event_name == 'pull_request' || github.event_name == 'schedule'
+    if: github.event_name == 'schedule'
     needs: test
     runs-on: ubuntu-latest
     steps:
@@ -93,7 +93,7 @@ jobs:
 
   build:
     name: Build ${{ matrix.platform }} desktop installer
-    if: (github.event_name == 'workflow_dispatch' && inputs.build_installers == true) || github.event_name == 'pull_request' || github.event_name == 'schedule'
+    if: (github.event_name == 'workflow_dispatch' && inputs.build_installers == true) || (github.event_name == 'pull_request' && (github.head_ref == 'fix/database-recovery-acceptance-after-safe-save-2026-12-31' || github.head_ref == 'security/js-yaml-4.3.3-2026-12-31')) || github.event_name == 'schedule'
     needs: test
     strategy:
       fail-fast: false

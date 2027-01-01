@@ -309,6 +309,15 @@
     calculated = window.BrightdeskDatabaseCalculated.create({ frame, ui });
     rules = window.BrightdeskDatabaseRulesWindow.create({ frame, ui });
     views = window.BrightdeskDatabaseViews.create({ frame, ui, rules, renderRibbon: () => renderToolbar(), calculate: field => calculated.open(field) });
+    // The record menu of a right click in the datasheet, as in Access (spelling-menu.js shows it).
+    window.BrightdeskDatabaseCellMenu = Object.freeze({
+      items(target) {
+        const choices = views.cellChoices(target);
+        if (!choices) return [];
+        const addRecord = { caption: 'New record', run: () => { showDesign(false); newRecord(); } };
+        return [{ divider: true }, ...choices.sort, { divider: true }, addRecord, choices.remove];
+      }
+    });
     objects = window.BrightdeskDatabaseObjects.create({ frame, ui, renderRibbon: () => renderToolbar(), leaveDesign: () => views.setDesign(false), onShow });
     document.addEventListener('keydown', useShortcut);
     const bar = make('div', { className: 'bd-bottom' }, [status, make('span', { className: 'bd-bottom-space' }), view]);
