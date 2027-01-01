@@ -12,7 +12,7 @@ const read = file => fs.readFileSync(path.join(root, 'src', file), 'utf8');
 test('official update checks never download or install without customer consent', () => {
   assert.deepEqual(getUpdaterPreferences(), {
     autoDownload: false,
-    autoInstallOnAppQuit: false
+    autoInstallOnAppQuit: false, requestHeaders: { 'x-user-staging-id': 'none' }
   });
 });
 
