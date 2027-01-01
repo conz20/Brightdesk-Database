@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Tästä tulisi yli 250 000 solua.",
   "This file has more than 256 sheets.": "Tässä tiedostossa on yli 256 taulukkoa.",
   "This file could not be imported.": "Tätä tiedostoa ei voitu tuoda.",
-  "Always show the ribbon": "Näytä valintanauha aina"
+  "Always show the ribbon": "Näytä valintanauha aina",
+  "Smallest to largest": "Pienimmästä suurimpaan",
+  "Largest to smallest": "Suurimmasta pienimpään",
+  "Oldest to newest": "Vanhimmasta uusimpaan",
+  "Newest to oldest": "Uusimmasta vanhimpaan",
+  "Remove sort": "Poista lajittelu"
 }

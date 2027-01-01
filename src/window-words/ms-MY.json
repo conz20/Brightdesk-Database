@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Ini akan menghasilkan lebih daripada 250,000 sel.",
   "This file has more than 256 sheets.": "Fail ini mempunyai lebih daripada 256 helaian.",
   "This file could not be imported.": "Fail ini tidak dapat diimport.",
-  "Always show the ribbon": "Sentiasa tunjukkan reben"
+  "Always show the ribbon": "Sentiasa tunjukkan reben",
+  "Smallest to largest": "Terkecil ke terbesar",
+  "Largest to smallest": "Terbesar ke terkecil",
+  "Oldest to newest": "Terlama ke terbaharu",
+  "Newest to oldest": "Terbaharu ke terlama",
+  "Remove sort": "Alih keluar isihan"
 }

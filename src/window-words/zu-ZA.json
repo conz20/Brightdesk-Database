@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Lokhu kungenza amaseli angaphezu kuka-250,000.",
   "This file has more than 256 sheets.": "Leli fayela linamashidi angaphezu kuka-256.",
   "This file could not be imported.": "Leli fayela alikwazanga ukungeniswa.",
-  "Always show the ribbon": "Bonisa iribhoni njalo"
+  "Always show the ribbon": "Bonisa iribhoni njalo",
+  "Smallest to largest": "Okuncane kuya kokukhulu",
+  "Largest to smallest": "Okukhulu kuya kokuncane",
+  "Oldest to newest": "Okudala kuya kokusha",
+  "Newest to oldest": "Okusha kuya kokudala",
+  "Remove sort": "Susa ukuhlela"
 }

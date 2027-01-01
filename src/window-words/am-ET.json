@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "ይህ ከ250,000 በላይ ሕዋሶችን ይሠራል።",
   "This file has more than 256 sheets.": "ይህ ፋይል ከ256 በላይ ሉሆች አሉት።",
   "This file could not be imported.": "ይህን ፋይል ማስመጣት አልተቻለም።",
-  "Always show the ribbon": "ሪባኑን ሁልጊዜ አሳይ"
+  "Always show the ribbon": "ሪባኑን ሁልጊዜ አሳይ",
+  "Smallest to largest": "ከትንሹ ወደ ትልቁ",
+  "Largest to smallest": "ከትልቁ ወደ ትንሹ",
+  "Oldest to newest": "ከጥንቱ ወደ አዲሱ",
+  "Newest to oldest": "ከአዲሱ ወደ ጥንቱ",
+  "Remove sort": "ድርደራን አስወግድ"
 }

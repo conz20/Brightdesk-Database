@@ -137,12 +137,16 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
         .current()
         .fields.some(field => field.total);
 
-    function openColumnMenu(button, field) {
-      const words = {
+    // The two sort choices of a field, in the words its kind of value needs.
+    const sortWords = field =>
+      ({
         number: ['Smallest to largest', 'Largest to smallest'],
         currency: ['Smallest to largest', 'Largest to smallest'],
         date: ['Oldest to newest', 'Newest to oldest']
-      }[field.type] || ['A to Z', 'Z to A'];
+      })[field.type] || ['A to Z', 'Z to A'];
+
+    function openColumnMenu(button, field) {
+      const words = sortWords(field);
       frame.menu(button, field.name, [
         { caption: words[0], pick: () => ui().sort(field.id, 'asc') },
         { caption: words[1], pick: () => ui().sort(field.id, 'desc') },
@@ -433,6 +437,22 @@ html.bd-database .database-properties p { margin: 0; font-size: 12.5px; }
         renderRibbon();
       },
       deleteRecord: () => rowsNow()[place]?.querySelector('.database-remove')?.click(),
+      // A cell of the datasheet: its field's sort choices and its record's Delete, or null elsewhere.
+      cellChoices(target) {
+        const cell = design ? null : target?.closest?.('.database-data-grid tbody td');
+        const field = cell && ui().current().fields[cell.cellIndex];
+        const remove = cell?.parentElement.querySelector('.database-remove');
+        if (!field || !remove) return null;
+        const words = sortWords(field);
+        return {
+          sort: [
+            { caption: words[0], run: () => ui().sort(field.id, 'asc') },
+            { caption: words[1], run: () => ui().sort(field.id, 'desc') },
+            { caption: 'Remove sort', run: () => ui().sort('', 'asc') }
+          ],
+          remove: { caption: 'Delete record', run: () => remove.click() }
+        };
+      },
       arrange() {
         document.querySelector('.database-design')?.remove();
         wrap.hidden = design;

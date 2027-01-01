@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "దీని వల్ల 2,50,000 కంటే ఎక్కువ సెల్‌లు అవుతాయి.",
   "This file has more than 256 sheets.": "ఈ ఫైల్‌లో 256 కంటే ఎక్కువ షీట్‌లు ఉన్నాయి.",
   "This file could not be imported.": "ఈ ఫైల్‌ను దిగుమతి చేయడం సాధ్యం కాలేదు.",
-  "Always show the ribbon": "రిబ్బన్‌ను ఎల్లప్పుడూ చూపించండి"
+  "Always show the ribbon": "రిబ్బన్‌ను ఎల్లప్పుడూ చూపించండి",
+  "Smallest to largest": "చిన్నది నుండి పెద్దది",
+  "Largest to smallest": "పెద్దది నుండి చిన్నది",
+  "Oldest to newest": "పాతది నుండి కొత్తది",
+  "Newest to oldest": "కొత్తది నుండి పాతది",
+  "Remove sort": "క్రమబద్ధీకరణను తీసివేయి"
 }
