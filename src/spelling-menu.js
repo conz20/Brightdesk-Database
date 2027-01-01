@@ -54,6 +54,14 @@
       menu.append(
         choice(caption, () => window.brightdesk.useSpellingMenu({ action })),
       );
+    // A right click in the datasheet adds the record's choices, as in Access (database-window.js).
+    for (const entry of window.BrightdeskDatabaseCellMenu?.items(document.elementFromPoint(x, y)) || []) {
+      if (entry.divider) {
+        const line = document.createElement("hr");
+        line.className = "bd-menu-divider";
+        menu.append(line);
+      } else menu.append(choice(entry.caption, entry.run));
+    }
     menu.addEventListener("toggle", (event) => {
       if (event.newState === "closed") menu.remove();
     });

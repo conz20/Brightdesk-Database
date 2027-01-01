@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "এতে 250,000টির বেশি সেল হবে।",
   "This file has more than 256 sheets.": "এই ফাইলে 256টির বেশি শিট আছে।",
   "This file could not be imported.": "এই ফাইলটি ইমপোর্ট করা যায়নি।",
-  "Always show the ribbon": "সর্বদা রিবন দেখান"
+  "Always show the ribbon": "সর্বদা রিবন দেখান",
+  "Smallest to largest": "ছোট থেকে বড়",
+  "Largest to smallest": "বড় থেকে ছোট",
+  "Oldest to newest": "পুরনো থেকে নতুন",
+  "Newest to oldest": "নতুন থেকে পুরনো",
+  "Remove sort": "সাজানো সরান"
 }

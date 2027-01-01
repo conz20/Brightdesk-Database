@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "यसले 250,000 भन्दा बढी सेल बनाउनेछ।",
   "This file has more than 256 sheets.": "यो फाइलमा 256 भन्दा बढी पाना छन्।",
   "This file could not be imported.": "यो फाइल आयात गर्न सकिएन।",
-  "Always show the ribbon": "रिबन सधैँ देखाउनुहोस्"
+  "Always show the ribbon": "रिबन सधैँ देखाउनुहोस्",
+  "Smallest to largest": "सानोदेखि ठूलोसम्म",
+  "Largest to smallest": "ठूलोदेखि सानोसम्म",
+  "Oldest to newest": "पुरानोदेखि नयाँसम्म",
+  "Newest to oldest": "नयाँदेखि पुरानोसम्म",
+  "Remove sort": "क्रमबद्धता हटाउनुहोस्"
 }

@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "ការនេះនឹងបង្កើតក្រឡាលើសពី 250,000។",
   "This file has more than 256 sheets.": "ឯកសារនេះមានសន្លឹកច្រើនជាង 256។",
   "This file could not be imported.": "មិនអាចនាំចូលឯកសារនេះបានទេ។",
-  "Always show the ribbon": "បង្ហាញខ្សែបូជានិច្ច"
+  "Always show the ribbon": "បង្ហាញខ្សែបូជានិច្ច",
+  "Smallest to largest": "តូចបំផុតទៅធំបំផុត",
+  "Largest to smallest": "ធំបំផុតទៅតូចបំផុត",
+  "Oldest to newest": "ចាស់បំផុតទៅថ្មីបំផុត",
+  "Newest to oldest": "ថ្មីបំផុតទៅចាស់បំផុត",
+  "Remove sort": "ដកការតម្រៀបចេញ"
 }

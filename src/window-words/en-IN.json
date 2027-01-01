@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "This file holds more than 250,000 cells, which is the most a workbook can hold.",
   "This file has more than 256 sheets.": "This file has more than 256 sheets.",
   "This file could not be imported.": "This file could not be imported.",
-  "Always show the ribbon": "Always show the ribbon"
+  "Always show the ribbon": "Always show the ribbon",
+  "Smallest to largest": "Smallest to largest",
+  "Largest to smallest": "Largest to smallest",
+  "Oldest to newest": "Oldest to newest",
+  "Newest to oldest": "Newest to oldest",
+  "Remove sort": "Remove sort"
 }

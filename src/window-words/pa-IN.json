@@ -847,5 +847,10 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "ਇਸ ਨਾਲ 250,000 ਤੋਂ ਵੱਧ ਸੈੱਲ ਬਣ ਜਾਣਗੇ।",
   "This file has more than 256 sheets.": "ਇਸ ਫਾਈਲ ਵਿੱਚ 256 ਤੋਂ ਵੱਧ ਸ਼ੀਟਾਂ ਹਨ।",
   "This file could not be imported.": "ਇਹ ਫਾਈਲ ਇੰਪੋਰਟ ਨਹੀਂ ਹੋ ਸਕੀ।",
-  "Always show the ribbon": "ਰਿਬਨ ਹਮੇਸ਼ਾ ਦਿਖਾਓ"
+  "Always show the ribbon": "ਰਿਬਨ ਹਮੇਸ਼ਾ ਦਿਖਾਓ",
+  "Smallest to largest": "ਛੋਟੇ ਤੋਂ ਵੱਡਾ",
+  "Largest to smallest": "ਵੱਡੇ ਤੋਂ ਛੋਟਾ",
+  "Oldest to newest": "ਪੁਰਾਣੇ ਤੋਂ ਨਵਾਂ",
+  "Newest to oldest": "ਨਵੇਂ ਤੋਂ ਪੁਰਾਣਾ",
+  "Remove sort": "ਛਾਂਟੀ ਹਟਾਓ"
 }
