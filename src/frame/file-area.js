@@ -424,12 +424,13 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
         say(error);
       }
     };
-    const openFile = async () => {
+    // choose() gives the file, when it was chosen somewhere else than in the Open window.
+    const openFile = async choose => {
       if (!own.name && !(await tools.finishWork())) return undefined;
-      if (own.name) return own.open();
+      if (own.name) return own.open(choose);
       const name = tools.subject();
       const before = own.read();
-      await own.open();
+      await own.open(choose);
       if (own.read() === before) return undefined;
       return Promise.resolve(putAside(name, before)).catch(say);
     };
@@ -448,7 +449,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       drawing: 'pdf',
       pick: () => tools.savePdf()
     };
-    return create({
+    const area = create({
       name: tools.name,
       subject: tools.subject,
       saveWord: tools.saveWord,
@@ -467,7 +468,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
             await shelf.remove(id);
           })
       },
-      open: own?.open ? openFile : files ? click('open-button') : product.open,
+      open: own?.open ? () => openFile() : files ? click('open-button') : product.open,
       openNote: product.openNote,
       openItems: product.openItems,
       // A product can have its own paper for some of its work only.
@@ -501,6 +502,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       scalings: product.scalings,
       chooseScaling: product.chooseScaling
     });
+    return own?.open ? Object.freeze({ ...area, openWith: openFile }) : area;
   }
 
   window.BrightdeskFileArea = Object.freeze({ create, forWindow });

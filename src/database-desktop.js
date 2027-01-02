@@ -44,17 +44,16 @@ function connectDatabaseDesktop({ electron, isMain, getWindow, vault, readTable 
     await writeWhole(file, text, io);
     return { canceled: false, name: path.basename(file) };
   });
+  async function openDatabaseFile(file) {
+    if ((await fs.stat(file)).size > LARGEST) throw new Error('This file is too large. Up to 200 MB can be opened.');
+    return { name: path.basename(file, path.extname(file)), text: await fs.readFile(file, 'utf8') };
+  }
   handle('database:file:open', async () => {
     const { canceled, filePaths } = await dialog.showOpenDialog(getWindow(), {
       properties: ['openFile'],
       filters: FILES
     });
-    if (canceled || !filePaths[0]) return null;
-    if ((await fs.stat(filePaths[0])).size > LARGEST) throw new Error('This file is too large. Up to 200 MB can be opened.');
-    return {
-      name: path.basename(filePaths[0], path.extname(filePaths[0])),
-      text: await fs.readFile(filePaths[0], 'utf8')
-    };
+    return canceled || !filePaths[0] ? null : openDatabaseFile(filePaths[0]);
   });
 
   /* ---------- the password ---------- */
@@ -108,6 +107,7 @@ function connectDatabaseDesktop({ electron, isMain, getWindow, vault, readTable 
     }
     return readTable(file);
   });
+  return { openDatabaseFile };
 }
 
 module.exports = { connectDatabaseDesktop };

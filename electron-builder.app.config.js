@@ -38,6 +38,9 @@ const appFiles = appId === 'database'
   ? ['src/**/*', 'native/brightdesk_engine.node', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt']
   : ['src/**/*', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'];
 
+// The files Database offers to open. The Windows part is in installer/file-types.nsh.
+const fileTypes = appId === 'database' ? require('./src/open-from-computer').FILE_TYPES : null;
+
 // The macOS install window and the details for Linux software centres belong to Database only.
 const macWindow = appId === 'database' ? require('./installer/mac-window/layout') : null;
 const storeDetails = `org.brightdesk.${appId}.metainfo.xml`;
@@ -83,9 +86,12 @@ module.exports = {
     createStartMenuShortcut: true,
     menuCategory: 'Brightdesk',
     shortcutName: 'Brightdesk ' + appName,
-    license: 'TERMS_AND_CONDITIONS.txt'
+    license: 'TERMS_AND_CONDITIONS.txt',
+    ...(fileTypes ? { include: 'installer/file-types.nsh' } : {})
   },
   mac: {
+    // Always "Alternate": the program someone already uses for these files stays the chosen one.
+    ...(fileTypes ? { fileAssociations: fileTypes.map(({ ext, name }) => ({ ext, name, role: 'Editor', rank: 'Alternate' })) } : {}),
     x64ArchFiles: 'Contents/Resources/native-host/dictation/**',
     icon: 'installer/icons/icon.icns',
     target: ['dmg', 'pkg', 'zip'],
@@ -118,6 +124,7 @@ module.exports = {
     ...(macWindow ? { fpm: [`${path.join(__dirname, 'installer/linux', storeDetails)}=/usr/share/metainfo/${storeDetails}`] } : {})
   },
   linux: {
+    ...(fileTypes ? { fileAssociations: fileTypes } : {}),
     icon: 'installer/icons/linux',
     syncDesktopName: true,
     target: ['AppImage', 'deb'],

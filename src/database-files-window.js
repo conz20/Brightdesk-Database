@@ -266,9 +266,10 @@ window.BrightdeskDatabaseFilesWindow = (() => {
         if (!answer.canceled) showMessage(`Saved as ${answer.name}`);
       });
     }
-    const openFile = () =>
+    // choose() gives the file, when it was chosen somewhere else than in the Open window.
+    const openFile = choose =>
       change(async () => {
-        const file = await desktop.openDatabaseFile();
+        const file = await (typeof choose === 'function' ? choose : desktop.openDatabaseFile)();
         if (!file) return null;
         const content = await read(file.text);
         if (!content) return null;
