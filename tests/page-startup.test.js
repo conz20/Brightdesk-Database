@@ -47,14 +47,14 @@ test('every element the page scripts look up by ID exists', () => {
   assert.deepEqual(missing, []);
 });
 
-test('settings and product sections are not nested inside the Forms workspace', () => {
-  const start = html.indexOf('<section id="forms-wrap"');
-  const end = html.indexOf('<section id="planner-wrap"');
+test('settings and product sections are not nested inside the Database screen', () => {
+  const start = html.indexOf('<section id="database-wrap"');
+  const end = html.indexOf('<section class="language-manager"');
   assert.ok(start >= 0 && end > start);
-  const forms = html.slice(start, end);
+  const screen = html.slice(start, html.lastIndexOf('</section>', end));
   for (const tag of ['section', 'div', 'form', 'aside']) {
-    const opened = forms.match(new RegExp(`<${tag}[\\s>]`, 'g')) || [];
-    const closed = forms.match(new RegExp(`</${tag}>`, 'g')) || [];
-    assert.equal(opened.length, closed.length, `unbalanced <${tag}> in the Forms workspace`);
+    const opened = screen.match(new RegExp(`<${tag}[\\s>]`, 'g')) || [];
+    const closed = screen.match(new RegExp(`</${tag}>`, 'g')) || [];
+    assert.equal(opened.length, closed.length, `unbalanced <${tag}> in the Database screen`);
   }
 });

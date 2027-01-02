@@ -36,11 +36,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Mac machines are scarce on the free plan, so Mac runs once a day and before a release, not on every change.
+        # The owner asked for the Mac to be checked on every change, as well as once a day and before a release.
         os: >-
-          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'fix/database-recovery-acceptance-after-safe-save-2026-12-31'))
-          && '["ubuntu-latest","windows-latest","macos-latest"]'
-          || '["ubuntu-latest","windows-latest"]') }}
+          ${{ fromJSON('["ubuntu-latest","windows-latest","macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:

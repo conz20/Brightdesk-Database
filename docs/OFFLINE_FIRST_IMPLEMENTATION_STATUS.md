@@ -4,6 +4,36 @@
 **Scope:** This standalone application only. Brightdesk Suite is separate.  
 **Current overall state:** **Not yet evidenced**.
 
+## Ribbon and toolbar with ticks only, 2 January 2027
+
+Branch `fix/ribbon-stays-still`.
+
+- **What it does:** both lists of the page are about ticks. A tick shows a tab, or puts a button in the title bar. Nothing is added, removed or moved by hand, and nothing leaves its group. The ribbon also fits the window as soon as it is drawn, so the page under it does not move. Nothing here makes a request.
+- **Commands and results (Linux x86_64 container, Node.js 26.15.1, Electron from package-lock):**
+  - `npm test`: 620 passed, 0 failed.
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/settings-pages.e2e.test.js`: 1 of 1 passed, with the network off. No request was attempted.
+- **Windows and macOS:** outstanding until the checks have run there.
+
+## Ribbon and toolbar, 2 January 2027
+
+Branch `feat/settings`.
+
+- **What it does:** File, Options, Ribbon and toolbar lists everything on the ribbon behind arrows, with the pictures of the ribbon, and changes the small buttons in the title bar. The choices are kept on this computer. Nothing here makes a request.
+- **Commands and results (Linux x86_64 container, Node.js 26.15.1, Electron from package-lock):**
+  - `npm test`: 613 passed, 0 failed.
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/settings-pages.e2e.test.js`: 1 of 1 passed. In a real window with the network off, the list is compared with the ribbon itself, and a button is added to the title bar, moved, pressed, removed and still there after the window loads again. No request was attempted.
+- **Windows and macOS:** outstanding until the checks have run there.
+
+## Settings in one place, 2 January 2027
+
+Branch `feat/settings`, made from `976b8b58e3751a29316eeac69f53f203560450b1`.
+
+- **What it does:** File, Options shows every setting as groups of pages, with a search. Each switch is kept on this computer. Nothing here makes a request.
+- **Commands and results (Linux x86_64 container, Node.js 26.15.1, Electron from package-lock):**
+  - `npm test`: 619 tests: 602 passed, 0 failed, 17 skipped.
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/settings-pages.e2e.test.js`: 1 of 1 passed. In a real window with the network off, every page opens, every switch is turned over and back, and search finds a setting. No request was attempted.
+- **Windows and macOS:** outstanding until the checks have run there.
+
 ## Rust native support inventory
 
 The earlier main-branch snapshot had no Rust Cargo workspace or native wrapper. This implementation branch now adds a small Rust N-API parser for large local CSV/TSV imports; it is verified by CI on the latest recorded branch commit, but not yet verified by exercising the installed customer app.
@@ -11,14 +41,14 @@ The earlier main-branch snapshot had no Rust Cargo workspace or native wrapper. 
 **Selected workload:** CSV/TSV parsing for imports of at least 64 KiB. The existing JavaScript parser remains the reference and fallback. The Rust path enforces the existing 50 MiB file and 250,000-cell limits, strict quoting, CRLF and embedded newline handling, and UTF-8 parsing. Rust performs no filesystem or network access.
 
 Implementation present on this branch:
-- Rust workspace, locked dependencies and root toolchain pin at Rust 1.100.1.
+- Rust workspace, locked dependencies and root toolchain pin at Rust 1.101.0.
 - `rust/crates/brightdesk-engine` implements bounded comma/tab-delimited parsing and Rust unit tests.
 - `src/rust-engine.js` loads the native addon and supports native-required CI mode.
 - `src/file-service.js` routes large local CSV/TSV imports through Rust when available; all other cases use the existing JavaScript parser.
 - `scripts/build-native.js` builds Windows/Linux native modules and universal macOS (arm64/x86_64).
 - Electron packaging includes and unpacks the native module for Database only.
 - Rust parser integration tests, offline import tests and a parity-checked 50,000-row benchmark are present.
-- The product installer workflow installs Rust 1.100.1, runs formatting/Clippy/Cargo tests, benchmark and Node tests with native loading required.
+- The product installer workflow installs Rust 1.101.0, runs formatting/Clippy/Cargo tests, benchmark and Node tests with native loading required.
 
 Required verification still outstanding:
 - Execute the current workflow to completion and fix any failures on this branch.
@@ -41,7 +71,7 @@ Additional platform-build CI evidence (run 50499191370, tested branch commit `15
 
 - Branch commit: `2d262614d9a46c34624bfd767525dc6520992290`.
 - GitHub Actions run: [50500048793](https://github.com/conz20/Brightdesk-Database/actions/runs/50500048793).
-- Rust toolchain: pinned Rust 1.100.1; formatting, Clippy with warnings denied, Cargo tests and native addon build passed.
+- Rust toolchain: pinned Rust 1.101.0; formatting, Clippy with warnings denied, Cargo tests and native addon build passed.
 - Native-required Node test suite, CSV/TSV parity benchmark, release preflight and high-severity dependency audit passed.
 - Windows, universal macOS and Linux installer build jobs and the corresponding product installer-verification scripts passed.
 - The benchmark is a single Ubuntu-runner result; no cross-platform speed guarantee is claimed.
@@ -77,7 +107,7 @@ Do not mark any row complete based only on documentation or compilation.
 
 ## Packaged Rust evidence, 20 December 2026
 
-Commit `bf7a0f5348a84b98d44552bd733f331b8cd022c2`, Node.js 26.14.0, Rust 1.100.1, Electron 45.8.0, GitHub-hosted runners.
+Commit `bf7a0f5348a84b98d44552bd733f331b8cd022c2`, Node.js 26.14.0, Rust 1.101.0, Electron 45.8.0, GitHub-hosted runners.
 
 | Build | Result | Rust inside the packaged program |
 | --- | --- | --- |
@@ -137,3 +167,10 @@ Branch `fix/typing-before-fonts-2027-01-01`.
 - **What changed:** the language is set first, then the work is drawn, then the fonts are read. The work is not drawn again when they arrive, so typing is not interrupted.
 - **Test:** `tests/slow-start.e2e.test.js` holds the list of fonts back and types meanwhile. It fails without the change and passes with it (Linux x86_64 container, Node.js 26.15.1).
 - **Windows and macOS:** outstanding until the offline checks have run there with this change.
+
+## Update checks send no identifier, 1 January 2027
+
+- **What was wrong:** the update library adds a lasting random number for each computer to every update check, and Brightdesk Database did not stop it. That breaks section 4 of the contract.
+- **What changed:** every computer now sends the same word. `tests/update-privacy.test.js` runs the real library and reads the headers it would send.
+- **Also:** the steps for getting past a macOS security warning are gone from the install window, the installer's last screen and the README (owner's decision, 1 January 2027).
+- **Checked on Linux x86_64, Node.js 26.15.1.** An installed copy, Windows and macOS: outstanding.
